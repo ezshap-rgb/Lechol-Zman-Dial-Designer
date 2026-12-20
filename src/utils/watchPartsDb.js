@@ -89,12 +89,13 @@ const filterAndSortRecords = (records, category) => {
  * Save a watch part record to IndexedDB (or in-memory fallback).
  * Returns the saved record.
  */
-export const saveWatchPart = async ({ id, name, category, dataUrl, createdAt } = {}) => {
+export const saveWatchPart = async ({ id, name, category, dataUrl, meta = null, createdAt } = {}) => {
   const record = {
     id: id || generateId(),
     name,
     category,
     dataUrl,
+    ...(meta !== null && meta !== undefined ? { meta } : {}),
     createdAt: createdAt || Date.now()
   };
 

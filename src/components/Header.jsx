@@ -1,5 +1,6 @@
 import React, { useRef } from 'react';
 import {
+  Eye,
   Download,
   Printer,
   Save,
@@ -7,25 +8,24 @@ import {
   RotateCcw,
   RotateCw,
   Watch,
-  Columns,
   Sparkles,
   CircleDot
 } from 'lucide-react';
 import { saveProjectFile, loadProjectFile } from '../utils/history.js';
 
 export const Header = ({
-  viewMode,
-  setViewMode,
+  activeTab,
+  setActiveTab,
+  showQuickPreview,
+  setShowQuickPreview,
   downloadDialImage,
   generatePrint,
   layers,
   dialSettings,
   previewConfig,
-  watchAssembly,
   setLayers,
   setDialSettings,
   setPreviewConfig,
-  setWatchAssembly,
   canUndo,
   canRedo,
   undo,
@@ -38,11 +38,10 @@ export const Header = ({
   const handleFileLoad = (e) => {
     const file = e.target.files[0];
     if (!file) return;
-    loadProjectFile(file, ({ layers: loadedLayers, dialSettings: loadedSettings, previewConfig: loadedPreview, watchAssembly: loadedAssembly }) => {
+    loadProjectFile(file, ({ layers: loadedLayers, dialSettings: loadedSettings, previewConfig: loadedPreview }) => {
       setLayers(loadedLayers);
       setDialSettings(loadedSettings);
       if (loadedPreview && setPreviewConfig) setPreviewConfig(loadedPreview);
-      if (loadedAssembly && setWatchAssembly) setWatchAssembly(loadedAssembly);
     });
     e.target.value = '';
   };
@@ -61,46 +60,33 @@ export const Header = ({
         </h1>
       </div>
 
-      {/* View Mode Switcher: DIAL | SPLIT | WATCH */}
+      {/* Clean 2-Tab Mode Switcher: DIAL | WATCH BUILDER */}
       <div className="flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200 shrink-0">
         <button
           type="button"
-          onClick={() => setViewMode('dial')}
-          className={`flex items-center gap-1 px-2 py-0.5 rounded text-[9px] lg:text-[10px] font-black uppercase tracking-wider transition-all ${
-            viewMode === 'dial'
+          onClick={() => setActiveTab('dial')}
+          className={`flex items-center gap-1 px-2.5 py-0.5 rounded text-[9px] lg:text-[10px] font-black uppercase tracking-wider transition-all ${
+            activeTab === 'dial'
               ? 'bg-white text-orange-600 shadow-sm'
               : 'text-slate-500 hover:text-slate-700'
           }`}
-          title="Dial Designer Studio"
+          title="Dial Designer & Quick Preview"
         >
           <CircleDot size={11} />
           <span>Dial</span>
         </button>
         <button
           type="button"
-          onClick={() => setViewMode('split')}
-          className={`hidden md:flex items-center gap-1 px-2 py-0.5 rounded text-[9px] lg:text-[10px] font-black uppercase tracking-wider transition-all ${
-            viewMode === 'split'
+          onClick={() => setActiveTab('builder')}
+          className={`flex items-center gap-1 px-2.5 py-0.5 rounded text-[9px] lg:text-[10px] font-black uppercase tracking-wider transition-all ${
+            activeTab === 'builder'
               ? 'bg-white text-orange-600 shadow-sm'
               : 'text-slate-500 hover:text-slate-700'
           }`}
-          title="Split View: Dial Editor + Live Watch Preview"
-        >
-          <Columns size={11} />
-          <span>Split</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => setViewMode('watch')}
-          className={`flex items-center gap-1 px-2 py-0.5 rounded text-[9px] lg:text-[10px] font-black uppercase tracking-wider transition-all ${
-            viewMode === 'watch'
-              ? 'bg-white text-orange-600 shadow-sm'
-              : 'text-slate-500 hover:text-slate-700'
-          }`}
-          title="Full Watch Designer Studio"
+          title="AI Watch Builder & Quick Band Try-On"
         >
           <Watch size={11} />
-          <span>Watch</span>
+          <span>Watch Builder</span>
         </button>
       </div>
 
@@ -130,9 +116,9 @@ export const Header = ({
         {/* Save & Load JSON */}
         <button
           type="button"
-          onClick={() => saveProjectFile(layers, dialSettings, previewConfig, watchAssembly)}
+          onClick={() => saveProjectFile(layers, dialSettings, previewConfig)}
           className="flex items-center gap-1 bg-white hover:bg-slate-50 text-slate-700 px-2 py-0.5 rounded font-bold text-[9px] lg:text-[10px] border shadow-sm transition-all"
-          title="Save Full Watch Project as JSON"
+          title="Save Project as JSON"
         >
           <Save size={12} className="text-orange-600" />
           <span className="hidden sm:inline">SAVE</span>
@@ -142,7 +128,7 @@ export const Header = ({
           type="button"
           onClick={() => fileInputRef.current.click()}
           className="flex items-center gap-1 bg-white hover:bg-slate-50 text-slate-700 px-2 py-0.5 rounded font-bold text-[9px] lg:text-[10px] border shadow-sm transition-all"
-          title="Load Watch Project JSON File"
+          title="Load Project JSON File"
         >
           <FolderOpen size={12} className="text-blue-600" />
           <span className="hidden sm:inline">LOAD</span>
@@ -156,6 +142,23 @@ export const Header = ({
         />
 
         <div className="h-4 w-px bg-slate-200 mx-0.5 hidden sm:block" />
+
+        {/* Restored Quick Preview toggle (in Dial Designer mode) */}
+        {activeTab === 'dial' && (
+          <button
+            type="button"
+            onClick={() => setShowQuickPreview(!showQuickPreview)}
+            className={`flex items-center gap-1 px-2 py-0.5 rounded font-bold text-[9px] lg:text-[10px] transition-all border ${
+              showQuickPreview
+                ? 'bg-orange-50 border-orange-500 text-orange-600'
+                : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+            }`}
+            title="Quick Dial-on-Watch Preview"
+          >
+            <Eye size={12} />
+            <span className="hidden sm:inline">{showQuickPreview ? 'CLOSE' : 'PREVIEW'}</span>
+          </button>
+        )}
 
         {/* AI Settings button */}
         <button

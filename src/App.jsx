@@ -1,7 +1,8 @@
 import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import { Header } from './components/Header.jsx';
 import { CanvasEditor } from './components/CanvasEditor.jsx';
-import { WatchStudio } from './components/WatchStudio.jsx';
+import { WatchPreview } from './components/WatchPreview.jsx';
+import { WatchBuilder } from './components/WatchBuilder.jsx';
 import { DialCanvasPanel } from './components/Sidebar/DialCanvasPanel.jsx';
 import { CompositionPanel } from './components/Sidebar/CompositionPanel.jsx';
 import { IndicesPanel } from './components/Sidebar/IndicesPanel.jsx';
@@ -9,76 +10,13 @@ import { DomePanel } from './components/Sidebar/DomePanel.jsx';
 import { OutputPanel } from './components/Sidebar/OutputPanel.jsx';
 import { PrintQueuePanel } from './components/Sidebar/PrintQueuePanel.jsx';
 import { ColorExtractorModal } from './components/ColorExtractorModal.jsx';
-import { PartPrepModal } from './components/PartPrepModal.jsx';
 import { AiSettingsModal } from './components/AiSettingsModal.jsx';
-import { DEFAULT_FONTS, PRESET_INDEX_STYLES, PRESET_WATCH_MODELS } from './constants/presets.js';
+import { DEFAULT_FONTS, PRESET_INDEX_STYLES } from './constants/presets.js';
 import { downloadDialImage, generatePrintSheet } from './utils/printEngine.js';
 import { drawDialToContext } from './utils/dialRenderer.js';
 import { hydrateLayersImages } from './utils/history.js';
-import { listWatchParts, deleteWatchPart } from './utils/watchPartsDb.js';
-import { loadImageFromSrc } from './utils/imageCleanup.js';
+import { saveWatchPart, listWatchParts, deleteWatchPart } from './utils/watchPartsDb.js';
 import { hasGeminiApiKey } from './utils/aiPartExtractor.js';
-
-const createDefaultTransform = (overrides = {}) => ({
-  x: 400,
-  y: 520,
-  scale: 1,
-  rotation: 0,
-  opacity: 1,
-  visible: true,
-  locked: false,
-  ...overrides
-});
-
-const INITIAL_WATCH_ASSEMBLY = {
-  backdrop: 'white',
-  backdropColor: '#f8fafc',
-  showCrystalSheen: false,
-  caseLayerOrder: 'behind',
-  selectedPart: 'dial',
-  bandMode: 'single',
-  selectedModelId: 'rolex-silver',
-
-  casePart: {
-    ...createDefaultTransform({ x: 400, y: 520, scale: 1 }),
-    name: 'Rolex Silver',
-    img: null,
-    imgSrc: null
-  },
-  bandPart: {
-    ...createDefaultTransform({ x: 400, y: 520, scale: 1 }),
-    name: '',
-    img: null,
-    imgSrc: null
-  },
-  topBandPart: {
-    ...createDefaultTransform({ x: 400, y: 240, scale: 1 }),
-    name: '',
-    img: null,
-    imgSrc: null
-  },
-  bottomBandPart: {
-    ...createDefaultTransform({ x: 400, y: 800, scale: 1 }),
-    name: '',
-    img: null,
-    imgSrc: null
-  },
-  dialPart: {
-    ...createDefaultTransform({ x: 400, y: 552, scale: 1 }),
-    r: 200
-  },
-  handsPart: {
-    ...createDefaultTransform({ x: 400, y: 552, scale: 1 }),
-    mode: 'vector',
-    handFinishId: 'silver',
-    secondHandColor: '#D32F2F',
-    timeMinutes: 610,
-    liveClock: false,
-    name: '',
-    img: null,
-    imgSrc: null
-  }
-};
 
 export function App() {
   const [layers, setLayers] = useState([]);
@@ -108,15 +46,18 @@ export function App() {
     domeLightAngle: 315
   });
 
-  // View mode: 'dial' | 'split' | 'watch'
-  const [viewMode, setViewMode] = useState('dial');
+  // Top-level workspace tab: 'dial' | 'builder'
+  const [activeTab, setActiveTab] = useState('dial');
+
+  // Original quick watch preview drawer inside Dial Designer
+  const [showQuickPreview, setShowQuickPreview] = useState(false);
+  const [previewPhoto, setPreviewPhoto] = useState(null);
   const [previewConfig, setPreviewConfig] = useState({ x: 250, y: 345, r: 125, scale: 1.0 });
+  const quickPreviewCaptureRef = useRef(null);
 
-  // Full Watch Assembly state
-  const [watchAssembly, setWatchAssembly] = useState(INITIAL_WATCH_ASSEMBLY);
-
-  // Offline Saved Watch Parts Library (IndexedDB)
-  const [savedParts, setSavedParts] = useState([]);
+  // Offline Libraries (IndexedDB)
+  const [customHandSets, setCustomHandSets] = useState([]);
+  const [renderGallery, setRenderGallery] = useState([]);
 
   // Sidebar collapse states
   const [canvasExpanded, setCanvasExpanded] = useState(false);
@@ -126,7 +67,6 @@ export function App() {
 
   // Modals state
   const [extractorModalOpen, setExtractorModalOpen] = useState(false);
-  const [partPrepModal, setPartPrepModal] = useState({ isOpen: false, category: 'case' });
   const [aiSettingsOpen, setAiSettingsOpen] = useState(false);
   const [geminiConfigured, setGeminiConfigured] = useState(() => hasGeminiApiKey());
 
@@ -167,38 +107,14 @@ export function App() {
     });
   }, []);
 
-  // Auto-load default watch case preset photo on mount
+  // Load saved custom live hand sets & watch renders from IndexedDB on mount
   useEffect(() => {
-    const defaultModel = PRESET_WATCH_MODELS.find((m) => m.id === 'rolex-silver');
-    if (!defaultModel) return;
-    let cancelled = false;
-    loadImageFromSrc(defaultModel.src)
-      .then((img) => {
-        if (cancelled) return;
-        setWatchAssembly((prev) => {
-          if (prev.casePart.img || prev.selectedModelId !== 'rolex-silver') return prev;
-          return {
-            ...prev,
-            casePart: {
-              ...prev.casePart,
-              name: defaultModel.name,
-              img,
-              imgSrc: defaultModel.src
-            }
-          };
-        });
-      })
-      .catch(() => {
-        // ignore missing preset
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  // Load saved custom watch parts from IndexedDB on mount
-  useEffect(() => {
-    listWatchParts().then((parts) => setSavedParts(parts)).catch(() => {});
+    listWatchParts('live-hands')
+      .then((parts) => setCustomHandSets(parts))
+      .catch(() => {});
+    listWatchParts('watch-render')
+      .then((parts) => setRenderGallery(parts))
+      .catch(() => {});
   }, []);
 
   // Record History State for Undo / Redo (stable empty dep array prevents idle loop)
@@ -338,114 +254,57 @@ export function App() {
     });
   };
 
-  // Apply prepared part from PartPrepModal to Watch Assembly
-  const handleApplyPreparedPart = async ({ category, name, dataUrl, savedPart }) => {
-    try {
-      const img = await loadImageFromSrc(dataUrl);
-      setWatchAssembly((prev) => {
-        if (category === 'case') {
-          return {
-            ...prev,
-            selectedModelId: 'custom',
-            caseLayerOrder: 'front',
-            selectedPart: 'case',
-            casePart: {
-              ...prev.casePart,
-              name,
-              img,
-              imgSrc: dataUrl,
-              visible: true
-            }
-          };
-        }
-        if (category === 'band') {
-          return {
-            ...prev,
-            bandMode: 'single',
-            selectedPart: 'band',
-            bandPart: {
-              ...prev.bandPart,
-              name,
-              img,
-              imgSrc: dataUrl,
-              visible: true
-            }
-          };
-        }
-        if (category === 'band-top') {
-          return {
-            ...prev,
-            bandMode: 'split',
-            selectedPart: 'topBand',
-            topBandPart: {
-              ...prev.topBandPart,
-              name,
-              img,
-              imgSrc: dataUrl,
-              visible: true
-            }
-          };
-        }
-        if (category === 'band-bottom') {
-          return {
-            ...prev,
-            bandMode: 'split',
-            selectedPart: 'bottomBand',
-            bottomBandPart: {
-              ...prev.bottomBandPart,
-              name,
-              img,
-              imgSrc: dataUrl,
-              visible: true
-            }
-          };
-        }
-        if (category === 'hands') {
-          return {
-            ...prev,
-            selectedPart: 'hands',
-            handsPart: {
-              ...prev.handsPart,
-              mode: 'custom',
-              name,
-              img,
-              imgSrc: dataUrl,
-              visible: true
-            }
-          };
-        }
-        return prev;
-      });
-      if (savedPart) {
-        const refreshed = await listWatchParts();
-        setSavedParts(refreshed);
-      }
-    } catch {
-      // ignore decode error
-    }
-  };
+  // IndexedDB handlers for cloned Live Hands & Watch Comparison Strip
+  const handleSaveCustomHandSet = useCallback(async (handDef, sourceDataUrl = '') => {
+    const saved = await saveWatchPart({
+      name: handDef.name || 'Cloned Hands',
+      category: 'live-hands',
+      dataUrl: sourceDataUrl,
+      meta: handDef
+    });
+    const refreshed = await listWatchParts('live-hands');
+    setCustomHandSets(refreshed);
+    return saved;
+  }, []);
 
-  const handleDeleteSavedPart = async (id) => {
+  const handleDeleteCustomHandSet = useCallback(async (id) => {
     await deleteWatchPart(id);
-    const refreshed = await listWatchParts();
-    setSavedParts(refreshed);
-  };
+    const refreshed = await listWatchParts('live-hands');
+    setCustomHandSets(refreshed);
+  }, []);
+
+  const handleAddRender = useCallback(async ({ name, dataUrl }) => {
+    const saved = await saveWatchPart({
+      name: name || 'Watch Render',
+      category: 'watch-render',
+      dataUrl
+    });
+    const refreshed = await listWatchParts('watch-render');
+    setRenderGallery(refreshed);
+    return saved;
+  }, []);
+
+  const handleDeleteRender = useCallback(async (id) => {
+    await deleteWatchPart(id);
+    const refreshed = await listWatchParts('watch-render');
+    setRenderGallery(refreshed);
+  }, []);
 
   return (
     <div className="flex flex-col h-screen overflow-hidden text-slate-800 no-select bg-[#1a0f0d]">
       <Header
-        viewMode={viewMode}
-        setViewMode={setViewMode}
+        activeTab={activeTab}
+        setActiveTab={setActiveTab}
+        showQuickPreview={showQuickPreview}
+        setShowQuickPreview={setShowQuickPreview}
         downloadDialImage={handleDownloadImage}
         generatePrint={handleGeneratePrint}
         layers={layers}
         dialSettings={dialSettings}
         previewConfig={previewConfig}
-        watchAssembly={watchAssembly}
         setLayers={setLayers}
         setDialSettings={setDialSettings}
         setPreviewConfig={setPreviewConfig}
-        setWatchAssembly={setWatchAssembly}
         canUndo={historyIndex > 0}
         canRedo={historyIndex < history.length - 1}
         undo={undo}
@@ -455,8 +314,7 @@ export function App() {
       />
 
       <main className="flex flex-col lg:flex-row flex-1 overflow-hidden">
-        {/* Dial Designer Sidebar + Canvas (Dial & Split modes) */}
-        {viewMode !== 'watch' && (
+        {activeTab === 'dial' ? (
           <>
             <aside className="w-full lg:w-[280px] bg-white border-b lg:border-b-0 lg:border-r overflow-y-auto p-3 lg:p-4 flex flex-col scrollbar-thin shrink-0 shadow-xl z-10 h-auto lg:h-full">
               <DialCanvasPanel
@@ -522,24 +380,38 @@ export function App() {
               loadedAssetImages={loadedAssetImages}
               onOpenColorExtractor={() => setExtractorModalOpen(true)}
             />
-          </>
-        )}
 
-        {/* Full Watch Designer Studio (Split & Watch modes) */}
-        {viewMode !== 'dial' && (
-          <WatchStudio
-            mode={viewMode === 'split' ? 'split' : 'watch'}
-            watchAssembly={watchAssembly}
-            setWatchAssembly={setWatchAssembly}
+            <WatchPreview
+              showPreview={showQuickPreview}
+              previewPhoto={previewPhoto}
+              setPreviewPhoto={setPreviewPhoto}
+              previewConfig={previewConfig}
+              setPreviewConfig={setPreviewConfig}
+              layers={layers}
+              dialSettings={dialSettings}
+              customMarkerImg={customMarkerImg}
+              loadedAssetImages={loadedAssetImages}
+              customHandSets={customHandSets}
+              onRegisterCapture={(fn) => {
+                quickPreviewCaptureRef.current = fn;
+              }}
+            />
+          </>
+        ) : (
+          <WatchBuilder
             layers={layers}
             dialSettings={dialSettings}
             customMarkerImg={customMarkerImg}
             loadedAssetImages={loadedAssetImages}
-            savedParts={savedParts}
-            onDeleteSavedPart={handleDeleteSavedPart}
-            onOpenPartPrep={(cat) => setPartPrepModal({ isOpen: true, category: cat })}
+            customHandSets={customHandSets}
+            onSaveCustomHandSet={handleSaveCustomHandSet}
+            onDeleteCustomHandSet={handleDeleteCustomHandSet}
+            renderGallery={renderGallery}
+            onAddRender={handleAddRender}
+            onDeleteRender={handleDeleteRender}
             onOpenAiSettings={() => setAiSettingsOpen(true)}
             geminiConfigured={geminiConfigured}
+            onCaptureQuickPreview={() => quickPreviewCaptureRef.current?.() || null}
           />
         )}
       </main>
@@ -553,16 +425,6 @@ export function App() {
         layers={layers}
         currentDialColor={dialSettings.dialColor || '#FFFFFF'}
         currentDialSettings={dialSettings}
-      />
-
-      {/* Watch Part Upload, Cleanup & Gemini AI Extract Modal */}
-      <PartPrepModal
-        isOpen={partPrepModal.isOpen}
-        initialCategory={partPrepModal.category}
-        onClose={() => setPartPrepModal((prev) => ({ ...prev, isOpen: false }))}
-        onApplyPart={handleApplyPreparedPart}
-        onOpenAiSettings={() => setAiSettingsOpen(true)}
-        geminiConfigured={geminiConfigured}
       />
 
       {/* Google Gemini API BYOK Settings Modal */}

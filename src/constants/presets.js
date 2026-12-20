@@ -62,10 +62,11 @@ export const COLORS = [
 ];
 
 export const WATCH_HAND_FINISHES = [
-  { id: 'silver',   name: 'Silver',    fill: '#D1D5DB', stroke: '#374151' },
-  { id: 'gold',     name: 'Gold',      fill: '#F59E0B', stroke: '#78350F' },
-  { id: 'black',    name: 'Black',     fill: '#1F2937', stroke: '#111827' },
-  { id: 'rosegold', name: 'Rose Gold', fill: '#E0A96D', stroke: '#6A3814' }
+  { id: 'silver',   name: 'Silver',      fill: '#D1D5DB', stroke: '#374151' },
+  { id: 'gold',     name: 'Gold',        fill: '#F59E0B', stroke: '#78350F' },
+  { id: 'rosegold', name: 'Rose Gold',   fill: '#E0A96D', stroke: '#6A3814' },
+  { id: 'blued',    name: 'Blued Steel', fill: '#1D4ED8', stroke: '#1E3A8A' },
+  { id: 'black',    name: 'Black',       fill: '#1F2937', stroke: '#111827' }
 ];
 
 // Classic & Luxury Watch Dial Color Presets
