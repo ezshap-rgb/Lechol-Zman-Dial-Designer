@@ -12,6 +12,7 @@ import {
   CircleDot
 } from 'lucide-react';
 import { saveProjectFile, loadProjectFile } from '../utils/history.js';
+import brandLogoUrl from '../../assets/favicon.png';
 
 export const Header = ({
   activeTab,
@@ -49,8 +50,12 @@ export const Header = ({
   return (
     <header className="bg-white border-b px-3 lg:px-4 py-1 flex items-center justify-between shadow-sm z-10 shrink-0 h-10 lg:h-11 gap-2">
       <div className="flex items-center gap-2 lg:gap-3 min-w-0">
-        <div className="w-6 h-6 lg:w-7 lg:h-7 bg-orange-600 rounded flex items-center justify-center text-white font-black text-xs lg:text-sm italic shadow-md shrink-0">
-          K
+        <div className="w-7 h-7 lg:w-8 lg:h-8 bg-slate-900 rounded-md flex items-center justify-center p-0.5 shadow-md shrink-0">
+          <img
+            src={brandLogoUrl}
+            alt="Studio Lechol Zman Logo"
+            className="w-full h-full object-contain"
+          />
         </div>
         <h1 className="text-[11px] lg:text-xs font-bold tracking-tight text-slate-700 truncate">
           Studio Lechol Zman{' '}
