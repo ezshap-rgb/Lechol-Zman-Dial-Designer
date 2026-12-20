@@ -2,7 +2,7 @@
  * Decodes and hydrates image layers into fully loaded HTMLImageElement objects
  * before returning, ensuring canvas draws images immediately upon load/restore.
  */
-export const hydrateLayersImages = (layers) => {
+export const hydrateLayersImages = (layers = []) => {
   return Promise.all(
     layers.map((layer) => {
       if (layer.type === 'image' && (layer.imgSrc || (layer.img && layer.img.src))) {
@@ -23,8 +23,76 @@ export const hydrateLayersImages = (layers) => {
   );
 };
 
-export const saveProjectFile = (layers, dialSettings, previewConfig) => {
-  const serializableLayers = layers.map(layer => {
+const ASSEMBLY_IMAGE_SLOTS = [
+  'casePart',
+  'bandPart',
+  'topBandPart',
+  'bottomBandPart',
+  'handsPart'
+];
+
+/**
+ * Strips live HTMLImageElement references from watchAssembly while keeping imgSrc
+ * so the full watch configuration can be serialized cleanly to JSON.
+ */
+export const serializeWatchAssembly = (watchAssembly) => {
+  if (!watchAssembly) return null;
+  const serialized = { ...watchAssembly };
+  ASSEMBLY_IMAGE_SLOTS.forEach((slot) => {
+    const part = serialized[slot];
+    if (part && typeof part === 'object') {
+      serialized[slot] = {
+        ...part,
+        imgSrc: part.img ? part.img.src : part.imgSrc || null,
+        img: undefined
+      };
+    }
+  });
+  return serialized;
+};
+
+/**
+ * Decodes all non-null imgSrc URLs inside watchAssembly in parallel so parts
+ * render immediately after project load.
+ */
+export const hydrateWatchAssemblyImages = async (watchAssembly) => {
+  if (!watchAssembly) return null;
+  const hydrated = { ...watchAssembly };
+
+  await Promise.all(
+    ASSEMBLY_IMAGE_SLOTS.map(async (slot) => {
+      const part = hydrated[slot];
+      if (!part || typeof part !== 'object') return;
+      const src = part.imgSrc || (part.img && part.img.src) || null;
+      if (!src) {
+        hydrated[slot] = { ...part, img: null, imgSrc: null };
+        return;
+      }
+      const img = await new Promise((resolve) => {
+        const el = new Image();
+        let settled = false;
+        const finish = (result) => {
+          if (!settled) {
+            settled = true;
+            resolve(result);
+          }
+        };
+        el.onload = () => finish(el);
+        el.onerror = () => finish(null);
+        el.src = src;
+        if (el.complete && el.naturalWidth > 0) {
+          finish(el);
+        }
+      });
+      hydrated[slot] = { ...part, img, imgSrc: src };
+    })
+  );
+
+  return hydrated;
+};
+
+export const saveProjectFile = (layers, dialSettings, previewConfig, watchAssembly = null) => {
+  const serializableLayers = layers.map((layer) => {
     if (layer.type === 'image' && (layer.img || layer.imgSrc)) {
       return {
         ...layer,
@@ -36,10 +104,11 @@ export const saveProjectFile = (layers, dialSettings, previewConfig) => {
   });
 
   const projectData = {
-    version: '1.0',
+    version: '2.0',
     timestamp: new Date().toISOString(),
     dialSettings,
     previewConfig,
+    watchAssembly: serializeWatchAssembly(watchAssembly),
     layers: serializableLayers
   };
 
@@ -63,12 +132,18 @@ export const loadProjectFile = (file, onSuccess) => {
         alert('Invalid project file format.');
         return;
       }
-      
-      const loadedLayers = await hydrateLayersImages(projectData.layers);
+
+      const [loadedLayers, hydratedAssembly] = await Promise.all([
+        hydrateLayersImages(projectData.layers),
+        projectData.watchAssembly
+          ? hydrateWatchAssemblyImages(projectData.watchAssembly)
+          : Promise.resolve(null)
+      ]);
 
       onSuccess({
         dialSettings: projectData.dialSettings,
         previewConfig: projectData.previewConfig || { x: 250, y: 345, r: 125, scale: 1.0 },
+        watchAssembly: hydratedAssembly,
         layers: loadedLayers
       });
     } catch (err) {
