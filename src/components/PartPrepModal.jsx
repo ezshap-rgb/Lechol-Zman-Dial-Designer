@@ -11,7 +11,10 @@ import {
   RefreshCw,
   RotateCcw,
   AlertCircle,
-  Pipette
+  Pipette,
+  Search,
+  Clipboard,
+  ExternalLink
 } from 'lucide-react';
 import {
   loadImageFromSrc,
@@ -96,6 +99,10 @@ export const PartPrepModal = ({
   const [previewSize, setPreviewSize] = useState({ w: 0, h: 0 });
   const [applying, setApplying] = useState(false);
 
+  // Web search & clipboard paste state
+  const [searchQuery, setSearchQuery] = useState('');
+  const [pasteNotice, setPasteNotice] = useState('');
+
   const fileInputRef = useRef(null);
   const previewCanvasRef = useRef(null);
   const processedCanvasRef = useRef(null);
@@ -132,6 +139,8 @@ export const PartPrepModal = ({
       setCropRight(0);
       setHasOpaqueBackgroundHint(false);
       setPreviewSize({ w: 0, h: 0 });
+      setSearchQuery('');
+      setPasteNotice('');
       processedCanvasRef.current = null;
     }
   }, [isOpen, initialCategory]);
@@ -250,7 +259,7 @@ export const PartPrepModal = ({
     return () => clearTimeout(timer);
   }, [isOpen, workingImg, renderPreview]);
 
-  const loadFile = (file) => {
+  const loadFile = useCallback((file, fallbackName) => {
     if (!file) return;
     const reader = new FileReader();
     reader.onload = (ev) => {
@@ -260,10 +269,11 @@ export const PartPrepModal = ({
       setAiEdited(false);
       setAiError('');
       setAiNote('');
-      if (!partName) {
-        const cleanName = file.name.replace(/\.[^.]+$/, '').slice(0, 32);
-        setPartName(cleanName);
-      }
+      setPartName((prev) => {
+        if (prev) return prev;
+        if (fallbackName) return fallbackName.slice(0, 32);
+        return (file.name || '').replace(/\.[^.]+$/, '').slice(0, 32);
+      });
       // Reset cleanup sliders for new image
       setRemoveBgEnabled(false);
       setPunchCircleEnabled(false);
@@ -273,6 +283,71 @@ export const PartPrepModal = ({
       setCropRight(0);
     };
     reader.readAsDataURL(file);
+  }, []);
+
+  // Global Ctrl+V clipboard image paste while modal is open
+  useEffect(() => {
+    if (!isOpen) return;
+    const handlePaste = (e) => {
+      const items = e.clipboardData?.items;
+      if (!items) return;
+      for (let i = 0; i < items.length; i++) {
+        const item = items[i];
+        if (item.type && item.type.startsWith('image/')) {
+          const file = item.getAsFile();
+          if (file) {
+            e.preventDefault();
+            loadFile(file, searchQuery.trim());
+            setPasteNotice('Image pasted from clipboard — ready for cleanup or Gemini AI Extract!');
+            return;
+          }
+        }
+      }
+    };
+    window.addEventListener('paste', handlePaste);
+    return () => window.removeEventListener('paste', handlePaste);
+  }, [isOpen, loadFile, searchQuery]);
+
+  const handleWebImageSearch = () => {
+    const defaultQueries = {
+      case: 'watch case bezel front view',
+      band: 'watch leather strap band front view',
+      'band-top': 'watch leather strap band front view',
+      'band-bottom': 'watch leather strap band front view',
+      hands: 'watch hands set front view'
+    };
+    const trimmed = searchQuery.trim();
+    let finalQuery = trimmed || defaultQueries[category] || 'watch front view';
+    if (trimmed && !/\bwatch\b/i.test(trimmed)) {
+      finalQuery = `${trimmed} watch front view`;
+    }
+    const url = `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(finalQuery)}`;
+    window.open(url, '_blank', 'noopener,noreferrer');
+    setPasteNotice('Right-click any image → Copy image, then return here and press Ctrl+V (or click Paste).');
+  };
+
+  const handleClipboardRead = async () => {
+    if (!navigator.clipboard || typeof navigator.clipboard.read !== 'function') {
+      setPasteNotice('Press Ctrl+V (Cmd+V on Mac) anywhere in this window to paste your copied image.');
+      return;
+    }
+    try {
+      const clipItems = await navigator.clipboard.read();
+      for (const clipItem of clipItems) {
+        const imageType = clipItem.types.find((t) => t.startsWith('image/'));
+        if (imageType) {
+          const blob = await clipItem.getType(imageType);
+          const ext = imageType.split('/')[1] || 'png';
+          const file = new File([blob], `pasted_${category}.${ext}`, { type: imageType });
+          loadFile(file, searchQuery.trim());
+          setPasteNotice('Image pasted from clipboard — ready for cleanup or Gemini AI Extract!');
+          return;
+        }
+      }
+      setPasteNotice('No image found in clipboard. Copy an image first (right-click → Copy image), then try again.');
+    } catch {
+      setPasteNotice('Press Ctrl+V (Cmd+V on Mac) anywhere in this window to paste your copied image.');
+    }
   };
 
   const handleFileChange = (e) => {
@@ -492,6 +567,58 @@ export const PartPrepModal = ({
               </div>
             </div>
 
+            {/* Web Search & Clipboard Paste Bar */}
+            <div className="bg-slate-50 p-2 rounded-xl border border-slate-200 space-y-1.5">
+              <div className="flex flex-wrap sm:flex-nowrap items-center gap-1.5">
+                <div className="relative flex-1 min-w-[160px]">
+                  <Search size={12} className="absolute left-2 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        handleWebImageSearch();
+                      }
+                    }}
+                    placeholder={
+                      category === 'hands'
+                        ? 'Search Google Images (e.g. gold sword hands)...'
+                        : category.startsWith('band')
+                        ? 'Search Google Images (e.g. brown leather strap)...'
+                        : 'Search Google Images (e.g. gold fluted bezel)...'
+                    }
+                    className="w-full pl-6 pr-2 py-1 text-[10px] font-medium border border-slate-300 rounded-lg bg-white outline-none focus:ring-1 focus:ring-orange-500"
+                  />
+                </div>
+                <button
+                  type="button"
+                  onClick={handleWebImageSearch}
+                  className="flex items-center gap-1 px-2.5 py-1 text-[10px] font-bold rounded-lg bg-slate-800 hover:bg-slate-700 text-white transition-colors shrink-0"
+                  title="Open Google Images search in a new tab"
+                >
+                  <Search size={11} />
+                  <span>Search Web</span>
+                  <ExternalLink size={9} className="opacity-75" />
+                </button>
+                <button
+                  type="button"
+                  onClick={handleClipboardRead}
+                  className="flex items-center gap-1 px-2.5 py-1 text-[10px] font-bold rounded-lg border border-orange-400 bg-orange-50 hover:bg-orange-100 text-orange-700 transition-colors shrink-0"
+                  title="Paste copied image from clipboard (or press Ctrl+V)"
+                >
+                  <Clipboard size={11} />
+                  <span>Paste Image</span>
+                </button>
+              </div>
+              {pasteNotice && (
+                <p className="text-[9px] font-medium text-slate-600 bg-white border border-slate-200 rounded-lg px-2 py-1 leading-snug">
+                  {pasteNotice}
+                </p>
+              )}
+            </div>
+
             {/* Checkerboard Preview Area */}
             <div
               className="flex-1 min-h-[280px] lg:min-h-[380px] rounded-xl border border-slate-300 relative flex items-center justify-center overflow-hidden p-3"
@@ -504,10 +631,10 @@ export const PartPrepModal = ({
                 >
                   <Upload size={38} className="text-slate-400 mb-3" />
                   <p className="text-xs font-black uppercase tracking-wider text-white">
-                    Drop watch image here or click to browse
+                    Drop watch image, click to browse, or press Ctrl+V to paste
                   </p>
                   <p className="text-[10px] text-slate-400 mt-1.5 max-w-sm">
-                    Accepts PNG, WebP, SVG, JPG, or GIF. For cases, upload with transparent dial center or use the Circular Cutout / AI Extract tool.
+                    Accepts PNG, WebP, SVG, JPG, or GIF. Right-click any watch photo online → Copy image → press Ctrl+V here to clean or AI-extract it.
                   </p>
                 </div>
               ) : (
@@ -553,13 +680,23 @@ export const PartPrepModal = ({
 
             {workingImg && (
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  className="flex items-center gap-1.5 px-2.5 py-1 text-[10px] font-bold rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700"
-                >
-                  <Upload size={12} /> Replace Image
-                </button>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="flex items-center gap-1.5 px-2.5 py-1 text-[10px] font-bold rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700"
+                  >
+                    <Upload size={12} /> Replace Image
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleClipboardRead}
+                    className="flex items-center gap-1 px-2.5 py-1 text-[10px] font-bold rounded-lg border border-orange-300 bg-orange-50 hover:bg-orange-100 text-orange-700"
+                    title="Paste a replacement image from clipboard (Ctrl+V)"
+                  >
+                    <Clipboard size={11} /> Paste Image
+                  </button>
+                </div>
                 {hasOpaqueBackgroundHint && !removeBgEnabled && !aiEdited && (
                   <span className="text-[9px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
                     Tip: Solid background detected — try Remove Background or Gemini AI Extract
