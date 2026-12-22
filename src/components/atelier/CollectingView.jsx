@@ -1,0 +1,165 @@
+import React, { useState } from 'react';
+
+export const CollectingView = ({ collecting, onNavigate, onOpenStories }) => {
+  const lenses = collecting?.lenses || [];
+  const [selectedIdx, setSelectedIdx] = useState(0);
+  const [customDotPos, setCustomDotPos] = useState(null);
+
+  const safeIdx = Math.min(selectedIdx, Math.max(0, lenses.length - 1));
+  const lens = lenses[safeIdx];
+
+  const handleSelectLens = (idx) => {
+    setSelectedIdx(idx);
+    setCustomDotPos(null);
+  };
+
+  const handleTrackClick = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const pct = Math.max(4, Math.min(96, ((e.clientX - rect.left) / rect.width) * 100));
+    setCustomDotPos(`${pct.toFixed(0)}%`);
+  };
+
+  return (
+    <main className="flex-1 min-h-0 flex flex-col justify-between max-w-7xl w-full mx-auto px-gutter-lg md:px-page-margin py-gutter-lg gap-gutter-lg overflow-hidden">
+      {/* Quiet Header Block */}
+      <header className="shrink-0 flex flex-col gap-gutter-xs">
+        <span className="font-mono text-mono-sm text-sand tracking-wider">
+          {collecting?.eyebrow || 'THE LIBRARY · ON TASTE'}
+        </span>
+        <h1 className="font-display text-display-lg-mobile md:text-display-lg text-parchment">
+          {collecting?.title || 'Collecting'}
+        </h1>
+        <p className="font-body text-body-md text-sand max-w-3xl">
+          {collecting?.intro}
+        </p>
+      </header>
+
+      {/* TWO-COLUMN INTERACTIVE SPLIT */}
+      <section
+        aria-label="Lenses of Preference"
+        className="flex-1 min-h-0 flex flex-col md:flex-row gap-gutter-xl items-stretch"
+      >
+        {/* Left Column (~38%): Vertical Selector List */}
+        <div
+          role="tablist"
+          aria-label="Lenses of Preference"
+          className="w-full md:w-[38%] bg-espresso border-y border-outline-variant/60 divide-y divide-outline-variant/60 flex flex-col justify-between overflow-y-auto atelier-scroll"
+        >
+          {lenses.map((l, idx) => {
+            const active = idx === safeIdx;
+            return (
+              <button
+                key={l.id || idx}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => handleSelectLens(idx)}
+                className={`flex-1 text-left px-gutter-md py-gutter-sm border-l-2 flex flex-col justify-center gap-gutter-xs transition-colors duration-state-change ${
+                  active
+                    ? 'border-burnished-brass bg-walnut/40'
+                    : 'border-transparent hover:bg-walnut/20'
+                }`}
+              >
+                <span
+                  className={`font-mono text-mono-sm ${
+                    active ? 'text-parchment' : 'text-sand'
+                  }`}
+                >
+                  {l.title}
+                </span>
+                <span className="font-body text-body-sm text-sand">{l.shortDesc}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Right Column (~62%): Refined Reading Card on Dark Walnut */}
+        {lens && (
+          <article
+            role="tabpanel"
+            className="w-full md:w-[62%] bg-walnut border-t border-burnished-brass/60 p-gutter-xl flex flex-col justify-between gap-gutter-lg overflow-y-auto atelier-scroll"
+          >
+            <div className="flex flex-col gap-gutter-md">
+              <div className="flex flex-col gap-gutter-xs">
+                <span className="font-mono text-mono-sm text-burnished-brass tracking-wider">
+                  {lens.eyebrow}
+                </span>
+                <h2 className="font-display text-headline-lg text-parchment">
+                  {lens.heading}
+                </h2>
+              </div>
+
+              <div className="border-t border-outline-variant/60" />
+
+              <div className="flex flex-col gap-gutter-md">
+                <p className="font-body text-body-md text-parchment leading-relaxed">
+                  {lens.p1}
+                </p>
+                <p className="font-body text-body-md text-sand leading-relaxed">
+                  {lens.p2}
+                </p>
+              </div>
+            </div>
+
+            {/* Subtle Horizontal Spectrum Bar */}
+            <div className="border-t border-outline-variant/60 pt-gutter-md flex flex-col gap-gutter-sm">
+              <div className="flex items-center justify-between gap-gutter-md">
+                <span className="font-mono text-mono-sm text-sand">{lens.poleLeft}</span>
+                <span className="font-mono text-mono-sm text-sand text-right">
+                  {lens.poleRight}
+                </span>
+              </div>
+
+              <div
+                onClick={handleTrackClick}
+                className="relative h-6 flex items-center cursor-pointer"
+                title="Every point along this line is equally valid"
+              >
+                <div className="w-full h-px bg-outline/70" />
+                <span
+                  style={{ left: customDotPos || lens.dotPos || '50%' }}
+                  className="absolute -translate-x-1/2 w-3 h-3 rounded-full bg-burnished-brass ring-4 ring-walnut transition-all duration-state-change"
+                />
+              </div>
+            </div>
+          </article>
+        )}
+      </section>
+
+      {/* Quiet Bottom Action Strip */}
+      <footer className="shrink-0 border-t border-outline-variant/60 pt-gutter-sm flex flex-wrap items-center justify-between gap-gutter-md">
+        <button
+          type="button"
+          onClick={() => onOpenStories?.()}
+          className="font-label text-label-sm text-sand hover:text-parchment transition-colors duration-state-change"
+        >
+          ← On Watches
+        </button>
+
+        <span className="font-body text-body-sm text-sand hidden sm:inline">
+          Ready to test what catches your eye?
+        </span>
+
+        <div className="flex items-center gap-gutter-md">
+          <button
+            type="button"
+            onClick={() => onNavigate('dial-studio')}
+            className="font-label text-label-sm text-burnished-brass hover:text-brass-soft transition-colors duration-state-change"
+          >
+            Open Dial Studio →
+          </button>
+          <span className="text-outline-variant select-none" aria-hidden="true">
+            ·
+          </span>
+          <button
+            type="button"
+            onClick={() => onNavigate('anatomy')}
+            className="font-label text-label-sm text-burnished-brass hover:text-brass-soft transition-colors duration-state-change"
+          >
+            Explore Anatomy →
+          </button>
+        </div>
+      </footer>
+    </main>
+  );
+};

@@ -1,0 +1,716 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RB Atelier — The Mahogany Workbench</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'espresso': '#161210',
+        'walnut': '#211C1A',
+        'parchment': '#F0EAE1',
+        'sand': '#B5ABA0',
+        'burnished-brass': '#C89B3C',
+        'on-burnished-brass': '#161210',
+        'brass-soft': '#DEC394',
+        'primary': '#C89B3C',
+        'on-primary': '#161210',
+        'surface': '#161210',
+        'surface-container': '#211C1A',
+        'surface-container-high': '#342F2D',
+        'on-surface': '#F0EAE1',
+        'on-surface-variant': '#B5ABA0',
+        'outline': '#675D4D',
+        'outline-variant': '#372F22',
+      },
+      borderRadius: {
+        'none': '0px',
+        'xs': '2px',
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '48px',
+      },
+      fontFamily: {
+        'display': ['"Cormorant Garamond"', 'sans-serif'],
+        'headline': ['"Cormorant Garamond"', 'sans-serif'],
+        'title': ['"Cormorant Garamond"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Lato"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.15px', fontWeight: '500' }],
+        'headline-sm': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '500' }],
+        'title-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0.15px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.4px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.6px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '180ms',
+        'surface-enter': '320ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@400&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-burnished-brass/30 selection:text-parchment">
+  <div class="min-h-[1024px] lg:h-[1024px] lg:overflow-hidden flex flex-col bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen|||lg:h-[1024px]===lg:h-[100vh]">
+
+    <!-- Floating Translucent Espresso Top Navigation -->
+    <header class="fixed top-0 inset-x-0 z-40 bg-espresso/85 backdrop-blur-md border-b border-outline-variant/60">
+      <div class="max-w-7xl mx-auto px-gutter-lg md:px-page-margin h-14 flex items-center justify-between gap-gutter-lg">
+        <!-- Left: Minimalist RB Monogram -->
+        <a href="#top" aria-label="RB Atelier Home" class="inline-flex items-center gap-gutter-sm group">
+          <span class="w-8 h-8 rounded-full border border-burnished-brass/60 flex items-center justify-center bg-walnut/80 group-hover:border-burnished-brass transition-colors duration-state-change">
+            <span data-design-text-token="title-md" class="font-headline text-title-md text-parchment tracking-tight">RB</span>
+          </span>
+        </a>
+
+        <!-- Center: Primary Workbench Links -->
+        <nav aria-label="Primary Workbench" class="hidden md:flex items-center gap-gutter-lg">
+          <a href="#dial-studio" class="font-label text-label-lg text-parchment hover:text-brass-soft transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Dial Studio</span>
+          </a>
+          <span class="text-outline select-none" aria-hidden="true">·</span>
+          <a href="#watch-builder" class="font-label text-label-lg text-parchment hover:text-brass-soft transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Watch Builder</span>
+          </a>
+          <span class="text-outline select-none" aria-hidden="true">·</span>
+          <a href="#strap-lab" class="font-label text-label-lg text-parchment hover:text-brass-soft transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Strap Lab</span>
+          </a>
+        </nav>
+
+        <!-- Right: Secondary Library Links -->
+        <nav aria-label="Atelier Library" class="flex items-center gap-gutter-sm md:gap-gutter-md">
+          <a href="#the-atelier" class="font-label text-label-sm text-sand hover:text-parchment transition-colors duration-state-change">
+            <span data-design-text-token="label-sm">The Atelier</span>
+          </a>
+          <span class="text-outline-variant select-none" aria-hidden="true">·</span>
+          <a href="#on-watches" class="font-label text-label-sm text-sand hover:text-parchment transition-colors duration-state-change">
+            <span data-design-text-token="label-sm">On Watches</span>
+          </a>
+          <span class="text-outline-variant select-none" aria-hidden="true">·</span>
+          <a href="#collecting" class="font-label text-label-sm text-sand hover:text-parchment transition-colors duration-state-change">
+            <span data-design-text-token="label-sm">Collecting</span>
+          </a>
+          <span class="text-outline-variant select-none" aria-hidden="true">·</span>
+          <a href="#anatomy" class="font-label text-label-sm text-sand hover:text-parchment transition-colors duration-state-change">
+            <span data-design-text-token="label-sm">Anatomy</span>
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="top" class="flex-1 min-h-0 flex flex-col">
+      <!-- ABOVE-THE-FOLD HERO: THE MAHOGANY WORKBENCH (HORIZONTAL TABLE PAN) -->
+      <section aria-label="The Mahogany Workbench" class="relative w-full flex-1 min-h-0 overflow-hidden bg-espresso">
+        <div id="table-track" class="w-full h-full flex overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar">
+
+          <!-- PANEL 1 (LEFT): FEATURED WORKBENCH -->
+          <div class="relative w-full h-full shrink-0 snap-start flex flex-col justify-end overflow-hidden">
+            <!-- Workbench Photography -->
+            <img id="workbench-photo" src="https://lh3.googleusercontent.com/aida/ALJJyrDXyILt7qNg2m0ryEylox2nGTh1dmS-fZ_3b4968XF4X1LVxcNQbSf0ZMVPqN_gWRlG-0IrgoSUibaAe5_xdL9VCqw239rA4N_0uuCSYBMUm3-xLQD0CsMnCdDKzr6TL7UMAVInhtiz8lCxyeJyAppqOwr9bl0eiG7lSJy2IGgdqUUXKWTDNgpd74EysnXChfoaxLuyUnauwvbvy4ngOCn5QzV2c5qsPcc_yGrF49Xj_MvK54zrTDavd0csCY9TQrz7-meA" alt="Rich dark polished mahogany watchmaker workbench with four bespoke wristwatches, an uncased mechanical movement, and artisan tools under warm side-window light" class="absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-surface-enter ease-surface-enter">
+
+            <!-- Subtle edge scrims for calm text legibility and seamless espresso transition -->
+            <div class="absolute inset-0 bg-gradient-to-t from-espresso via-espresso/20 to-espresso/35 pointer-events-none"></div>
+
+            <!-- Interactive Watch Hotspots Layer -->
+            <div id="hotspots-layer" class="absolute inset-0 z-20">
+              <!-- Hotspot 0: Aluma Ruth (Ochre Suede) -->
+              <button type="button" data-watch-index="0" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Inspect Aluma Ruth Dial" style="left: 35%; top: 55%;" class="watch-hotspot absolute -translate-x-1/2 -translate-y-1/2 w-6 h-6 rounded-full flex items-center justify-center bg-espresso/60 border border-burnished-brass/70 text-burnished-brass hover:bg-burnished-brass hover:text-on-burnished-brass focus-visible:outline focus-visible:outline-1 focus-visible:outline-parchment transition-colors duration-state-change">
+                <span class="w-2 h-2 rounded-full bg-current" aria-hidden="true"></span>
+              </button>
+
+              <!-- Hotspot 1: Scholars Dial (Gold & Croc) -->
+              <button type="button" data-watch-index="1" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Inspect Machloket Heritage Dial" style="left: 48%; top: 49%;" class="watch-hotspot absolute -translate-x-1/2 -translate-y-1/2 w-6 h-6 rounded-full flex items-center justify-center bg-espresso/60 border border-burnished-brass/70 text-burnished-brass hover:bg-burnished-brass hover:text-on-burnished-brass focus-visible:outline focus-visible:outline-1 focus-visible:outline-parchment transition-colors duration-state-change">
+                <span class="w-2 h-2 rounded-full bg-current" aria-hidden="true"></span>
+              </button>
+
+              <!-- Hotspot 2: Midnight Violet / Ocean Resin Dial (Active Example on Load) -->
+              <button type="button" data-watch-index="2" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Inspect Midnight Violet Dial" style="left: 60%; top: 46%;" class="watch-hotspot absolute -translate-x-1/2 -translate-y-1/2 w-6 h-6 rounded-full flex items-center justify-center bg-burnished-brass border border-brass-soft text-on-burnished-brass focus-visible:outline focus-visible:outline-1 focus-visible:outline-parchment transition-colors duration-state-change">
+                <span class="w-2 h-2 rounded-full bg-current" aria-hidden="true"></span>
+              </button>
+
+              <!-- Hotspot 3: Zayde Portrait Dial (Espresso Leather) -->
+              <button type="button" data-watch-index="3" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Inspect Zayde Heirloom Dial" style="left: 71%; top: 40%;" class="watch-hotspot absolute -translate-x-1/2 -translate-y-1/2 w-6 h-6 rounded-full flex items-center justify-center bg-espresso/60 border border-burnished-brass/70 text-burnished-brass hover:bg-burnished-brass hover:text-on-burnished-brass focus-visible:outline focus-visible:outline-1 focus-visible:outline-parchment transition-colors duration-state-change">
+                <span class="w-2 h-2 rounded-full bg-current" aria-hidden="true"></span>
+              </button>
+
+              <!-- Hotspot 4: Naked Mechanical Movement -->
+              <button type="button" data-watch-index="4" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Inspect Caliber RB-01 Movement" style="left: 19%; top: 55%;" class="watch-hotspot absolute -translate-x-1/2 -translate-y-1/2 w-6 h-6 rounded-full flex items-center justify-center bg-espresso/60 border border-burnished-brass/70 text-burnished-brass hover:bg-burnished-brass hover:text-on-burnished-brass focus-visible:outline focus-visible:outline-1 focus-visible:outline-parchment transition-colors duration-state-change">
+                <span class="w-2 h-2 rounded-full bg-current" aria-hidden="true"></span>
+              </button>
+
+              <!-- Active Floating Tooltip -->
+              <div id="watch-tooltip" data-component-id="tooltip-standard" data-component-type="tooltip" data-component-variant="standard" role="tooltip" style="left: 62%; top: 46%;" class="absolute -translate-y-1/2 ml-gutter-sm px-gutter-md py-gutter-sm rounded bg-espresso/90 backdrop-blur-md border border-outline/40 flex flex-col gap-gutter-xs max-w-xs z-30 transition-opacity duration-state-change">
+                <span id="tooltip-title" data-design-text-token="title-md" class="font-headline text-title-md text-parchment">Midnight Violet Dial</span>
+                <span id="tooltip-spec" data-design-text-token="body-sm" class="font-body text-body-sm text-sand">Custom Resin · 2026</span>
+                <a href="#on-watches" class="font-label text-label-sm text-burnished-brass hover:text-brass-soft transition-colors duration-state-change inline-flex items-center gap-gutter-xs">
+                  <span data-design-text-token="label-sm">Read Story →</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- Bottom Whisper-Quiet Hero Bar -->
+            <div class="relative z-20 max-w-7xl w-full mx-auto px-gutter-lg md:px-page-margin pb-gutter-lg pt-gutter-lg flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-lg">
+              <!-- Bottom-Left: Whisper Caption -->
+              <div class="flex flex-col gap-gutter-xs">
+                <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-parchment">The Workbench</h1>
+                <p data-component-id="typography-body" data-component-type="typography" data-component-variant="body" data-design-text-token="body-md" class="font-body text-body-md text-sand">Craft, form, and story.</p>
+              </div>
+
+              <!-- Bottom-Right: Discreet Ghost Control -->
+              <div>
+                <button id="rotate-scene-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-espresso/75 backdrop-blur-md border border-outline/40 text-parchment hover:border-burnished-brass hover:text-brass-soft focus-visible:outline focus-visible:outline-1 focus-visible:outline-burnished-brass transition-colors duration-state-change ease-state-change">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg">Rotate Scene ↻</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Middle-Right Horizontal Scroll Arrow -->
+            <button id="to-box-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Scroll right on the table to the collection box" class="absolute right-gutter-lg top-1/2 -translate-y-1/2 z-30 w-10 h-10 rounded-full flex items-center justify-center bg-espresso/70 backdrop-blur-md border border-outline/50 text-parchment hover:border-burnished-brass hover:text-brass-soft focus-visible:outline focus-visible:outline-1 focus-visible:outline-burnished-brass transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">chevron_right</span>
+            </button>
+          </div>
+
+          <!-- PANEL 2 (RIGHT): OPEN COLLECTION BOX ON THE TABLE -->
+          <div id="collection-box-panel" class="relative w-full h-full shrink-0 snap-start flex flex-col justify-end overflow-hidden">
+            <!-- Open Watch Display Box Photography -->
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDBxle7F1q0NGchndjThxeK16sC1OSn5fnBAJG-LZiy20rQo7tCULVOgFHHfuLefDS-ALAMfkz4qAGfRJiffmw-oI5UKdIShnTgyUOwbRtYrZX_9xj7bkSgnQoYpuuvZMmroNWDSN6CqKjN5e7w5zOI9UNM1DXr0ei6aZcQqiyI_YewQfHZnqvSzVWUBsA0tIL87Z4_aKKbkAdaGwlNOZExe0qYce653zxwUOR-eDx5MA269MhfB-0OgnlfGSNgGWRhvfww1A" alt="Dark mahogany workbench with an open ten-slot matching mahogany watch display box holding the collection alongside watchmaking tools" class="absolute inset-0 w-full h-full object-cover object-center">
+
+            <!-- Subtle edge scrims -->
+            <div class="absolute inset-0 bg-gradient-to-t from-espresso via-espresso/20 to-espresso/35 pointer-events-none"></div>
+
+            <!-- Middle-Left Horizontal Scroll Arrow -->
+            <button id="to-workbench-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Scroll left on the table back to the workbench" class="absolute left-gutter-lg top-1/2 -translate-y-1/2 z-30 w-10 h-10 rounded-full flex items-center justify-center bg-espresso/70 backdrop-blur-md border border-outline/50 text-parchment hover:border-burnished-brass hover:text-brass-soft focus-visible:outline focus-visible:outline-1 focus-visible:outline-burnished-brass transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">chevron_left</span>
+            </button>
+
+            <!-- Interactive Box Watch Hotspots -->
+            <div class="absolute inset-0 z-20">
+              <button type="button" data-box-index="0" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Inspect Salmon Dress Dial in Box" style="left: 41%; top: 56%;" class="box-hotspot absolute -translate-x-1/2 -translate-y-1/2 w-6 h-6 rounded-full flex items-center justify-center bg-espresso/60 border border-burnished-brass/70 text-burnished-brass hover:bg-burnished-brass hover:text-on-burnished-brass focus-visible:outline focus-visible:outline-1 focus-visible:outline-parchment transition-colors duration-state-change">
+                <span class="w-2 h-2 rounded-full bg-current" aria-hidden="true"></span>
+              </button>
+
+              <button type="button" data-box-index="1" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Inspect Field Arabic Dial in Box" style="left: 58%; top: 46%;" class="box-hotspot absolute -translate-x-1/2 -translate-y-1/2 w-6 h-6 rounded-full flex items-center justify-center bg-burnished-brass border border-brass-soft text-on-burnished-brass focus-visible:outline focus-visible:outline-1 focus-visible:outline-parchment transition-colors duration-state-change">
+                <span class="w-2 h-2 rounded-full bg-current" aria-hidden="true"></span>
+              </button>
+
+              <button type="button" data-box-index="2" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Inspect Noir Steel Diver in Box" style="left: 54%; top: 71%;" class="box-hotspot absolute -translate-x-1/2 -translate-y-1/2 w-6 h-6 rounded-full flex items-center justify-center bg-espresso/60 border border-burnished-brass/70 text-burnished-brass hover:bg-burnished-brass hover:text-on-burnished-brass focus-visible:outline focus-visible:outline-1 focus-visible:outline-parchment transition-colors duration-state-change">
+                <span class="w-2 h-2 rounded-full bg-current" aria-hidden="true"></span>
+              </button>
+
+              <button type="button" data-box-index="3" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Inspect Slate Integrated in Box" style="left: 71%; top: 62%;" class="box-hotspot absolute -translate-x-1/2 -translate-y-1/2 w-6 h-6 rounded-full flex items-center justify-center bg-espresso/60 border border-burnished-brass/70 text-burnished-brass hover:bg-burnished-brass hover:text-on-burnished-brass focus-visible:outline focus-visible:outline-1 focus-visible:outline-parchment transition-colors duration-state-change">
+                <span class="w-2 h-2 rounded-full bg-current" aria-hidden="true"></span>
+              </button>
+
+              <!-- Active Box Tooltip -->
+              <div id="box-tooltip" data-component-id="tooltip-standard" data-component-type="tooltip" data-component-variant="standard" role="tooltip" style="left: 60%; top: 46%;" class="absolute -translate-y-1/2 ml-gutter-sm px-gutter-md py-gutter-sm rounded bg-espresso/90 backdrop-blur-md border border-outline/40 flex flex-col gap-gutter-xs max-w-xs z-30 transition-opacity duration-state-change">
+                <span id="box-tooltip-title" data-design-text-token="title-md" class="font-headline text-title-md text-parchment">Field Arabic Dial</span>
+                <span id="box-tooltip-spec" data-design-text-token="body-sm" class="font-body text-body-sm text-sand">Matte Black · Woven Strap</span>
+                <button id="box-tooltip-inspect-btn" type="button" class="text-left font-label text-label-sm text-burnished-brass hover:text-brass-soft transition-colors duration-state-change inline-flex items-center gap-gutter-xs">
+                  <span data-design-text-token="label-sm">Inspect Watch →</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Bottom Whisper-Quiet Bar (Box Panel) -->
+            <div class="relative z-20 max-w-7xl w-full mx-auto px-gutter-lg md:px-page-margin pb-gutter-lg pt-gutter-lg flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-lg">
+              <div class="flex flex-col gap-gutter-xs">
+                <h2 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-parchment">The Collection</h2>
+                <p data-component-id="typography-body" data-component-type="typography" data-component-variant="body" data-design-text-token="body-md" class="font-body text-body-md text-sand">Ten pieces in dark mahogany &amp; brass.</p>
+              </div>
+
+              <div>
+                <button id="open-closeup-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-espresso/75 backdrop-blur-md border border-outline/40 text-parchment hover:border-burnished-brass hover:text-brass-soft focus-visible:outline focus-visible:outline-1 focus-visible:outline-burnished-brass transition-colors duration-state-change ease-state-change">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">zoom_in</span>
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg">Close-up View</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- COMPACT BOTTOM DOCK: STUDIO ENTRY CARDS + LIBRARY STRIP -->
+      <section aria-label="Atelier Studios and Library" class="shrink-0 bg-surface pt-gutter-md pb-gutter-sm">
+        <div class="max-w-7xl mx-auto px-gutter-lg md:px-page-margin flex flex-col gap-gutter-md">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+
+            <!-- Card 1: Dial Studio -->
+            <article id="dial-studio" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface-container border-t border-outline-variant px-gutter-lg py-gutter-md flex flex-col justify-between gap-gutter-sm h-full">
+              <div class="flex flex-col gap-gutter-xs">
+                <header>
+                  <h2 data-design-text-token="title-md" class="font-headline text-title-md text-parchment">Dial Studio</h2>
+                </header>
+                <div>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-sand text-pretty">Design layered dials, textures, indices, and light.</p>
+                </div>
+              </div>
+              <footer>
+                <a href="#dial-studio" class="inline-flex items-center gap-gutter-xs text-burnished-brass hover:text-brass-soft transition-colors duration-state-change ease-state-change">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm">Enter →</span>
+                </a>
+              </footer>
+            </article>
+
+            <!-- Card 2: Watch Builder -->
+            <article id="watch-builder" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface-container border-t border-outline-variant px-gutter-lg py-gutter-md flex flex-col justify-between gap-gutter-sm h-full">
+              <div class="flex flex-col gap-gutter-xs">
+                <header>
+                  <h2 data-design-text-token="title-md" class="font-headline text-title-md text-parchment">Watch Builder</h2>
+                </header>
+                <div>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-sand text-pretty">Pair dials with cases, hands, and proportions.</p>
+                </div>
+              </div>
+              <footer>
+                <a href="#watch-builder" class="inline-flex items-center gap-gutter-xs text-burnished-brass hover:text-brass-soft transition-colors duration-state-change ease-state-change">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm">Enter →</span>
+                </a>
+              </footer>
+            </article>
+
+            <!-- Card 3: Strap Lab -->
+            <article id="strap-lab" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface-container border-t border-outline-variant px-gutter-lg py-gutter-md flex flex-col justify-between gap-gutter-sm h-full">
+              <div class="flex flex-col gap-gutter-xs">
+                <header>
+                  <h2 data-design-text-token="title-md" class="font-headline text-title-md text-parchment">Strap Lab</h2>
+                </header>
+                <div>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-sand text-pretty">Swap straps and bracelets to test the silhouette.</p>
+                </div>
+              </div>
+              <footer>
+                <a href="#strap-lab" class="inline-flex items-center gap-gutter-xs text-burnished-brass hover:text-brass-soft transition-colors duration-state-change ease-state-change">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm">Enter →</span>
+                </a>
+              </footer>
+            </article>
+
+          </div>
+
+          <!-- Bottom Hairline Strip -->
+          <nav aria-label="Reading and Learning Library" class="border-t border-outline-variant/60 pt-gutter-sm flex flex-wrap items-center justify-center gap-gutter-md">
+            <a href="#on-watches" class="font-label text-label-sm text-sand hover:text-parchment transition-colors duration-state-change">
+              <span data-design-text-token="label-sm">On Watches</span>
+            </a>
+            <span class="text-outline-variant select-none" aria-hidden="true">·</span>
+            <a href="#collecting" class="font-label text-label-sm text-sand hover:text-parchment transition-colors duration-state-change">
+              <span data-design-text-token="label-sm">Collecting</span>
+            </a>
+            <span class="text-outline-variant select-none" aria-hidden="true">·</span>
+            <a href="#anatomy" class="font-label text-label-sm text-sand hover:text-parchment transition-colors duration-state-change">
+              <span data-design-text-token="label-sm">Anatomy</span>
+            </a>
+            <span class="text-outline-variant select-none" aria-hidden="true">·</span>
+            <a href="#the-atelier" class="font-label text-label-sm text-sand hover:text-parchment transition-colors duration-state-change">
+              <span data-design-text-token="label-sm">The Atelier</span>
+            </a>
+          </nav>
+        </div>
+      </section>
+    </main>
+
+    <!-- CLOSE-UP VIEW OF COLLECTOR BOX MODAL -->
+    <div id="closeup-modal" role="dialog" aria-modal="true" aria-labelledby="closeup-modal-title" hidden class="fixed inset-0 z-50 bg-espresso/95 backdrop-blur-md flex flex-col justify-center p-gutter-lg md:p-page-margin">
+      <div class="max-w-5xl w-full mx-auto flex flex-col gap-gutter-md">
+        <!-- Modal Header -->
+        <div class="flex items-end justify-between gap-gutter-lg border-b border-outline-variant/60 pb-gutter-sm">
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 id="closeup-modal-title" data-design-text-token="headline-lg" class="font-display text-headline-lg text-parchment">The Collector Box — Close-up</h2>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-sand">Select any timepiece in the ten-slot mahogany tray to inspect its craft and story.</p>
+          </div>
+          <button id="close-closeup-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Close close-up view" class="w-10 h-10 rounded-full flex items-center justify-center bg-walnut border border-outline/50 text-parchment hover:border-burnished-brass hover:text-brass-soft focus-visible:outline focus-visible:outline-1 focus-visible:outline-burnished-brass transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <!-- Close-up Box Interactive Stage -->
+        <div class="relative w-full aspect-video rounded-md overflow-hidden border border-outline-variant bg-surface-container">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrB3V4hf9UZGxtq9YCC7wY2sBMBmZfhnI0FVDBBjrEqNGgiH7ThL9KTUb6zTAaXQhCAfrXzV5vYMrwdId9IwdquCla1LCoqlJB0f0sFjyclvu01kDHUuYD0lyBylElQ0dUbammZB9sbRI81qX1snfxxSp-eIFJSdPM9QssnbVUndtdVBo8wzB7ZBYjn69U0ab3QOlXc0L2YV9z8djQzf-Wq8owzd1ZyGhqR9U1WfDXVaC_As5xOT_SAtm332OeaGLIw" alt="Close-up view of the open ten-slot dark mahogany watch collector box showing all ten timepieces" class="w-full h-full object-cover object-center">
+          <div class="absolute inset-0 bg-gradient-to-t from-espresso/50 via-transparent to-transparent pointer-events-none"></div>
+
+          <!-- 10 Individual Watch Hotspots -->
+          <div id="closeup-hotspots" class="absolute inset-0 z-10">
+            <button type="button" data-collection-index="0" aria-label="Slot 01: Ivory Dress Dial" style="left: 23%; top: 47%;" class="closeup-hotspot absolute -translate-x-1/2 -translate-y-1/2 w-7 h-7 rounded-full flex items-center justify-center bg-espresso/80 border border-burnished-brass text-parchment hover:bg-burnished-brass hover:text-on-burnished-brass transition-colors duration-state-change"><span class="font-mono text-mono-sm">1</span></button>
+            <button type="button" data-collection-index="1" aria-label="Slot 02: Salmon Dress Dial" style="left: 36%; top: 41%;" class="closeup-hotspot absolute -translate-x-1/2 -translate-y-1/2 w-7 h-7 rounded-full flex items-center justify-center bg-espresso/80 border border-burnished-brass text-parchment hover:bg-burnished-brass hover:text-on-burnished-brass transition-colors duration-state-change"><span class="font-mono text-mono-sm">2</span></button>
+            <button type="button" data-collection-index="2" aria-label="Slot 03: Champagne Field Dress" style="left: 49%; top: 35%;" class="closeup-hotspot absolute -translate-x-1/2 -translate-y-1/2 w-7 h-7 rounded-full flex items-center justify-center bg-espresso/80 border border-burnished-brass text-parchment hover:bg-burnished-brass hover:text-on-burnished-brass transition-colors duration-state-change"><span class="font-mono text-mono-sm">3</span></button>
+            <button type="button" data-collection-index="3" aria-label="Slot 04: Field Arabic Dial" style="left: 62%; top: 30%;" class="closeup-hotspot absolute -translate-x-1/2 -translate-y-1/2 w-7 h-7 rounded-full flex items-center justify-center bg-espresso/80 border border-burnished-brass text-parchment hover:bg-burnished-brass hover:text-on-burnished-brass transition-colors duration-state-change"><span class="font-mono text-mono-sm">4</span></button>
+            <button type="button" data-collection-index="4" aria-label="Slot 05: Moonwatch Chronograph" style="left: 74%; top: 24%;" class="closeup-hotspot absolute -translate-x-1/2 -translate-y-1/2 w-7 h-7 rounded-full flex items-center justify-center bg-espresso/80 border border-burnished-brass text-parchment hover:bg-burnished-brass hover:text-on-burnished-brass transition-colors duration-state-change"><span class="font-mono text-mono-sm">5</span></button>
+            <button type="button" data-collection-index="5" aria-label="Slot 06: Noir Gold Dress" style="left: 27%; top: 73%;" class="closeup-hotspot absolute -translate-x-1/2 -translate-y-1/2 w-7 h-7 rounded-full flex items-center justify-center bg-espresso/80 border border-burnished-brass text-parchment hover:bg-burnished-brass hover:text-on-burnished-brass transition-colors duration-state-change"><span class="font-mono text-mono-sm">6</span></button>
+            <button type="button" data-collection-index="6" aria-label="Slot 07: Rose Fluted Date" style="left: 42%; top: 67%;" class="closeup-hotspot absolute -translate-x-1/2 -translate-y-1/2 w-7 h-7 rounded-full flex items-center justify-center bg-espresso/80 border border-burnished-brass text-parchment hover:bg-burnished-brass hover:text-on-burnished-brass transition-colors duration-state-change"><span class="font-mono text-mono-sm">7</span></button>
+            <button type="button" data-collection-index="7" aria-label="Slot 08: Noir Steel Diver" style="left: 56%; top: 60%;" class="closeup-hotspot absolute -translate-x-1/2 -translate-y-1/2 w-7 h-7 rounded-full flex items-center justify-center bg-espresso/80 border border-burnished-brass text-parchment hover:bg-burnished-brass hover:text-on-burnished-brass transition-colors duration-state-change"><span class="font-mono text-mono-sm">8</span></button>
+            <button type="button" data-collection-index="8" aria-label="Slot 09: Gilt Chronograph" style="left: 69%; top: 54%;" class="closeup-hotspot absolute -translate-x-1/2 -translate-y-1/2 w-7 h-7 rounded-full flex items-center justify-center bg-espresso/80 border border-burnished-brass text-parchment hover:bg-burnished-brass hover:text-on-burnished-brass transition-colors duration-state-change"><span class="font-mono text-mono-sm">9</span></button>
+            <button type="button" data-collection-index="9" aria-label="Slot 10: Slate Integrated" style="left: 82%; top: 47%;" class="closeup-hotspot absolute -translate-x-1/2 -translate-y-1/2 w-7 h-7 rounded-full flex items-center justify-center bg-espresso/80 border border-burnished-brass text-parchment hover:bg-burnished-brass hover:text-on-burnished-brass transition-colors duration-state-change"><span class="font-mono text-mono-sm">10</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- INDIVIDUAL WATCH DETAIL MODAL -->
+    <div id="watch-detail-modal" role="dialog" aria-modal="true" aria-labelledby="detail-watch-title" hidden class="fixed inset-0 z-[60] bg-espresso/90 backdrop-blur-md flex items-center justify-center p-gutter-lg">
+      <div class="w-full max-w-2xl bg-surface-container border border-outline/50 rounded-md overflow-hidden flex flex-col">
+        <!-- Top Bar -->
+        <div class="px-gutter-xl py-gutter-md border-b border-outline-variant/60 flex items-center justify-between gap-gutter-md">
+          <span id="detail-slot-label" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-burnished-brass uppercase tracking-wider">Slot 01 · Collector Box</span>
+          <div class="flex items-center gap-gutter-xs">
+            <button id="detail-prev-btn" type="button" aria-label="Previous watch in box" class="w-8 h-8 rounded-full flex items-center justify-center border border-outline-variant text-sand hover:border-burnished-brass hover:text-parchment transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">chevron_left</span>
+            </button>
+            <button id="detail-next-btn" type="button" aria-label="Next watch in box" class="w-8 h-8 rounded-full flex items-center justify-center border border-outline-variant text-sand hover:border-burnished-brass hover:text-parchment transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">chevron_right</span>
+            </button>
+            <button id="close-detail-btn" type="button" aria-label="Close watch detail" class="ml-gutter-xs w-8 h-8 rounded-full flex items-center justify-center border border-outline-variant text-parchment hover:border-burnished-brass hover:text-brass-soft transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">close</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Body -->
+        <div class="px-gutter-xl py-gutter-lg flex flex-col gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-xs">
+            <h3 id="detail-watch-title" data-design-text-token="headline-lg" class="font-display text-headline-lg text-parchment">Ivory Dress Dial</h3>
+            <p id="detail-watch-subtitle" data-design-text-token="body-md" class="font-body text-body-md text-sand">38mm · Hand-Finished Atelier Piece</p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-gutter-md border-y border-outline-variant/60 py-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-sand">Case</span>
+              <span id="detail-spec-case" data-design-text-token="body-md" class="font-body text-body-md text-parchment">38mm Brushed Steel</span>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-sand">Dial</span>
+              <span id="detail-spec-dial" data-design-text-token="body-md" class="font-body text-body-md text-parchment">Silvered Opalescent</span>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-sand">Movement</span>
+              <span id="detail-spec-movement" data-design-text-token="body-md" class="font-body text-body-md text-parchment">Caliber RB-01 Manual</span>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-sand">Strap</span>
+              <span id="detail-spec-strap" data-design-text-token="body-md" class="font-body text-body-md text-parchment">Matte Black Alligator</span>
+            </div>
+          </div>
+
+          <p id="detail-watch-story" data-design-text-token="body-md" class="font-body text-body-md text-sand leading-relaxed">
+            Built around balanced proportions and quiet legibility, this piece pairs a warm silvered dial with hand-beveled indices.
+          </p>
+        </div>
+
+        <!-- Footer -->
+        <div class="px-gutter-xl py-gutter-md bg-walnut/60 border-t border-outline-variant/60 flex items-center justify-between gap-gutter-md">
+          <button id="detail-back-btn" type="button" class="font-label text-label-sm text-sand hover:text-parchment transition-colors duration-state-change">
+            <span data-design-text-token="label-sm">← Back to Collector Box</span>
+          </button>
+          <a href="#watch-builder" id="detail-builder-link" class="font-label text-label-sm text-burnished-brass hover:text-brass-soft transition-colors duration-state-change">
+            <span data-design-text-token="label-sm">Open in Watch Builder →</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script data-stitch-original-script="0063084886698cf8===../../images/workbench_scene_1_movement.jpg|||668daf099b3591b6===../../images/workbench_scene_2_movement.jpg">
+    (function () {
+      const watches = [
+        { title: 'Aluma Ruth Dial', spec: 'Hand-Painted Ivory · Ochre Suede' },
+        { title: 'Machloket Heritage Dial', spec: 'Aged Sepia · Brushed Brass' },
+        { title: 'Midnight Violet Dial', spec: 'Custom Resin · 2026' },
+        { title: 'Zayde Heirloom Dial', spec: 'Porcelain Print · Espresso Calfskin' },
+        { title: 'Caliber RB-01', spec: 'Manual Wind · Uncased Movement' }
+      ];
+
+      const scenes = [
+        {
+          src: 'https://lh3.googleusercontent.com/aida/ALJJyrDXyILt7qNg2m0ryEylox2nGTh1dmS-fZ_3b4968XF4X1LVxcNQbSf0ZMVPqN_gWRlG-0IrgoSUibaAe5_xdL9VCqw239rA4N_0uuCSYBMUm3-xLQD0CsMnCdDKzr6TL7UMAVInhtiz8lCxyeJyAppqOwr9bl0eiG7lSJy2IGgdqUUXKWTDNgpd74EysnXChfoaxLuyUnauwvbvy4ngOCn5QzV2c5qsPcc_yGrF49Xj_MvK54zrTDavd0csCY9TQrz7-meA',
+          coords: [
+            { left: '35%', top: '55%' },
+            { left: '48%', top: '49%' },
+            { left: '60%', top: '46%' },
+            { left: '71%', top: '40%' },
+            { left: '19%', top: '55%' }
+          ]
+        },
+        {
+          src: 'https://lh3.googleusercontent.com/aida/ALJJyrDPsET0Vg6XFzRUgLVsUm8K3m1DUrySqpXsEcl--shL5S_3qSpTR7OUF8J3f5xEgCTtI9PTFadsmlSIsG9DB18nOWYsseOzlNjLU7POOYc6TU3MaedDaPkYGJ8Y3ippXNXrWZWKa5FI4IJYAObZ4nWyuNolgzx61B3KbHUdTSY88d2zgu7a1urgZ7EKLgTMoRVZyx63sZD0ntJlxktebHxtHRjB5HADbSwQTTX4n05W4sr_yshzQj9980nvDj_U0YAG0CFY',
+          coords: [
+            { left: '29%', top: '43%' },
+            { left: '41%', top: '51%' },
+            { left: '55%', top: '50%' },
+            { left: '67%', top: '63%' },
+            { left: '13%', top: '46%' }
+          ]
+        }
+      ];
+
+      let currentScene = 0;
+      let activeWatch = 2;
+
+      const photoEl = document.getElementById('workbench-photo');
+      const tooltipEl = document.getElementById('watch-tooltip');
+      const titleEl = document.getElementById('tooltip-title');
+      const specEl = document.getElementById('tooltip-spec');
+      const rotateBtn = document.getElementById('rotate-scene-btn');
+      const hotspots = Array.from(document.querySelectorAll('.watch-hotspot'));
+
+      function renderState() {
+        const scene = scenes[currentScene];
+        photoEl.src = scene.src;
+
+        hotspots.forEach(function (btn, idx) {
+          btn.style.left = scene.coords[idx].left;
+          btn.style.top = scene.coords[idx].top;
+          if (idx === activeWatch) {
+            btn.classList.remove('bg-espresso/60', 'border-burnished-brass/70', 'text-burnished-brass');
+            btn.classList.add('bg-burnished-brass', 'border-brass-soft', 'text-on-burnished-brass');
+          } else {
+            btn.classList.remove('bg-burnished-brass', 'border-brass-soft', 'text-on-burnished-brass');
+            btn.classList.add('bg-espresso/60', 'border-burnished-brass/70', 'text-burnished-brass');
+          }
+        });
+
+        const coord = scene.coords[activeWatch];
+        const leftPct = parseFloat(coord.left);
+        tooltipEl.style.left = (leftPct > 70 ? leftPct - 24 : leftPct + 2) + '%';
+        tooltipEl.style.top = coord.top;
+        titleEl.textContent = watches[activeWatch].title;
+        specEl.textContent = watches[activeWatch].spec;
+      }
+
+      hotspots.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeWatch = Number(btn.getAttribute('data-watch-index'));
+          renderState();
+        });
+      });
+
+      rotateBtn.addEventListener('click', function () {
+        currentScene = (currentScene + 1) % scenes.length;
+        renderState();
+      });
+
+      const tableTrack = document.getElementById('table-track');
+      const toBoxBtn = document.getElementById('to-box-btn');
+      const toWorkbenchBtn = document.getElementById('to-workbench-btn');
+
+      if (toBoxBtn && tableTrack) {
+        toBoxBtn.addEventListener('click', function () {
+          tableTrack.scrollTo({ left: tableTrack.clientWidth, behavior: 'smooth' });
+        });
+      }
+
+      if (toWorkbenchBtn && tableTrack) {
+        toWorkbenchBtn.addEventListener('click', function () {
+          tableTrack.scrollTo({ left: 0, behavior: 'smooth' });
+        });
+      }
+
+      if (tableTrack) {
+        tableTrack.addEventListener('wheel', function (e) {
+          if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+            e.preventDefault();
+            tableTrack.scrollLeft += e.deltaY;
+          }
+        }, { passive: false });
+      }
+
+      const collectionWatches = [
+        { slot: 'Slot 01', title: 'Ivory Dress Dial', subtitle: '38mm · Silvered Opalescent Dress Piece', caseSpec: '38mm Brushed Steel', dialSpec: 'Silvered Opalescent', movementSpec: 'Caliber RB-01 Manual', strapSpec: 'Matte Black Alligator', story: 'Built around balanced proportions and quiet legibility, this piece pairs a warm silvered dial with slender applied indices.' },
+        { slot: 'Slot 02', title: 'Salmon Dress Dial', subtitle: '38mm · Warm Salmon Sector Dial', caseSpec: '38mm Rose Gold', dialSpec: 'Brushed Salmon', movementSpec: 'Caliber RB-02 Manual', strapSpec: 'Dark Brown Crocodile', story: 'A warm salmon-toned dial set inside a stepped rose-gold bezel, finished with leaf hands and a supple crocodile strap.' },
+        { slot: 'Slot 03', title: 'Champagne Field Dress', subtitle: '39mm · Sunburst Ivory & Tan', caseSpec: '39mm Polished Brass-Tone', dialSpec: 'Champagne Sunburst', movementSpec: 'Caliber RB-01 Manual', strapSpec: 'Natural Tan Calfskin', story: 'Designed as an everyday companion on the bench, balancing dress proportions with a warm tan leather silhouette.' },
+        { slot: 'Slot 04', title: 'Field Arabic Dial', subtitle: '38mm · High-Contrast Utility', caseSpec: '38mm Satin Steel', dialSpec: 'Matte Black Arabic', movementSpec: 'Caliber RB-03 Automatic', strapSpec: 'Black Woven Textile', story: 'Crisp luminous Arabic numerals on a deep matte-black field, built for immediate legibility in low studio light.' },
+        { slot: 'Slot 05', title: 'Moonwatch Chronograph', subtitle: '42mm · Tachymeter & Tri-Compax', caseSpec: '42mm Brushed Steel', dialSpec: 'Matte Black Tri-Compax', movementSpec: 'Caliber 1861 Manual', strapSpec: 'Brushed Steel Bracelet', story: 'Classic mechanical chronograph architecture with recessed subdials, hesalite warmth, and crisp pusher actuation.' },
+        { slot: 'Slot 06', title: 'Noir Gold Dress', subtitle: '37mm · Gloss Black & Gilt', caseSpec: '37mm 18k Yellow Gold', dialSpec: 'Gloss Black Gilt', movementSpec: 'Caliber RB-02 Manual', strapSpec: 'Ochre Suede', story: 'A compact vintage-proportioned dress watch pairing a deep lacquer black dial with warm ochre suede.' },
+        { slot: 'Slot 07', title: 'Rose Fluted Date', subtitle: '36mm · Fluted Bezel & Jubilee', caseSpec: '36mm Rolesor Steel & Rose', dialSpec: 'Rose Sunburst', movementSpec: 'Caliber 3235 Automatic', strapSpec: 'Two-Tone Bracelet', story: 'Faceted fluted bezel catches warm side-window light against a soft rose sunburst dial and five-link bracelet.' },
+        { slot: 'Slot 08', title: 'Noir Steel Diver', subtitle: '40mm · Rotating Ceramic Bezel', caseSpec: '40mm Oystersteel', dialSpec: 'Gloss Black Luminous', movementSpec: 'Caliber 3230 Automatic', strapSpec: 'Oyster Steel Bracelet', story: 'A rugged tool watch resting among dress pieces—unidirectional 60-minute bezel and high-contrast indices.' },
+        { slot: 'Slot 09', title: 'Gilt Chronograph', subtitle: '40mm · Gilt Subdials & Tachymeter', caseSpec: '40mm Bronze-Tone Steel', dialSpec: 'Charcoal Gilt', movementSpec: 'Column-Wheel Automatic', strapSpec: 'Beads-of-Rice Bracelet', story: 'Warm gilt accents frame the chronograph registers, bridged by a supple multi-link bracelet.' },
+        { slot: 'Slot 10', title: 'Slate Integrated', subtitle: '39mm · Octagonal Bronze Bezel', caseSpec: '39mm Brushed Steel & Bronze', dialSpec: 'Slate Tapisserie', movementSpec: 'Caliber RB-04 Micro-Rotor', strapSpec: 'Integrated Steel', story: 'Sharp architectural chamfers flow directly into the integrated bracelet, anchored by a warm brushed bronze bezel.' }
+      ];
+
+      const boxWatches = [
+        { collectionIndex: 1, title: 'Salmon Dress Dial', spec: 'Champagne Dial · Brown Crocodile', left: '41%', top: '56%' },
+        { collectionIndex: 3, title: 'Field Arabic Dial', spec: 'Matte Black · Woven Strap', left: '58%', top: '46%' },
+        { collectionIndex: 7, title: 'Noir Steel Diver', spec: 'Rotating Bezel · Oyster Bracelet', left: '54%', top: '71%' },
+        { collectionIndex: 9, title: 'Slate Integrated', spec: 'Bronze Bezel · Brushed Steel', left: '71%', top: '62%' }
+      ];
+
+      let activeBoxIndex = 1;
+      let activeDetailIndex = 3;
+
+      const boxTooltip = document.getElementById('box-tooltip');
+      const boxTitle = document.getElementById('box-tooltip-title');
+      const boxSpec = document.getElementById('box-tooltip-spec');
+      const boxInspectBtn = document.getElementById('box-tooltip-inspect-btn');
+      const boxHotspots = Array.from(document.querySelectorAll('.box-hotspot'));
+
+      boxHotspots.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeBoxIndex = Number(btn.getAttribute('data-box-index'));
+          const item = boxWatches[activeBoxIndex];
+          boxHotspots.forEach(function (b, i) {
+            if (i === activeBoxIndex) {
+              b.classList.remove('bg-espresso/60', 'border-burnished-brass/70', 'text-burnished-brass');
+              b.classList.add('bg-burnished-brass', 'border-brass-soft', 'text-on-burnished-brass');
+            } else {
+              b.classList.remove('bg-burnished-brass', 'border-brass-soft', 'text-on-burnished-brass');
+              b.classList.add('bg-espresso/60', 'border-burnished-brass/70', 'text-burnished-brass');
+            }
+          });
+          const leftPct = parseFloat(item.left);
+          boxTooltip.style.left = (leftPct > 70 ? leftPct - 24 : leftPct + 2) + '%';
+          boxTooltip.style.top = item.top;
+          boxTitle.textContent = item.title;
+          boxSpec.textContent = item.spec;
+        });
+      });
+
+      const closeupModal = document.getElementById('closeup-modal');
+      const openCloseupBtn = document.getElementById('open-closeup-btn');
+      const closeCloseupBtn = document.getElementById('close-closeup-btn');
+      const closeupHotspots = Array.from(document.querySelectorAll('.closeup-hotspot'));
+
+      const detailModal = document.getElementById('watch-detail-modal');
+      const closeDetailBtn = document.getElementById('close-detail-btn');
+      const detailBackBtn = document.getElementById('detail-back-btn');
+      const detailPrevBtn = document.getElementById('detail-prev-btn');
+      const detailNextBtn = document.getElementById('detail-next-btn');
+
+      const detailSlotLabel = document.getElementById('detail-slot-label');
+      const detailTitle = document.getElementById('detail-watch-title');
+      const detailSubtitle = document.getElementById('detail-watch-subtitle');
+      const detailCase = document.getElementById('detail-spec-case');
+      const detailDial = document.getElementById('detail-spec-dial');
+      const detailMovement = document.getElementById('detail-spec-movement');
+      const detailStrap = document.getElementById('detail-spec-strap');
+      const detailStory = document.getElementById('detail-watch-story');
+
+      function renderDetail(index) {
+        activeDetailIndex = (index + collectionWatches.length) % collectionWatches.length;
+        const w = collectionWatches[activeDetailIndex];
+        detailSlotLabel.textContent = w.slot + ' · Collector Box';
+        detailTitle.textContent = w.title;
+        detailSubtitle.textContent = w.subtitle;
+        detailCase.textContent = w.caseSpec;
+        detailDial.textContent = w.dialSpec;
+        detailMovement.textContent = w.movementSpec;
+        detailStrap.textContent = w.strapSpec;
+        detailStory.textContent = w.story;
+      }
+
+      function openDetail(index) {
+        renderDetail(index);
+        detailModal.hidden = false;
+      }
+
+      function closeDetail() {
+        detailModal.hidden = true;
+      }
+
+      if (openCloseupBtn && closeupModal) {
+        openCloseupBtn.addEventListener('click', function () {
+          closeupModal.hidden = false;
+        });
+      }
+
+      if (closeCloseupBtn && closeupModal) {
+        closeCloseupBtn.addEventListener('click', function () {
+          closeupModal.hidden = true;
+        });
+      }
+
+      if (boxInspectBtn) {
+        boxInspectBtn.addEventListener('click', function () {
+          openDetail(boxWatches[activeBoxIndex].collectionIndex);
+        });
+      }
+
+      closeupHotspots.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          openDetail(Number(btn.getAttribute('data-collection-index')));
+        });
+      });
+
+      if (closeDetailBtn) closeDetailBtn.addEventListener('click', closeDetail);
+      if (detailBackBtn) detailBackBtn.addEventListener('click', closeDetail);
+      if (detailPrevBtn) detailPrevBtn.addEventListener('click', function () { renderDetail(activeDetailIndex - 1); });
+      if (detailNextBtn) detailNextBtn.addEventListener('click', function () { renderDetail(activeDetailIndex + 1); });
+
+      if (closeupModal) {
+        closeupModal.addEventListener('click', function (e) {
+          if (e.target === closeupModal) closeupModal.hidden = true;
+        });
+      }
+      if (detailModal) {
+        detailModal.addEventListener('click', function (e) {
+          if (e.target === detailModal) closeDetail();
+        });
+      }
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          if (detailModal && !detailModal.hidden) {
+            closeDetail();
+          } else if (closeupModal && !closeupModal.hidden) {
+            closeupModal.hidden = true;
+          }
+        }
+      });
+    })();
+  </script>
+
+
+</body></html>

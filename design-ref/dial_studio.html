@@ -1,0 +1,1214 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RB Atelier — Dial Studio</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'espresso': '#161210',
+        'walnut': '#211C1A',
+        'parchment': '#F0EAE1',
+        'sand': '#B5ABA0',
+        'burnished-brass': '#C89B3C',
+        'on-burnished-brass': '#161210',
+        'brass-soft': '#DEC394',
+        'primary': '#C89B3C',
+        'on-primary': '#161210',
+        'surface': '#161210',
+        'surface-container': '#211C1A',
+        'surface-container-high': '#342F2D',
+        'on-surface': '#F0EAE1',
+        'on-surface-variant': '#B5ABA0',
+        'outline': '#675D4D',
+        'outline-variant': '#372F22',
+      },
+      borderRadius: {
+        'none': '0px',
+        'xs': '2px',
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '48px',
+      },
+      fontFamily: {
+        'display': ['"Cormorant Garamond"', 'sans-serif'],
+        'headline': ['"Cormorant Garamond"', 'sans-serif'],
+        'title': ['"Cormorant Garamond"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Lato"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.15px', fontWeight: '500' }],
+        'headline-sm': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '500' }],
+        'title-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0.15px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.4px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.6px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '180ms',
+        'surface-enter': '320ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@400&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+
+    /* Tactile custom range sliders */
+    input[type="range"].atelier-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 2px;
+      background: #372F22;
+      border-radius: 9999px;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"].atelier-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 11px;
+      height: 11px;
+      border-radius: 9999px;
+      background: #C89B3C;
+      border: 1.5px solid #161210;
+      box-shadow: 0 0 0 1px rgba(200, 155, 60, 0.45);
+      cursor: pointer;
+      transition: transform 150ms ease-out;
+    }
+    input[type="range"].atelier-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.18);
+    }
+    input[type="range"].atelier-slider::-moz-range-thumb {
+      width: 11px;
+      height: 11px;
+      border-radius: 9999px;
+      background: #C89B3C;
+      border: 1.5px solid #161210;
+      cursor: pointer;
+    }
+
+    /* Subtle dark scrollbar for inspector panels */
+    .atelier-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .atelier-scroll::-webkit-scrollbar-track {
+      background: #211C1A;
+    }
+    .atelier-scroll::-webkit-scrollbar-thumb {
+      background: #372F22;
+      border-radius: 9999px;
+    }
+    .atelier-scroll::-webkit-scrollbar-thumb:hover {
+      background: #675D4D;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-burnished-brass/30 selection:text-parchment">
+  <div class="min-h-[1024px] lg:h-[1024px] lg:overflow-hidden flex flex-col bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen|||lg:h-[1024px]===lg:h-[100vh]">
+
+    <!-- TOP NAVIGATION BAR (EXACT SAME AS PREVIOUS SCREENS) -->
+    <header class="shrink-0 z-40 bg-espresso/85 backdrop-blur-md border-b border-outline-variant/60">
+      <div class="max-w-full mx-auto px-gutter-lg md:px-page-margin h-14 flex items-center justify-between gap-gutter-lg">
+        <!-- Left: Minimalist RB Monogram -->
+        <a href="../mahogany-workbench/TheMahoganyWorkbench.html" aria-label="RB Atelier Home" class="inline-flex items-center gap-gutter-sm group">
+          <span class="w-8 h-8 rounded-full border border-burnished-brass/60 flex items-center justify-center bg-walnut/80 group-hover:border-burnished-brass transition-colors duration-state-change">
+            <span data-design-text-token="title-md" class="font-headline text-title-md text-parchment tracking-tight">RB</span>
+          </span>
+        </a>
+
+        <!-- Center: Primary Workbench Links -->
+        <nav aria-label="Primary Workbench" class="hidden md:flex items-center gap-gutter-lg">
+          <a href="#dial-studio" aria-current="page" class="font-label text-label-lg text-burnished-brass border-b border-burnished-brass pb-0.5 transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Dial Studio</span>
+          </a>
+          <span class="text-outline select-none" aria-hidden="true">·</span>
+          <a href="../mahogany-workbench/TheMahoganyWorkbench.html#watch-builder" class="font-label text-label-lg text-parchment hover:text-brass-soft transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Watch Builder</span>
+          </a>
+          <span class="text-outline select-none" aria-hidden="true">·</span>
+          <a href="../mahogany-workbench/TheMahoganyWorkbench.html#strap-lab" class="font-label text-label-lg text-parchment hover:text-brass-soft transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Strap Lab</span>
+          </a>
+        </nav>
+
+        <!-- Right: Secondary Library Links -->
+        <nav aria-label="Atelier Library" class="flex items-center gap-gutter-sm md:gap-gutter-md">
+          <a href="../mahogany-workbench/TheMahoganyWorkbench.html#the-atelier" class="font-label text-label-sm text-sand hover:text-parchment transition-colors duration-state-change">
+            <span data-design-text-token="label-sm">The Atelier</span>
+          </a>
+          <span class="text-outline-variant select-none" aria-hidden="true">·</span>
+          <a href="../watch-story-modal/WatchStoryModal.html" class="font-label text-label-sm text-sand hover:text-parchment transition-colors duration-state-change">
+            <span data-design-text-token="label-sm">On Watches</span>
+          </a>
+          <span class="text-outline-variant select-none" aria-hidden="true">·</span>
+          <a href="../collecting/Collecting.html" class="font-label text-label-sm text-sand hover:text-parchment transition-colors duration-state-change">
+            <span data-design-text-token="label-sm">Collecting</span>
+          </a>
+          <span class="text-outline-variant select-none" aria-hidden="true">·</span>
+          <a href="../anatomy/Anatomy.html" class="font-label text-label-sm text-sand hover:text-parchment transition-colors duration-state-change">
+            <span data-design-text-token="label-sm">Anatomy</span>
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <!-- STUDIO SUB-HEADER / ACTION BAR -->
+    <div class="shrink-0 h-11 bg-walnut border-b border-outline-variant/60 px-gutter-lg md:px-page-margin flex items-center justify-between gap-gutter-md">
+      <!-- Left: Editable Dial Name + Status Label -->
+      <div class="flex items-center gap-gutter-md min-w-0">
+        <input id="dial-name-input" type="text" value="Untitled Dial — Draft 04" aria-label="Dial Draft Name" class="bg-transparent border-0 border-b border-transparent hover:border-outline-variant focus:border-burnished-brass focus:ring-0 px-0 py-0.5 font-headline text-title-md text-parchment w-52 sm:w-64 transition-colors duration-state-change">
+        <span id="studio-status-label" data-design-text-token="mono-sm" class="hidden sm:inline-block font-mono text-mono-sm text-sand tracking-wider">AUTO-SAVED · 28.5MM</span>
+      </div>
+
+      <!-- Right: Minimal Action Buttons -->
+      <div class="flex items-center gap-gutter-sm">
+        <div class="hidden sm:flex items-center gap-gutter-xs">
+          <button id="btn-undo" type="button" title="Undo" class="px-gutter-sm py-1 rounded-sm font-label text-label-sm text-sand hover:text-parchment hover:bg-surface-container-high/50 transition-colors duration-state-change inline-flex items-center gap-1">
+            <span class="material-symbols-outlined text-[15px]">undo</span>
+            <span>Undo</span>
+          </button>
+          <span class="text-outline-variant select-none" aria-hidden="true">/</span>
+          <button id="btn-redo" type="button" title="Redo" class="px-gutter-sm py-1 rounded-sm font-label text-label-sm text-sand hover:text-parchment hover:bg-surface-container-high/50 transition-colors duration-state-change inline-flex items-center gap-1">
+            <span>Redo</span>
+            <span class="material-symbols-outlined text-[15px]">redo</span>
+          </button>
+        </div>
+
+        <span class="hidden sm:inline text-outline-variant select-none" aria-hidden="true">·</span>
+
+        <button id="btn-save-dial" type="button" class="px-gutter-sm py-1 rounded-sm font-label text-label-sm text-sand hover:text-parchment hover:bg-surface-container-high/50 transition-colors duration-state-change">
+          Save Dial
+        </button>
+
+        <button id="btn-export-png" type="button" class="px-gutter-sm py-1 rounded-sm font-label text-label-sm text-sand hover:text-parchment hover:bg-surface-container-high/50 transition-colors duration-state-change">
+          Export PNG
+        </button>
+
+        <a href="../mahogany-workbench/TheMahoganyWorkbench.html#watch-builder" class="ml-gutter-xs px-gutter-md py-1.5 rounded-sm bg-burnished-brass text-on-burnished-brass font-label text-label-sm hover:bg-brass-soft transition-colors duration-state-change whitespace-nowrap">
+          Send to Watch Builder →
+        </a>
+      </div>
+    </div>
+
+    <!-- MAIN WORKSPACE: TWO-COLUMN BENCH SPLIT -->
+    <main class="flex-1 min-h-0 flex flex-col lg:flex-row">
+
+      <!-- LEFT COLUMN (~66% width): THE DRAFT BENCH CANVAS -->
+      <section aria-label="Dial Draft Bench Canvas" class="relative w-full lg:w-[66%] flex-1 min-h-0 bg-espresso flex items-center justify-center overflow-hidden p-gutter-xl">
+        <!-- Mahogany Workbench Table Backdrop -->
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrAJMtz_-YV6e_JV8m6wn096H4-sfufMTZSZ9HEKpIAgUlb-jZO58lJrWWVp-ldg1u4PR25X6aDn4DBQNlv24hvX_JNBJIpbVG13-77vQ-p8lB_6qpdjCok7ECs-LQNIoimV8rEC2UjnDR-ceir_wsmeE2bOJ2N41N7BAt6s6kcUwlzzcUNEpa1w-n05snWKhJg4rAvv1ILjNFLriE1nc1ZHUZSkPWV588Om_EMT6RN9gum9gDfORItHEy9sBli7_UtTr0pu" alt aria-hidden="true" class="absolute inset-0 w-full h-full object-cover object-center opacity-35 pointer-events-none select-none">
+        <!-- Soft espresso vignette + warm radial overhead bench-lamp glow -->
+        <div class="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_50%_48%,rgba(22,18,16,0.42)_0%,rgba(22,18,16,0.88)_72%)]"></div>
+        <div class="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_50%_48%,rgba(240,234,225,0.08)_0%,rgba(200,155,60,0.05)_30%,transparent_65%)]"></div>
+
+        <!-- Persistent Live Watch-in-Case Preview Window (visible across all inspector tabs) -->
+        <button id="live-pip-preview" type="button" title="Open full Preview tab" class="hidden sm:flex absolute top-gutter-lg left-gutter-lg z-20 w-36 flex-col gap-gutter-xs bg-walnut/90 backdrop-blur-md border border-outline-variant/70 hover:border-burnished-brass/70 rounded p-gutter-sm text-left transition-colors duration-state-change group">
+          <div class="w-full flex items-center justify-between">
+            <span class="font-mono text-[10px] text-burnished-brass tracking-wider">LIVE CASE</span>
+            <span class="font-mono text-[10px] text-sand group-hover:text-parchment transition-colors">Expand →</span>
+          </div>
+          <div class="w-full aspect-square bg-espresso/80 rounded-sm border border-outline-variant/50 flex items-center justify-center overflow-hidden">
+            <svg id="pip-case-svg" viewBox="0 0 120 120" class="w-full h-full">
+              <!-- Strap top & bottom -->
+              <rect x="44" y="2" width="32" height="24" rx="2" fill="#4A2C1D"></rect>
+              <rect x="44" y="94" width="32" height="24" rx="2" fill="#4A2C1D"></rect>
+              <!-- Lugs -->
+              <path d="M40,24 L45,24 L45,34 L38,34 Z" fill="#9CA3AF"></path>
+              <path d="M80,24 L75,24 L75,34 L82,34 Z" fill="#9CA3AF"></path>
+              <path d="M40,96 L45,96 L45,86 L38,86 Z" fill="#9CA3AF"></path>
+              <path d="M80,96 L75,96 L75,86 L82,86 Z" fill="#9CA3AF"></path>
+              <!-- Crown -->
+              <rect x="94" y="56" width="5" height="8" rx="1" fill="#C89B3C"></rect>
+              <!-- Outer Case & Bezel -->
+              <circle cx="60" cy="60" r="35" fill="#9CA3AF" stroke="#4B5563" stroke-width="1"></circle>
+              <circle cx="60" cy="60" r="31" fill="#D1D5DB"></circle>
+              <!-- Live Mini Dial -->
+              <circle id="pip-dial-base" cx="60" cy="60" r="28" fill="#F7F4EE"></circle>
+              <g id="pip-indices-layer"></g>
+              <g id="pip-hands-layer">
+                <line id="pip-hour-hand" x1="60" y1="60" x2="60" y2="43" stroke="#374151" stroke-width="1.8" stroke-linecap="round" transform="rotate(-55 60 60)"></line>
+                <line id="pip-minute-hand" x1="60" y1="60" x2="60" y2="36" stroke="#374151" stroke-width="1.3" stroke-linecap="round" transform="rotate(60 60 60)"></line>
+                <line id="pip-second-hand" x1="60" y1="64" x2="60" y2="35" stroke="#B93829" stroke-width="0.8" stroke-linecap="round" transform="rotate(218 60 60)"></line>
+              </g>
+              <circle cx="60" cy="60" r="1.5" fill="#C89B3C"></circle>
+            </svg>
+          </div>
+          <span class="font-mono text-[10px] text-sand truncate w-full text-center">Rolex Silver · 38mm</span>
+        </button>
+
+        <!-- Subtle Framing Mat -->
+        <div id="dial-stage-wrapper" class="relative flex items-center justify-center transition-transform duration-state-change" style="transform: scale(1);">
+          <div class="relative w-[360px] h-[360px] sm:w-[440px] sm:h-[440px] xl:w-[480px] xl:h-[480px] rounded-md border border-outline-variant/40 bg-walnut/35 flex items-center justify-center">
+
+            <!-- Crisp Live Watch Dial SVG -->
+            <svg id="dial-svg" viewBox="0 0 400 400" class="w-[88%] h-[88%] drop-shadow-[0_18px_40px_rgba(0,0,0,0.65)]">
+              <defs>
+                <!-- Subtle checkerboard for transparent dial base -->
+                <pattern id="transparent-checker" width="16" height="16" patternUnits="userSpaceOnUse">
+                  <rect width="16" height="16" fill="#211C1A"></rect>
+                  <rect width="8" height="8" fill="#2B2522"></rect>
+                  <rect x="8" y="8" width="8" height="8" fill="#2B2522"></rect>
+                </pattern>
+
+                <!-- Gold Metallic Gradient -->
+                <linearGradient id="gold-metallic" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#F5DF9D"></stop>
+                  <stop offset="48%" stop-color="#C89B3C"></stop>
+                  <stop offset="100%" stop-color="#8D6A21"></stop>
+                </linearGradient>
+
+                <!-- Silver Metallic Gradient -->
+                <linearGradient id="silver-metallic" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#FFFFFF"></stop>
+                  <stop offset="50%" stop-color="#D1D5DB"></stop>
+                  <stop offset="100%" stop-color="#8B929E"></stop>
+                </linearGradient>
+
+                <!-- 3D Dome Crystal Specular Overlay -->
+                <radialGradient id="crystal-dome-grad" cx="35%" cy="30%" r="65%">
+                  <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.28"></stop>
+                  <stop offset="45%" stop-color="#FFFFFF" stop-opacity="0.06"></stop>
+                  <stop offset="85%" stop-color="#000000" stop-opacity="0.08"></stop>
+                  <stop offset="100%" stop-color="#000000" stop-opacity="0.28"></stop>
+                </radialGradient>
+              </defs>
+
+              <!-- Outer Dial Plate -->
+              <circle id="svg-dial-base" cx="200" cy="200" r="186" fill="#F7F4EE" stroke="#D8D0C5" stroke-width="1.5"></circle>
+
+              <!-- Subtle Inner Chapter Ring -->
+              <circle id="svg-chapter-ring" cx="200" cy="200" r="174" fill="none" stroke="#C89B3C" stroke-opacity="0.2" stroke-width="0.75"></circle>
+
+              <!-- Grid Guides Layer (hidden unless toggled) -->
+              <g id="svg-grid-guides" hidden opacity="0.45">
+                <line x1="200" y1="14" x2="200" y2="386" stroke="#C89B3C" stroke-width="0.6" stroke-dasharray="3 3"></line>
+                <line x1="14" y1="200" x2="386" y2="200" stroke="#C89B3C" stroke-width="0.6" stroke-dasharray="3 3"></line>
+                <circle cx="200" cy="200" r="142" fill="none" stroke="#C89B3C" stroke-width="0.6" stroke-dasharray="3 3"></circle>
+                <circle cx="200" cy="200" r="95" fill="none" stroke="#C89B3C" stroke-width="0.6" stroke-dasharray="3 3"></circle>
+              </g>
+
+              <!-- Indices Layer (Populated dynamically by JS) -->
+              <g id="svg-indices-layer"></g>
+
+              <!-- Composition Text/Motif Layer -->
+              <g id="svg-composition-layer">
+                <text id="svg-brand-mark" x="200" y="132" text-anchor="middle" fill="#211C1A" font-family="&#39;Cormorant Garamond&#39;, serif" font-size="15" letter-spacing="3" font-weight="600">RB ATELIER</text>
+                <text id="svg-sub-mark" x="200" y="276" text-anchor="middle" fill="#675D4D" font-family="&#39;Red Hat Mono&#39;, monospace" font-size="8.5" letter-spacing="2">GENEVE · 28.5MM</text>
+              </g>
+
+              <!-- Center Pinion Dot -->
+              <circle id="svg-center-dot" cx="200" cy="200" r="5" fill="#C89B3C" stroke="#161210" stroke-width="1"></circle>
+
+              <!-- Hands Overlay Layer (Shown by default or toggled) -->
+              <g id="svg-hands-layer">
+                <!-- Hour Hand (10:10 default) -->
+                <g id="svg-hour-hand" transform="rotate(-55 200 200)">
+                  <polygon points="200,104 205.5,196 200,212 194.5,196" fill="url(#silver-metallic)" stroke="#161210" stroke-width="0.6"></polygon>
+                </g>
+                <!-- Minute Hand -->
+                <g id="svg-minute-hand" transform="rotate(60 200 200)">
+                  <polygon points="200,56 204,196 200,215 196,196" fill="url(#silver-metallic)" stroke="#161210" stroke-width="0.6"></polygon>
+                </g>
+                <!-- Second Hand -->
+                <g id="svg-second-hand" transform="rotate(218 200 200)">
+                  <line x1="200" y1="226" x2="200" y2="48" stroke="#B93829" stroke-width="1.4" stroke-linecap="round"></line>
+                  <circle cx="200" cy="200" r="3" fill="#B93829"></circle>
+                </g>
+              </g>
+
+              <!-- 3D Dome Crystal Specular Overlay -->
+              <circle id="svg-crystal-dome" cx="200" cy="200" r="186" fill="url(#crystal-dome-grad)" pointer-events="none" opacity="0.5"></circle>
+            </svg>
+
+            <!-- Active Color Pill in top-right of canvas mat -->
+            <div class="absolute top-gutter-sm right-gutter-sm px-gutter-sm py-1 rounded-full bg-espresso/85 border border-outline-variant/60 flex items-center gap-gutter-xs">
+              <span id="canvas-color-chip" class="w-3 h-3 rounded-full border border-outline/60" style="background-color: #F7F4EE;"></span>
+              <span id="canvas-hex-readout" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-parchment">#F7F4EE</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Minimal Floating Canvas Toolbar at Bottom-Center -->
+        <div class="absolute bottom-gutter-lg left-1/2 -translate-x-1/2 z-20 bg-espresso/85 backdrop-blur-md border border-outline-variant/70 rounded-full px-gutter-md py-1.5 flex items-center gap-gutter-md">
+          <!-- Zoom Controls -->
+          <div class="flex items-center gap-gutter-xs">
+            <button id="btn-zoom-out" type="button" aria-label="Zoom out" class="w-6 h-6 rounded-full flex items-center justify-center text-sand hover:text-parchment hover:bg-walnut transition-colors duration-state-change font-mono text-mono-sm">-</button>
+            <span id="zoom-readout" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-parchment w-11 text-center">100%</span>
+            <button id="btn-zoom-in" type="button" aria-label="Zoom in" class="w-6 h-6 rounded-full flex items-center justify-center text-sand hover:text-parchment hover:bg-walnut transition-colors duration-state-change font-mono text-mono-sm">+</button>
+          </div>
+
+          <span class="h-3.5 w-px bg-outline-variant/70" aria-hidden="true"></span>
+
+          <!-- Hands Overlay Toggle -->
+          <button id="toggle-hands-btn" type="button" aria-pressed="true" class="font-label text-label-sm text-burnished-brass hover:text-brass-soft transition-colors duration-state-change whitespace-nowrap">
+            Hands Overlay
+          </button>
+
+          <span class="text-outline-variant select-none" aria-hidden="true">·</span>
+
+          <!-- Lume / Dark View Toggle -->
+          <button id="toggle-lume-btn" type="button" aria-pressed="false" class="font-label text-label-sm text-sand hover:text-parchment transition-colors duration-state-change whitespace-nowrap">
+            Lume / Dark View
+          </button>
+
+          <span class="text-outline-variant select-none" aria-hidden="true">·</span>
+
+          <!-- Grid Guides Toggle -->
+          <button id="toggle-grid-btn" type="button" aria-pressed="false" class="font-label text-label-sm text-sand hover:text-parchment transition-colors duration-state-change whitespace-nowrap">
+            Grid Guides
+          </button>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN (~34% width): THE CONTROL INSPECTOR -->
+      <aside aria-label="Dial Control Inspector" class="w-full lg:w-[34%] bg-walnut border-t lg:border-t-0 lg:border-l border-outline-variant/60 flex flex-col min-h-0">
+
+        <!-- Clean Horizontal Tabbed Header -->
+        <div role="tablist" aria-label="Inspector Tabs" class="shrink-0 grid grid-cols-5 border-b border-outline-variant/60 bg-espresso/40">
+          <button type="button" role="tab" aria-selected="true" data-tab="base" class="inspector-tab py-3 font-label text-label-sm text-burnished-brass border-b-2 border-burnished-brass transition-colors duration-state-change">Base</button>
+          <button type="button" role="tab" aria-selected="false" data-tab="indices" class="inspector-tab py-3 font-label text-label-sm text-sand hover:text-parchment border-b-2 border-transparent transition-colors duration-state-change">Indices</button>
+          <button type="button" role="tab" aria-selected="false" data-tab="details" class="inspector-tab py-3 font-label text-label-sm text-sand hover:text-parchment border-b-2 border-transparent transition-colors duration-state-change">Details</button>
+          <button type="button" role="tab" aria-selected="false" data-tab="layers" class="inspector-tab py-3 font-label text-label-sm text-sand hover:text-parchment border-b-2 border-transparent transition-colors duration-state-change">Layers</button>
+          <button type="button" role="tab" aria-selected="false" data-tab="preview" class="inspector-tab py-3 font-label text-label-sm text-sand hover:text-parchment border-b-2 border-transparent transition-colors duration-state-change">Preview</button>
+        </div>
+
+        <!-- Scrollable Inspector Panel Content -->
+        <div class="flex-1 min-h-0 overflow-y-auto atelier-scroll p-gutter-lg">
+
+          <!-- TAB 1: BASE (Dial Canvas, Color, Presets, Output & Print Queue) -->
+          <div id="tab-panel-base" class="inspector-panel flex flex-col gap-gutter-lg">
+
+            <!-- Transparent Dial Base Toggle -->
+            <label class="flex items-center justify-between gap-gutter-md bg-espresso/60 border border-outline-variant/60 rounded-sm px-gutter-md py-gutter-sm cursor-pointer">
+              <span class="font-label text-label-sm text-parchment">Transparent Dial Base</span>
+              <input id="chk-transparent-base" type="checkbox" class="rounded-xs bg-espresso border-outline text-burnished-brass focus:ring-burnished-brass/40">
+            </label>
+
+            <!-- Canvas Color Picker & Extract -->
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-sand">CANVAS COLOR</span>
+                <span id="base-hex-label" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-parchment">#F7F4EE</span>
+              </div>
+
+              <div class="flex items-center gap-gutter-sm">
+                <input id="input-base-color" type="color" value="#F7F4EE" aria-label="Pick dial color" class="w-9 h-9 rounded-sm border border-outline-variant bg-espresso p-0.5 cursor-pointer">
+                <input id="input-base-hex" type="text" value="#F7F4EE" aria-label="Dial color hex" class="flex-1 bg-espresso border border-outline-variant rounded-sm px-gutter-sm py-1.5 font-mono text-mono-sm text-parchment focus:border-burnished-brass focus:ring-0">
+                <button id="btn-extract-color" type="button" class="px-gutter-sm py-1.5 rounded-sm border border-burnished-brass/60 text-burnished-brass hover:bg-burnished-brass/10 font-label text-label-sm transition-colors duration-state-change whitespace-nowrap">
+                  Extract Color
+                </button>
+              </div>
+            </div>
+
+            <!-- Classic Dial Presets -->
+            <div class="flex flex-col gap-gutter-sm">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-sand">CLASSIC DIAL PRESETS</span>
+              <div id="dial-presets-grid" class="grid grid-cols-6 gap-gutter-sm">
+                <button type="button" data-color="#F7F4EE" title="Warm Ivory" class="dial-swatch h-7 rounded-xs border-2 border-burnished-brass" style="background:#F7F4EE;"></button>
+                <button type="button" data-color="#141820" title="Midnight Ink" class="dial-swatch h-7 rounded-xs border border-outline-variant" style="background:#141820;"></button>
+                <button type="button" data-color="#DCE3EB" title="Silver Ice" class="dial-swatch h-7 rounded-xs border border-outline-variant" style="background:#DCE3EB;"></button>
+                <button type="button" data-color="#1E356B" title="Royal Navy" class="dial-swatch h-7 rounded-xs border border-outline-variant" style="background:#1E356B;"></button>
+                <button type="button" data-color="#1D4ED8" title="Cobalt" class="dial-swatch h-7 rounded-xs border border-outline-variant" style="background:#1D4ED8;"></button>
+                <button type="button" data-color="#1B4D2E" title="British Racing Green" class="dial-swatch h-7 rounded-xs border border-outline-variant" style="background:#1B4D2E;"></button>
+                <button type="button" data-color="#0E6B52" title="Emerald" class="dial-swatch h-7 rounded-xs border border-outline-variant" style="background:#0E6B52;"></button>
+                <button type="button" data-color="#C89B3C" title="Burnished Brass" class="dial-swatch h-7 rounded-xs border border-outline-variant" style="background:#C89B3C;"></button>
+                <button type="button" data-color="#F5EBC4" title="Champagne" class="dial-swatch h-7 rounded-xs border border-outline-variant" style="background:#F5EBC4;"></button>
+                <button type="button" data-color="#D4A36A" title="Salmon Copper" class="dial-swatch h-7 rounded-xs border border-outline-variant" style="background:#D4A36A;"></button>
+                <button type="button" data-color="#6B1D1D" title="Oxblood" class="dial-swatch h-7 rounded-xs border border-outline-variant" style="background:#6B1D1D;"></button>
+                <button type="button" data-color="#475569" title="Slate" class="dial-swatch h-7 rounded-xs border border-outline-variant" style="background:#475569;"></button>
+              </div>
+            </div>
+
+            <!-- Recent Swatches -->
+            <div class="flex flex-col gap-gutter-xs border-t border-outline-variant/60 pt-gutter-md">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-sand">RECENT</span>
+              <div class="flex items-center gap-gutter-sm">
+                <button type="button" data-color="#C89B3C" class="dial-swatch w-6 h-6 rounded-xs border border-outline-variant" style="background:#C89B3C;"></button>
+                <button type="button" data-color="#A8A29E" class="dial-swatch w-6 h-6 rounded-xs border border-outline-variant" style="background:#A8A29E;"></button>
+                <button type="button" data-color="#1E356B" class="dial-swatch w-6 h-6 rounded-xs border border-outline-variant" style="background:#1E356B;"></button>
+                <button type="button" data-color="#141820" class="dial-swatch w-6 h-6 rounded-xs border border-outline-variant" style="background:#141820;"></button>
+                <button type="button" data-color="#F7F4EE" class="dial-swatch w-6 h-6 rounded-xs border border-outline-variant" style="background:#F7F4EE;"></button>
+              </div>
+            </div>
+
+            <!-- Output & Print Queue -->
+            <div class="flex flex-col gap-gutter-md border-t border-outline-variant/60 pt-gutter-md">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-sand">OUTPUT &amp; PRINT</span>
+              <div class="grid grid-cols-2 gap-gutter-md">
+                <label class="flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-sand">DIAM (MM)</span>
+                  <input id="input-diam-mm" type="number" value="28.5" step="0.5" min="18" max="50" class="bg-espresso border border-outline-variant rounded-sm px-gutter-sm py-1.5 font-mono text-mono-sm text-parchment focus:border-burnished-brass focus:ring-0">
+                </label>
+                <label class="flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-sand">PAPER SIZE</span>
+                  <select class="bg-espresso border border-outline-variant rounded-sm px-gutter-sm py-1.5 font-mono text-mono-sm text-parchment focus:border-burnished-brass focus:ring-0">
+                    <option>13×18 cm</option>
+                    <option>A4 (21×29.7 cm)</option>
+                    <option>US Letter</option>
+                  </select>
+                </label>
+              </div>
+
+              <div class="bg-espresso/60 border border-outline-variant/60 rounded-sm p-gutter-sm flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-sand">PRINT QUEUE</span>
+                  <button id="btn-add-print-queue" type="button" class="font-mono text-mono-sm text-burnished-brass hover:text-brass-soft">+ ADD CURRENT</button>
+                </div>
+                <div class="flex items-center justify-between text-sand">
+                  <span id="print-queue-status" class="font-body text-body-sm text-sand">Queue empty. Tiles with 50mm ruler.</span>
+                  <button type="button" class="px-gutter-sm py-0.5 rounded-xs border border-outline-variant font-mono text-mono-sm text-parchment hover:border-burnished-brass">FILES</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 2: INDICES (Marker Styles, Color, Individual Toggles, Geometry Sliders) -->
+          <div id="tab-panel-indices" class="inspector-panel flex flex-col gap-gutter-md" hidden>
+
+            <!-- Asset Images -->
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-sand">MARKER STYLE · ASSET IMAGES</span>
+              <div class="grid grid-cols-3 gap-gutter-sm">
+                <button type="button" data-marker="faceted-gold" class="marker-style-btn p-gutter-sm rounded-sm bg-espresso border border-burnished-brass text-center font-label text-label-sm text-parchment">Gold Indice</button>
+                <button type="button" data-marker="gold-light" class="marker-style-btn p-gutter-sm rounded-sm bg-espresso/60 border border-outline-variant text-center font-label text-label-sm text-sand hover:text-parchment">Gold Light</button>
+                <button type="button" data-marker="faceted-silver" class="marker-style-btn p-gutter-sm rounded-sm bg-espresso/60 border border-outline-variant text-center font-label text-label-sm text-sand hover:text-parchment">Silver Indice</button>
+              </div>
+            </div>
+
+            <!-- Programmatic Styles -->
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-sand">PROGRAMMATIC STYLES</span>
+              <div class="grid grid-cols-2 gap-gutter-xs">
+                <button type="button" data-marker="faceted-gold" class="marker-style-btn px-gutter-sm py-1.5 rounded-sm bg-espresso border border-burnished-brass text-left font-mono text-mono-sm text-parchment">Faceted Gold (3D)</button>
+                <button type="button" data-marker="faceted-silver" class="marker-style-btn px-gutter-sm py-1.5 rounded-sm bg-espresso/60 border border-outline-variant text-left font-mono text-mono-sm text-sand hover:text-parchment">Faceted Silver (3D)</button>
+                <button type="button" data-marker="batons" class="marker-style-btn px-gutter-sm py-1.5 rounded-sm bg-espresso/60 border border-outline-variant text-left font-mono text-mono-sm text-sand hover:text-parchment">Classic Batons</button>
+                <button type="button" data-marker="circles" class="marker-style-btn px-gutter-sm py-1.5 rounded-sm bg-espresso/60 border border-outline-variant text-left font-mono text-mono-sm text-sand hover:text-parchment">Small Circles</button>
+                <button type="button" data-marker="arabic" class="marker-style-btn px-gutter-sm py-1.5 rounded-sm bg-espresso/60 border border-outline-variant text-left font-mono text-mono-sm text-sand hover:text-parchment">Arabic Numbers</button>
+                <button type="button" data-marker="none" class="marker-style-btn px-gutter-sm py-1.5 rounded-sm bg-espresso/60 border border-outline-variant text-left font-mono text-mono-sm text-sand hover:text-parchment">None (Clean)</button>
+              </div>
+            </div>
+
+            <!-- Settings Toggles -->
+            <div class="flex items-center justify-between gap-gutter-sm border-y border-outline-variant/60 py-gutter-sm">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-sand">SETTINGS</span>
+              <div class="flex items-center gap-gutter-md">
+                <label class="inline-flex items-center gap-1.5 cursor-pointer font-mono text-mono-sm text-sand">
+                  <input id="chk-idx-transparent" type="checkbox" class="rounded-xs bg-espresso border-outline text-burnished-brass focus:ring-0">
+                  <span>Transparent</span>
+                </label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer font-mono text-mono-sm text-sand">
+                  <input id="chk-idx-shadow" type="checkbox" checked class="rounded-xs bg-espresso border-outline text-burnished-brass focus:ring-0">
+                  <span>Shadow</span>
+                </label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer font-mono text-mono-sm text-parchment">
+                  <input id="chk-idx-dot" type="checkbox" checked class="rounded-xs bg-espresso border-outline text-burnished-brass focus:ring-0">
+                  <span>Dot</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Index Color -->
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-sand">INDEX COLOR</span>
+                <span id="index-hex-readout" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-parchment">#C89B3C</span>
+              </div>
+              <div class="flex items-center gap-gutter-sm">
+                <button type="button" data-idx-color="#F7F4EE" class="idx-swatch w-6 h-6 rounded-xs border border-outline-variant" style="background:#F7F4EE;"></button>
+                <button type="button" data-idx-color="#161210" class="idx-swatch w-6 h-6 rounded-xs border border-outline-variant" style="background:#161210;"></button>
+                <button type="button" data-idx-color="#C89B3C" class="idx-swatch w-6 h-6 rounded-xs border-2 border-parchment" style="background:#C89B3C;"></button>
+                <button type="button" data-idx-color="#D1D5DB" class="idx-swatch w-6 h-6 rounded-xs border border-outline-variant" style="background:#D1D5DB;"></button>
+                <button type="button" data-idx-color="#1E356B" class="idx-swatch w-6 h-6 rounded-xs border border-outline-variant" style="background:#1E356B;"></button>
+              </div>
+            </div>
+
+            <!-- Individual Toggles -->
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-sand">INDIVIDUAL TOGGLES</span>
+              <div class="grid grid-cols-4 gap-gutter-xs">
+                <button type="button" data-hours="all" class="hours-preset-btn py-1 rounded-xs bg-espresso border border-burnished-brass font-mono text-mono-sm text-parchment">ALL</button>
+                <button type="button" data-hours="cardinal" class="hours-preset-btn py-1 rounded-xs bg-espresso/60 border border-outline-variant font-mono text-mono-sm text-sand hover:text-parchment">CARDINAL</button>
+                <button type="button" data-hours="12only" class="hours-preset-btn py-1 rounded-xs bg-espresso/60 border border-outline-variant font-mono text-mono-sm text-sand hover:text-parchment">12 ONLY</button>
+                <button type="button" data-hours="clear" class="hours-preset-btn py-1 rounded-xs bg-espresso/60 border border-outline-variant font-mono text-mono-sm text-sand hover:text-parchment">CLEAR</button>
+              </div>
+            </div>
+
+            <!-- Marker Length, Width, Ring Radius Sliders -->
+            <div class="flex flex-col gap-gutter-md border-t border-outline-variant/60 pt-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex justify-between font-mono text-mono-sm">
+                  <span class="text-sand">MARKER LENGTH</span>
+                  <span id="val-marker-len" class="text-parchment">22px</span>
+                </div>
+                <input id="slider-marker-len" type="range" min="10" max="42" value="22" class="atelier-slider">
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex justify-between font-mono text-mono-sm">
+                  <span class="text-sand">MARKER WIDTH</span>
+                  <span id="val-marker-wid" class="text-parchment">7px</span>
+                </div>
+                <input id="slider-marker-wid" type="range" min="2" max="16" value="7" class="atelier-slider">
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex justify-between font-mono text-mono-sm">
+                  <span class="text-sand">RING RADIUS</span>
+                  <span id="val-ring-rad" class="text-parchment">148px</span>
+                </div>
+                <input id="slider-ring-rad" type="range" min="110" max="168" value="148" class="atelier-slider">
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 3: DETAILS (Composition Text/Image, Brand/Origin, Finishes) -->
+          <div id="tab-panel-details" class="inspector-panel flex flex-col gap-gutter-lg" hidden>
+
+            <!-- Composition: Text & Image -->
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-sand">COMPOSITION</span>
+                <div class="flex items-center gap-gutter-xs">
+                  <button id="btn-add-text" type="button" class="px-gutter-sm py-1 rounded-xs bg-espresso border border-outline-variant hover:border-burnished-brass font-mono text-mono-sm text-parchment">T TEXT</button>
+                  <button id="btn-add-image" type="button" class="px-gutter-sm py-1 rounded-xs bg-espresso border border-outline-variant hover:border-burnished-brass font-mono text-mono-sm text-parchment">+ IMAGE</button>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-gutter-sm">
+                <label class="flex flex-col gap-gutter-xs">
+                  <span class="font-mono text-mono-sm text-sand">BRAND MARK</span>
+                  <input id="input-brand-text" type="text" value="RB ATELIER" class="bg-espresso border border-outline-variant rounded-sm px-gutter-sm py-1 font-mono text-mono-sm text-parchment focus:border-burnished-brass focus:ring-0">
+                </label>
+                <label class="flex flex-col gap-gutter-xs">
+                  <span class="font-mono text-mono-sm text-sand">SUB-DIAL / ORIGIN</span>
+                  <input id="input-sub-text" type="text" value="GENEVE · 28.5MM" class="bg-espresso border border-outline-variant rounded-sm px-gutter-sm py-1 font-mono text-mono-sm text-parchment focus:border-burnished-brass focus:ring-0">
+                </label>
+              </div>
+            </div>
+
+            <!-- Surface Finish & Minute Track -->
+            <div class="flex flex-col gap-gutter-sm border-t border-outline-variant/60 pt-gutter-md">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-sand">SURFACE FINISH &amp; MOTIFS</span>
+              <div class="grid grid-cols-2 gap-gutter-xs">
+                <button type="button" class="px-gutter-sm py-1.5 rounded-sm bg-espresso border border-burnished-brass text-left font-mono text-mono-sm text-parchment">Matte Enamel</button>
+                <button type="button" class="px-gutter-sm py-1.5 rounded-sm bg-espresso/60 border border-outline-variant text-left font-mono text-mono-sm text-sand hover:text-parchment">Radial Sunburst</button>
+                <button type="button" class="px-gutter-sm py-1.5 rounded-sm bg-espresso/60 border border-outline-variant text-left font-mono text-mono-sm text-sand hover:text-parchment">Rice Paper Grain</button>
+                <button type="button" class="px-gutter-sm py-1.5 rounded-sm bg-espresso/60 border border-outline-variant text-left font-mono text-mono-sm text-sand hover:text-parchment">Fume Gradient</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 4: PREVIEW (Quick Dial Preview, Case Models, Live Hands, Watch-in-Case View) -->
+          <div id="tab-panel-preview" class="inspector-panel flex flex-col gap-gutter-md" hidden>
+
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-sand">QUICK DIAL PREVIEW</span>
+              <div class="flex items-center gap-gutter-xs">
+                <span class="px-gutter-xs py-0.5 rounded-xs bg-espresso border border-outline-variant font-mono text-mono-sm text-parchment">PNG</span>
+                <button type="button" class="px-gutter-sm py-0.5 rounded-xs bg-burnished-brass text-on-burnished-brass font-mono text-mono-sm">SAVE</button>
+              </div>
+            </div>
+
+            <!-- Watch Case Model 6-up Grid -->
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-sand">WATCH CASE MODEL</span>
+                <button type="button" class="font-mono text-mono-sm text-burnished-brass hover:text-brass-soft">UPLOAD PHOTO</button>
+              </div>
+              <div class="grid grid-cols-3 gap-gutter-xs">
+                <button type="button" class="case-model-btn px-gutter-xs py-1.5 rounded-sm bg-espresso border border-burnished-brass font-mono text-[11px] text-parchment text-center">Rolex Silver</button>
+                <button type="button" class="case-model-btn px-gutter-xs py-1.5 rounded-sm bg-espresso/60 border border-outline-variant font-mono text-[11px] text-sand hover:text-parchment text-center">Gold &amp; Leather</button>
+                <button type="button" class="case-model-btn px-gutter-xs py-1.5 rounded-sm bg-espresso/60 border border-outline-variant font-mono text-[11px] text-sand hover:text-parchment text-center">Silver &amp; Black</button>
+                <button type="button" class="case-model-btn px-gutter-xs py-1.5 rounded-sm bg-espresso/60 border border-outline-variant font-mono text-[11px] text-sand hover:text-parchment text-center">Silver &amp; Brown</button>
+                <button type="button" class="case-model-btn px-gutter-xs py-1.5 rounded-sm bg-espresso/60 border border-outline-variant font-mono text-[11px] text-sand hover:text-parchment text-center">Steel Bracelet</button>
+                <button type="button" class="case-model-btn px-gutter-xs py-1.5 rounded-sm bg-espresso/60 border border-outline-variant font-mono text-[11px] text-sand hover:text-parchment text-center">Wood Case</button>
+              </div>
+            </div>
+
+            <!-- Zoom & Size Sliders -->
+            <div class="grid grid-cols-2 gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-mono text-mono-sm text-sand">ZOOM</span>
+                <input type="range" min="80" max="120" value="100" class="atelier-slider">
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-mono text-mono-sm text-sand">SIZE</span>
+                <input type="range" min="80" max="120" value="100" class="atelier-slider">
+              </div>
+            </div>
+
+            <!-- Live Hands Controls -->
+            <div class="flex flex-col gap-gutter-sm border-t border-outline-variant/60 pt-gutter-sm">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-sand">LIVE HANDS</span>
+                <div class="flex items-center gap-gutter-md">
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer font-mono text-mono-sm text-sand">
+                    <input id="chk-hands-live" type="checkbox" class="rounded-xs bg-espresso border-outline text-burnished-brass focus:ring-0">
+                    <span>LIVE</span>
+                  </label>
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer font-mono text-mono-sm text-parchment">
+                    <input id="chk-hands-show" type="checkbox" checked class="rounded-xs bg-espresso border-outline text-burnished-brass focus:ring-0">
+                    <span>SHOW</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-gutter-xs">
+                <label class="flex flex-col gap-gutter-xs">
+                  <span class="font-mono text-mono-sm text-sand">STYLE</span>
+                  <select id="sel-hand-style" class="bg-espresso border border-outline-variant rounded-sm px-gutter-xs py-1 font-mono text-mono-sm text-parchment focus:border-burnished-brass focus:ring-0">
+                    <option value="dauphine">Dauphine</option>
+                    <option value="baton">Baton</option>
+                  </select>
+                </label>
+                <label class="flex flex-col gap-gutter-xs">
+                  <span class="font-mono text-mono-sm text-sand">FINISH</span>
+                  <select id="sel-hand-finish" class="bg-espresso border border-outline-variant rounded-sm px-gutter-xs py-1 font-mono text-mono-sm text-parchment focus:border-burnished-brass focus:ring-0">
+                    <option value="silver">Silver</option>
+                    <option value="gold">Gold</option>
+                    <option value="blued">Blued</option>
+                  </select>
+                </label>
+                <label class="flex flex-col gap-gutter-xs">
+                  <span class="font-mono text-mono-sm text-sand">SECOND</span>
+                  <select id="sel-second-color" class="bg-espresso border border-outline-variant rounded-sm px-gutter-xs py-1 font-mono text-mono-sm text-parchment focus:border-burnished-brass focus:ring-0">
+                    <option value="#B93829">Red</option>
+                    <option value="#C89B3C">Brass</option>
+                    <option value="none">None</option>
+                  </select>
+                </label>
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex justify-between font-mono text-mono-sm">
+                  <span class="text-sand">TIME SETTING</span>
+                  <span id="val-time-setting" class="text-parchment">10:10</span>
+                </div>
+                <input id="slider-time-setting" type="range" min="0" max="720" value="610" class="atelier-slider">
+              </div>
+            </div>
+
+            <!-- Live Watch-in-Case Preview Card -->
+            <div class="bg-espresso border border-outline-variant/60 rounded-sm p-gutter-md flex flex-col items-center gap-gutter-xs">
+              <div class="relative w-40 h-44 flex items-center justify-center">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDNdaYyr954JyurLxmD5TZaos19Y1XlRLGJUVVhF-WFpZipXKET1wmLUpDibUaxhQsPnUaZyOjUATOZLsAPMxBqVVX_dIxM1ynAQfzLay38YN3K2J0OAXDOo-Bm6kohDXKqYSNF4yfl1hEUCUV_eXkyQNTD2RIcrPWIn44Km42_ZlbMBkPuPNM44pWheJrd4BVxZWC6YN0yd1QPff2p223eTMGFgY0Ix2JgXoLypUvjj9Uy8FXxrsMveA" alt="Dial mounted in watch case preview" class="w-full h-full object-cover rounded-sm opacity-90">
+              </div>
+              <span class="font-mono text-[11px] text-sand">LIVE CASE MOUNT · 38MM</span>
+            </div>
+          </div>
+
+          <!-- TAB 4: LAYERS (Layer Stack + 3D Dome Crystal) -->
+          <div id="tab-panel-layers" class="inspector-panel flex flex-col gap-gutter-lg" hidden>
+
+            <!-- Layer Stack -->
+            <div class="flex flex-col gap-gutter-sm">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-sand">LAYER STACK</span>
+              <div class="flex flex-col divide-y divide-outline-variant/60 border border-outline-variant/60 rounded-sm bg-espresso/60">
+                <label class="flex items-center justify-between px-gutter-sm py-2 cursor-pointer">
+                  <span class="font-mono text-mono-sm text-parchment">01 · 3D Dome Crystal</span>
+                  <input id="layer-vis-crystal" type="checkbox" checked class="rounded-xs bg-espresso border-outline text-burnished-brass focus:ring-0">
+                </label>
+                <label class="flex items-center justify-between px-gutter-sm py-2 cursor-pointer">
+                  <span class="font-mono text-mono-sm text-parchment">02 · Hands Overlay</span>
+                  <input id="layer-vis-hands" type="checkbox" checked class="rounded-xs bg-espresso border-outline text-burnished-brass focus:ring-0">
+                </label>
+                <label class="flex items-center justify-between px-gutter-sm py-2 cursor-pointer">
+                  <span class="font-mono text-mono-sm text-parchment">03 · Brand &amp; Typography</span>
+                  <input id="layer-vis-text" type="checkbox" checked class="rounded-xs bg-espresso border-outline text-burnished-brass focus:ring-0">
+                </label>
+                <label class="flex items-center justify-between px-gutter-sm py-2 cursor-pointer">
+                  <span class="font-mono text-mono-sm text-parchment">04 · Indices Ring</span>
+                  <input id="layer-vis-indices" type="checkbox" checked class="rounded-xs bg-espresso border-outline text-burnished-brass focus:ring-0">
+                </label>
+                <label class="flex items-center justify-between px-gutter-sm py-2 cursor-pointer">
+                  <span class="font-mono text-mono-sm text-parchment">05 · Dial Base Plate</span>
+                  <input id="layer-vis-base" type="checkbox" checked disabled class="rounded-xs bg-espresso border-outline text-burnished-brass focus:ring-0 opacity-70">
+                </label>
+              </div>
+            </div>
+
+            <!-- 3D Dome Crystal Controls -->
+            <div class="flex flex-col gap-gutter-md border-t border-outline-variant/60 pt-gutter-md">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-sand">3D DOME CRYSTAL</span>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer font-mono text-mono-sm text-burnished-brass">
+                  <input id="chk-enable-dome" type="checkbox" checked class="rounded-xs bg-espresso border-outline text-burnished-brass focus:ring-0">
+                  <span>ENABLE 3D DOME</span>
+                </label>
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex justify-between font-mono text-mono-sm">
+                  <span class="text-sand">CURVATURE</span>
+                  <span id="val-curvature" class="text-parchment">18%</span>
+                </div>
+                <input id="slider-curvature" type="range" min="-50" max="100" value="18" class="atelier-slider">
+                <div class="flex justify-between font-mono text-[10px] text-sand/70">
+                  <span>Concave Cup</span><span>Flat</span><span>Convex Dome</span>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex justify-between font-mono text-mono-sm">
+                  <span class="text-sand">CURVATURE START RADIUS</span>
+                  <span id="val-start-rad" class="text-parchment">86%</span>
+                </div>
+                <input id="slider-start-rad" type="range" min="0" max="95" value="86" class="atelier-slider">
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex justify-between font-mono text-mono-sm">
+                  <span class="text-sand">SPECULAR SHINE</span>
+                  <span id="val-shine" class="text-parchment">50%</span>
+                </div>
+                <input id="slider-shine" type="range" min="0" max="100" value="50" class="atelier-slider">
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex justify-between font-mono text-mono-sm">
+                  <span class="text-sand">LIGHT ANGLE</span>
+                  <span id="val-light-angle" class="text-parchment">315°</span>
+                </div>
+                <input id="slider-light-angle" type="range" min="0" max="360" value="315" class="atelier-slider">
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const state = {
+        baseColor: '#F7F4EE',
+        transparentBase: false,
+        markerStyle: 'faceted-gold',
+        indexColor: '#C89B3C',
+        indexShadow: true,
+        indexDot: true,
+        hoursMode: 'all',
+        markerLen: 22,
+        markerWid: 7,
+        ringRad: 148,
+        showHands: true,
+        lumeView: false,
+        gridGuides: false,
+        zoom: 100,
+        handStyle: 'dauphine',
+        handFinish: 'silver',
+        secondColor: '#B93829',
+        timeMinutes: 610,
+        domeEnabled: true,
+        shine: 50,
+        lightAngle: 315
+      };
+
+      const svgBase = document.getElementById('svg-dial-base');
+      const svgIndices = document.getElementById('svg-indices-layer');
+      const svgHands = document.getElementById('svg-hands-layer');
+      const svgGrid = document.getElementById('svg-grid-guides');
+      const svgCenterDot = document.getElementById('svg-center-dot');
+      const svgCrystal = document.getElementById('svg-crystal-dome');
+      const svgBrand = document.getElementById('svg-brand-mark');
+      const svgSub = document.getElementById('svg-sub-mark');
+      const crystalGrad = document.getElementById('crystal-dome-grad');
+
+      function isDarkColor(hex) {
+        const c = hex.replace('#', '');
+        if (c.length !== 6) return false;
+        const r = parseInt(c.substr(0, 2), 16);
+        const g = parseInt(c.substr(2, 2), 16);
+        const b = parseInt(c.substr(4, 2), 16);
+        return (r * 0.299 + g * 0.587 + b * 0.114) < 128;
+      }
+
+      function renderDial() {
+        // Base Fill
+        if (state.transparentBase) {
+          svgBase.setAttribute('fill', 'url(#transparent-checker)');
+        } else if (state.lumeView) {
+          svgBase.setAttribute('fill', '#0D1110');
+        } else {
+          svgBase.setAttribute('fill', state.baseColor);
+        }
+
+        const darkBg = state.lumeView || state.transparentBase || isDarkColor(state.baseColor);
+        svgBrand.setAttribute('fill', darkBg ? '#F0EAE1' : '#211C1A');
+        svgSub.setAttribute('fill', darkBg ? '#B5ABA0' : '#675D4D');
+
+        // Indices
+        svgIndices.innerHTML = '';
+        if (state.markerStyle !== 'none' && state.hoursMode !== 'clear') {
+          for (let h = 1; h <= 12; h++) {
+            if (state.hoursMode === 'cardinal' && h % 3 !== 0) continue;
+            if (state.hoursMode === '12only' && h !== 12) continue;
+
+            const angleDeg = h * 30;
+            const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+            g.setAttribute('transform', 'rotate(' + angleDeg + ' 200 200)');
+
+            let fillVal = state.indexColor;
+            if (state.lumeView) {
+              fillVal = '#6EE7B7';
+            } else if (state.markerStyle === 'faceted-gold' || state.markerStyle === 'gold-light') {
+              fillVal = 'url(#gold-metallic)';
+            } else if (state.markerStyle === 'faceted-silver') {
+              fillVal = 'url(#silver-metallic)';
+            }
+
+            const yTop = 200 - state.ringRad - state.markerLen / 2;
+
+            if (state.markerStyle === 'circles') {
+              const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+              c.setAttribute('cx', '200');
+              c.setAttribute('cy', String(200 - state.ringRad));
+              c.setAttribute('r', String(Math.max(3, state.markerWid * 0.8)));
+              c.setAttribute('fill', fillVal);
+              g.appendChild(c);
+            } else if (state.markerStyle === 'arabic') {
+              const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+              t.setAttribute('x', '200');
+              t.setAttribute('y', String(200 - state.ringRad + 5));
+              t.setAttribute('text-anchor', 'middle');
+              t.setAttribute('fill', state.lumeView ? '#6EE7B7' : state.indexColor);
+              t.setAttribute('font-family', "'Cormorant Garamond', serif");
+              t.setAttribute('font-size', '18');
+              t.setAttribute('font-weight', '600');
+              t.setAttribute('transform', 'rotate(' + (-angleDeg) + ' 200 ' + (200 - state.ringRad) + ')');
+              t.textContent = String(h);
+              g.appendChild(t);
+            } else {
+              const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+              rect.setAttribute('x', String(200 - state.markerWid / 2));
+              rect.setAttribute('y', String(yTop));
+              rect.setAttribute('width', String(state.markerWid));
+              rect.setAttribute('height', String(state.markerLen));
+              rect.setAttribute('rx', '1');
+              rect.setAttribute('fill', fillVal);
+              if (state.indexShadow) {
+                rect.setAttribute('stroke', 'rgba(22,18,16,0.35)');
+                rect.setAttribute('stroke-width', '0.7');
+              }
+              g.appendChild(rect);
+            }
+            svgIndices.appendChild(g);
+          }
+        }
+
+        // Center Pinion Dot
+        svgCenterDot.style.display = state.indexDot ? 'block' : 'none';
+
+        // Hands
+        svgHands.style.display = state.showHands ? 'block' : 'none';
+        const hDeg = ((state.timeMinutes / 60) % 12) * 30;
+        const mDeg = (state.timeMinutes % 60) * 6;
+        document.getElementById('svg-hour-hand').setAttribute('transform', 'rotate(' + hDeg + ' 200 200)');
+        document.getElementById('svg-minute-hand').setAttribute('transform', 'rotate(' + mDeg + ' 200 200)');
+        const secHand = document.getElementById('svg-second-hand');
+        if (state.secondColor === 'none') {
+          secHand.style.display = 'none';
+        } else {
+          secHand.style.display = 'block';
+          secHand.querySelector('line').setAttribute('stroke', state.secondColor);
+          secHand.querySelector('circle').setAttribute('fill', state.secondColor);
+        }
+
+        // Grid Guides
+        if (state.gridGuides) {
+          svgGrid.removeAttribute('hidden');
+        } else {
+          svgGrid.setAttribute('hidden', '');
+        }
+
+        // 3D Dome Crystal
+        svgCrystal.style.display = state.domeEnabled ? 'block' : 'none';
+        svgCrystal.setAttribute('opacity', (state.shine / 100).toFixed(2));
+        const rad = (state.lightAngle * Math.PI) / 180;
+        crystalGrad.setAttribute('cx', (50 + Math.cos(rad) * 24).toFixed(0) + '%');
+        crystalGrad.setAttribute('cy', (50 + Math.sin(rad) * 24).toFixed(0) + '%');
+
+        // Sync Persistent Live Case Preview (PiP)
+        const pipBase = document.getElementById('pip-dial-base');
+        const pipIndices = document.getElementById('pip-indices-layer');
+        const pipHour = document.getElementById('pip-hour-hand');
+        const pipMin = document.getElementById('pip-minute-hand');
+        const pipSec = document.getElementById('pip-second-hand');
+        if (pipBase && pipIndices) {
+          pipBase.setAttribute('fill', state.lumeView ? '#0D1110' : (state.transparentBase ? '#211C1A' : state.baseColor));
+          pipIndices.innerHTML = '';
+          if (state.markerStyle !== 'none' && state.hoursMode !== 'clear') {
+            for (let h = 1; h <= 12; h++) {
+              if (state.hoursMode === 'cardinal' && h % 3 !== 0) continue;
+              if (state.hoursMode === '12only' && h !== 12) continue;
+              const tick = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+              tick.setAttribute('x1', '60');
+              tick.setAttribute('y1', '35');
+              tick.setAttribute('x2', '60');
+              tick.setAttribute('y2', '39');
+              tick.setAttribute('stroke', state.lumeView ? '#6EE7B7' : (state.markerStyle === 'faceted-silver' ? '#9CA3AF' : '#C89B3C'));
+              tick.setAttribute('stroke-width', '1.4');
+              tick.setAttribute('transform', 'rotate(' + (h * 30) + ' 60 60)');
+              pipIndices.appendChild(tick);
+            }
+          }
+          if (pipHour) pipHour.setAttribute('transform', 'rotate(' + hDeg + ' 60 60)');
+          if (pipMin) pipMin.setAttribute('transform', 'rotate(' + mDeg + ' 60 60)');
+          if (pipSec) {
+            pipSec.style.display = state.secondColor === 'none' ? 'none' : 'block';
+            pipSec.setAttribute('stroke', state.secondColor);
+          }
+        }
+      }
+
+      // Tabs switching
+      const tabs = Array.from(document.querySelectorAll('.inspector-tab'));
+      const panels = Array.from(document.querySelectorAll('.inspector-panel'));
+      function activateTab(target) {
+        tabs.forEach(function (t) {
+          const active = t.getAttribute('data-tab') === target;
+          t.setAttribute('aria-selected', active ? 'true' : 'false');
+          t.classList.toggle('text-burnished-brass', active);
+          t.classList.toggle('border-burnished-brass', active);
+          t.classList.toggle('text-sand', !active);
+          t.classList.toggle('border-transparent', !active);
+        });
+        panels.forEach(function (p) {
+          if (p.id === 'tab-panel-' + target) p.removeAttribute('hidden');
+          else p.setAttribute('hidden', '');
+        });
+      }
+      tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          activateTab(tab.getAttribute('data-tab'));
+        });
+      });
+
+      const pipBtn = document.getElementById('live-pip-preview');
+      if (pipBtn) {
+        pipBtn.addEventListener('click', function () {
+          activateTab('preview');
+        });
+      }
+
+      // Base color & swatches
+      const colorPicker = document.getElementById('input-base-color');
+      const hexInput = document.getElementById('input-base-hex');
+      const hexLabel = document.getElementById('base-hex-label');
+      const canvasHex = document.getElementById('canvas-hex-readout');
+      const canvasChip = document.getElementById('canvas-color-chip');
+
+      function setBaseColor(hex) {
+        state.baseColor = hex.toUpperCase();
+        colorPicker.value = state.baseColor;
+        hexInput.value = state.baseColor;
+        hexLabel.textContent = state.baseColor;
+        canvasHex.textContent = state.baseColor;
+        canvasChip.style.backgroundColor = state.baseColor;
+        renderDial();
+      }
+
+      colorPicker.addEventListener('input', function (e) { setBaseColor(e.target.value); });
+      hexInput.addEventListener('change', function (e) {
+        if (/^#[0-9A-Fa-f]{6}$/.test(e.target.value.trim())) setBaseColor(e.target.value.trim());
+      });
+      document.querySelectorAll('.dial-swatch').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.dial-swatch').forEach(function (b) {
+            b.classList.remove('border-2', 'border-burnished-brass');
+            b.classList.add('border', 'border-outline-variant');
+          });
+          btn.classList.remove('border', 'border-outline-variant');
+          btn.classList.add('border-2', 'border-burnished-brass');
+          setBaseColor(btn.getAttribute('data-color'));
+        });
+      });
+
+      document.getElementById('chk-transparent-base').addEventListener('change', function (e) {
+        state.transparentBase = e.target.checked;
+        renderDial();
+      });
+
+      // Diameter readout sync
+      document.getElementById('input-diam-mm').addEventListener('input', function (e) {
+        document.getElementById('studio-status-label').textContent = 'AUTO-SAVED · ' + (e.target.value || '28.5') + 'MM';
+      });
+
+      // Marker styles & index controls
+      document.querySelectorAll('.marker-style-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.markerStyle = btn.getAttribute('data-marker');
+          document.querySelectorAll('.marker-style-btn').forEach(function (b) {
+            const match = b.getAttribute('data-marker') === state.markerStyle;
+            b.classList.toggle('border-burnished-brass', match);
+            b.classList.toggle('text-parchment', match);
+            b.classList.toggle('border-outline-variant', !match);
+            b.classList.toggle('text-sand', !match);
+          });
+          renderDial();
+        });
+      });
+
+      document.querySelectorAll('.idx-swatch').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.indexColor = btn.getAttribute('data-idx-color');
+          document.getElementById('index-hex-readout').textContent = state.indexColor;
+          renderDial();
+        });
+      });
+
+      document.querySelectorAll('.hours-preset-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.hoursMode = btn.getAttribute('data-hours');
+          document.querySelectorAll('.hours-preset-btn').forEach(function (b) {
+            const active = b === btn;
+            b.classList.toggle('border-burnished-brass', active);
+            b.classList.toggle('text-parchment', active);
+            b.classList.toggle('border-outline-variant', !active);
+            b.classList.toggle('text-sand', !active);
+          });
+          renderDial();
+        });
+      });
+
+      document.getElementById('chk-idx-shadow').addEventListener('change', function (e) { state.indexShadow = e.target.checked; renderDial(); });
+      document.getElementById('chk-idx-dot').addEventListener('change', function (e) { state.indexDot = e.target.checked; renderDial(); });
+
+      document.getElementById('slider-marker-len').addEventListener('input', function (e) {
+        state.markerLen = Number(e.target.value);
+        document.getElementById('val-marker-len').textContent = state.markerLen + 'px';
+        renderDial();
+      });
+      document.getElementById('slider-marker-wid').addEventListener('input', function (e) {
+        state.markerWid = Number(e.target.value);
+        document.getElementById('val-marker-wid').textContent = state.markerWid + 'px';
+        renderDial();
+      });
+      document.getElementById('slider-ring-rad').addEventListener('input', function (e) {
+        state.ringRad = Number(e.target.value);
+        document.getElementById('val-ring-rad').textContent = state.ringRad + 'px';
+        renderDial();
+      });
+
+      // Details: Brand & Hands
+      document.getElementById('input-brand-text').addEventListener('input', function (e) { svgBrand.textContent = e.target.value; });
+      document.getElementById('input-sub-text').addEventListener('input', function (e) { svgSub.textContent = e.target.value; });
+      document.getElementById('sel-second-color').addEventListener('change', function (e) { state.secondColor = e.target.value; renderDial(); });
+      document.getElementById('slider-time-setting').addEventListener('input', function (e) {
+        state.timeMinutes = Number(e.target.value);
+        const h = Math.floor(state.timeMinutes / 60) || 12;
+        const m = String(state.timeMinutes % 60).padStart(2, '0');
+        document.getElementById('val-time-setting').textContent = h + ':' + m;
+        renderDial();
+      });
+
+      // Floating Canvas Toolbar
+      const stageWrapper = document.getElementById('dial-stage-wrapper');
+      const zoomReadout = document.getElementById('zoom-readout');
+      document.getElementById('btn-zoom-in').addEventListener('click', function () {
+        state.zoom = Math.min(130, state.zoom + 10);
+        stageWrapper.style.transform = 'scale(' + (state.zoom / 100) + ')';
+        zoomReadout.textContent = state.zoom + '%';
+      });
+      document.getElementById('btn-zoom-out').addEventListener('click', function () {
+        state.zoom = Math.max(70, state.zoom - 10);
+        stageWrapper.style.transform = 'scale(' + (state.zoom / 100) + ')';
+        zoomReadout.textContent = state.zoom + '%';
+      });
+
+      const handsBtn = document.getElementById('toggle-hands-btn');
+      handsBtn.addEventListener('click', function () {
+        state.showHands = !state.showHands;
+        handsBtn.setAttribute('aria-pressed', state.showHands ? 'true' : 'false');
+        handsBtn.classList.toggle('text-burnished-brass', state.showHands);
+        handsBtn.classList.toggle('text-sand', !state.showHands);
+        renderDial();
+      });
+
+      const lumeBtn = document.getElementById('toggle-lume-btn');
+      lumeBtn.addEventListener('click', function () {
+        state.lumeView = !state.lumeView;
+        lumeBtn.setAttribute('aria-pressed', state.lumeView ? 'true' : 'false');
+        lumeBtn.classList.toggle('text-burnished-brass', state.lumeView);
+        lumeBtn.classList.toggle('text-sand', !state.lumeView);
+        renderDial();
+      });
+
+      const gridBtn = document.getElementById('toggle-grid-btn');
+      gridBtn.addEventListener('click', function () {
+        state.gridGuides = !state.gridGuides;
+        gridBtn.setAttribute('aria-pressed', state.gridGuides ? 'true' : 'false');
+        gridBtn.classList.toggle('text-burnished-brass', state.gridGuides);
+        gridBtn.classList.toggle('text-sand', !state.gridGuides);
+        renderDial();
+      });
+
+      // 3D Dome Crystal Sliders
+      document.getElementById('chk-enable-dome').addEventListener('change', function (e) { state.domeEnabled = e.target.checked; renderDial(); });
+      document.getElementById('slider-curvature').addEventListener('input', function (e) { document.getElementById('val-curvature').textContent = e.target.value + '%'; });
+      document.getElementById('slider-start-rad').addEventListener('input', function (e) { document.getElementById('val-start-rad').textContent = e.target.value + '%'; });
+      document.getElementById('slider-shine').addEventListener('input', function (e) {
+        state.shine = Number(e.target.value);
+        document.getElementById('val-shine').textContent = state.shine + '%';
+        renderDial();
+      });
+      document.getElementById('slider-light-angle').addEventListener('input', function (e) {
+        state.lightAngle = Number(e.target.value);
+        document.getElementById('val-light-angle').textContent = state.lightAngle + '°';
+        renderDial();
+      });
+
+      renderDial();
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,414 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RB Atelier — Watch Story Modal</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'espresso': '#161210',
+        'walnut': '#211C1A',
+        'parchment': '#F0EAE1',
+        'sand': '#B5ABA0',
+        'burnished-brass': '#C89B3C',
+        'on-burnished-brass': '#161210',
+        'brass-soft': '#DEC394',
+        'primary': '#C89B3C',
+        'on-primary': '#161210',
+        'surface': '#161210',
+        'surface-container': '#211C1A',
+        'surface-container-high': '#342F2D',
+        'on-surface': '#F0EAE1',
+        'on-surface-variant': '#B5ABA0',
+        'outline': '#675D4D',
+        'outline-variant': '#372F22',
+      },
+      borderRadius: {
+        'none': '0px',
+        'xs': '2px',
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '48px',
+      },
+      fontFamily: {
+        'display': ['"Cormorant Garamond"', 'sans-serif'],
+        'headline': ['"Cormorant Garamond"', 'sans-serif'],
+        'title': ['"Cormorant Garamond"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Lato"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.15px', fontWeight: '500' }],
+        'headline-sm': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '500' }],
+        'title-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0.15px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.4px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.6px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '180ms',
+        'surface-enter': '320ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@400&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-burnished-brass/30 selection:text-parchment">
+  <div class="relative min-h-[1024px] lg:h-[1024px] lg:overflow-hidden flex flex-col bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen|||lg:h-[1024px]===lg:h-[100vh]">
+
+    <!-- Top Navigation Bar (Anchored in the exact same spot, softly visible above the dimmed backdrop) -->
+    <header class="fixed top-0 inset-x-0 z-30 bg-espresso/75 backdrop-blur-md border-b border-outline-variant/50">
+      <div class="max-w-7xl mx-auto px-gutter-lg md:px-page-margin h-14 flex items-center justify-between gap-gutter-lg opacity-80">
+        <!-- Left: Minimalist RB Monogram -->
+        <a href="../mahogany-workbench/TheMahoganyWorkbench.html" aria-label="RB Atelier Home" class="inline-flex items-center gap-gutter-sm group">
+          <span class="w-8 h-8 rounded-full border border-burnished-brass/60 flex items-center justify-center bg-walnut/80">
+            <span data-design-text-token="title-md" class="font-headline text-title-md text-parchment tracking-tight">RB</span>
+          </span>
+        </a>
+
+        <!-- Center: Primary Workbench Links -->
+        <nav aria-label="Primary Workbench" class="hidden md:flex items-center gap-gutter-lg">
+          <a href="../mahogany-workbench/TheMahoganyWorkbench.html#dial-studio" class="font-label text-label-lg text-parchment hover:text-brass-soft transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Dial Studio</span>
+          </a>
+          <span class="text-outline select-none" aria-hidden="true">·</span>
+          <a href="../mahogany-workbench/TheMahoganyWorkbench.html#watch-builder" class="font-label text-label-lg text-parchment hover:text-brass-soft transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Watch Builder</span>
+          </a>
+          <span class="text-outline select-none" aria-hidden="true">·</span>
+          <a href="../mahogany-workbench/TheMahoganyWorkbench.html#strap-lab" class="font-label text-label-lg text-parchment hover:text-brass-soft transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Strap Lab</span>
+          </a>
+        </nav>
+
+        <!-- Right: Secondary Library Links -->
+        <nav aria-label="Atelier Library" class="flex items-center gap-gutter-sm md:gap-gutter-md">
+          <a href="../mahogany-workbench/TheMahoganyWorkbench.html#the-atelier" class="font-label text-label-sm text-sand hover:text-parchment transition-colors duration-state-change">
+            <span data-design-text-token="label-sm">The Atelier</span>
+          </a>
+          <span class="text-outline-variant select-none" aria-hidden="true">·</span>
+          <a href="../mahogany-workbench/TheMahoganyWorkbench.html#on-watches" class="font-label text-label-sm text-sand hover:text-parchment transition-colors duration-state-change">
+            <span data-design-text-token="label-sm">On Watches</span>
+          </a>
+          <span class="text-outline-variant select-none" aria-hidden="true">·</span>
+          <a href="../mahogany-workbench/TheMahoganyWorkbench.html#collecting" class="font-label text-label-sm text-sand hover:text-parchment transition-colors duration-state-change">
+            <span data-design-text-token="label-sm">Collecting</span>
+          </a>
+          <span class="text-outline-variant select-none" aria-hidden="true">·</span>
+          <a href="../mahogany-workbench/TheMahoganyWorkbench.html#anatomy" class="font-label text-label-sm text-sand hover:text-parchment transition-colors duration-state-change">
+            <span data-design-text-token="label-sm">Anatomy</span>
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <!-- BACKGROUND LAYER: SOFTLY BLURRED & DIMMED MAHOGANY WORKBENCH -->
+    <div aria-hidden="true" class="flex-1 min-h-0 flex flex-col blur-sm scale-[1.01] pointer-events-none select-none">
+      <div class="relative w-full flex-1 min-h-0 overflow-hidden bg-espresso flex flex-col justify-end">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrDXyILt7qNg2m0ryEylox2nGTh1dmS-fZ_3b4968XF4X1LVxcNQbSf0ZMVPqN_gWRlG-0IrgoSUibaAe5_xdL9VCqw239rA4N_0uuCSYBMUm3-xLQD0CsMnCdDKzr6TL7UMAVInhtiz8lCxyeJyAppqOwr9bl0eiG7lSJy2IGgdqUUXKWTDNgpd74EysnXChfoaxLuyUnauwvbvy4ngOCn5QzV2c5qsPcc_yGrF49Xj_MvK54zrTDavd0csCY9TQrz7-meA" alt class="absolute inset-0 w-full h-full object-cover object-center">
+        <div class="absolute inset-0 bg-gradient-to-t from-espresso via-espresso/20 to-espresso/35"></div>
+        <div class="relative z-10 max-w-7xl w-full mx-auto px-gutter-lg md:px-page-margin pb-gutter-lg pt-gutter-lg">
+          <p class="font-display text-display-lg text-parchment">The Workbench</p>
+          <p class="font-body text-body-md text-sand">Craft, form, and story.</p>
+        </div>
+      </div>
+
+      <div class="shrink-0 bg-surface pt-gutter-md pb-gutter-sm">
+        <div class="max-w-7xl mx-auto px-gutter-lg md:px-page-margin flex flex-col gap-gutter-md">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg">
+            <div class="bg-surface-container border-t border-outline-variant px-gutter-lg py-gutter-md">
+              <p class="font-headline text-title-md text-parchment">Dial Studio</p>
+              <p class="font-body text-body-sm text-sand">Design layered dials, textures, indices, and light.</p>
+            </div>
+            <div class="bg-surface-container border-t border-outline-variant px-gutter-lg py-gutter-md">
+              <p class="font-headline text-title-md text-parchment">Watch Builder</p>
+              <p class="font-body text-body-sm text-sand">Pair dials with cases, hands, and proportions.</p>
+            </div>
+            <div class="bg-surface-container border-t border-outline-variant px-gutter-lg py-gutter-md">
+              <p class="font-headline text-title-md text-parchment">Strap Lab</p>
+              <p class="font-body text-body-sm text-sand">Swap straps and bracelets to test the silhouette.</p>
+            </div>
+          </div>
+          <div class="border-t border-outline-variant/60 pt-gutter-sm flex items-center justify-center gap-gutter-md">
+            <span class="font-label text-label-sm text-sand">On Watches · Collecting · Anatomy · The Atelier</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DARK ESPRESSO SCRIM (~65% OPACITY) -->
+    <div class="fixed inset-0 z-20 bg-espresso/65 backdrop-blur-sm"></div>
+
+    <!-- FOREGROUND: WATCH STORY MODAL -->
+    <main class="fixed inset-0 z-40 pt-14 flex items-center justify-center p-gutter-lg">
+      <article role="dialog" aria-modal="true" aria-labelledby="story-watch-title" class="relative w-full max-w-[920px] max-h-[580px] bg-walnut border border-burnished-brass/30 rounded-md overflow-hidden flex flex-col md:flex-row">
+        <!-- Quiet Top-Right Close Button -->
+        <a href="../mahogany-workbench/TheMahoganyWorkbench.html" aria-label="Close story modal and return to The Workbench" class="absolute top-gutter-md right-gutter-md z-20 w-8 h-8 rounded-full flex items-center justify-center text-sand hover:text-parchment hover:bg-espresso/60 focus-visible:outline focus-visible:outline-1 focus-visible:outline-burnished-brass transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+        </a>
+
+        <!-- LEFT COLUMN (~48%): CRISP CLOSE-UP PHOTO + 3 THUMBNAIL TOGGLES -->
+        <div class="w-full md:w-[48%] bg-espresso p-gutter-lg flex flex-col justify-between gap-gutter-md shrink-0">
+          <div class="relative flex-1 min-h-[260px] rounded-sm overflow-hidden bg-surface flex items-center justify-center">
+            <img id="story-main-photo" src="https://lh3.googleusercontent.com/aida/ALJJyrCmmmiWO5ilkCUUjlJZ7lrK9365FeVvmPZoevwqpBgI9GwcKeo2gNaji498CdDLwt5Juf9uIroR3xj2xnRQ9_VxJHXPcQuqAzOzdOvI2m7sNC34Z-raNGzCIR98YvywMDSV3adnJBjvdc_UTlNjTD-p9-ZHF8uI47xAhX6FZb8BsRqD8yrXyFpHH5uh0xDN0QNtnoREEafn-uoDK0Iv13s_UsT_E0HP8qoxhiNsQ9zhkPww7FeqJLTgB7eC" alt="Midnight Violet Dial — macro close-up showing swirling deep indigo and violet UV resin" class="w-full h-full object-cover object-center transition-opacity duration-state-change">
+          </div>
+
+          <!-- 3 Minimal Thumbnail Toggles -->
+          <div role="tablist" aria-label="Watch photography views" class="grid grid-cols-3 gap-gutter-sm">
+            <button type="button" role="tab" aria-selected="true" data-view-index="0" class="view-toggle flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-walnut border border-burnished-brass/60 text-parchment transition-colors duration-state-change">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCmmmiWO5ilkCUUjlJZ7lrK9365FeVvmPZoevwqpBgI9GwcKeo2gNaji498CdDLwt5Juf9uIroR3xj2xnRQ9_VxJHXPcQuqAzOzdOvI2m7sNC34Z-raNGzCIR98YvywMDSV3adnJBjvdc_UTlNjTD-p9-ZHF8uI47xAhX6FZb8BsRqD8yrXyFpHH5uh0xDN0QNtnoREEafn-uoDK0Iv13s_UsT_E0HP8qoxhiNsQ9zhkPww7FeqJLTgB7eC" alt class="w-6 h-6 rounded-xs object-cover shrink-0">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm">Dial Macro</span>
+            </button>
+            <button type="button" role="tab" aria-selected="false" data-view-index="1" class="view-toggle flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-surface-container border border-outline-variant/60 text-sand hover:text-parchment hover:border-outline transition-colors duration-state-change">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDNdaYyr954JyurLxmD5TZaos19Y1XlRLGJUVVhF-WFpZipXKET1wmLUpDibUaxhQsPnUaZyOjUATOZLsAPMxBqVVX_dIxM1ynAQfzLay38YN3K2J0OAXDOo-Bm6kohDXKqYSNF4yfl1hEUCUV_eXkyQNTD2RIcrPWIn44Km42_ZlbMBkPuPNM44pWheJrd4BVxZWC6YN0yd1QPff2p223eTMGFgY0Ix2JgXoLypUvjj9Uy8FXxrsMveA" alt class="w-6 h-6 rounded-xs object-cover shrink-0">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm">On Wrist</span>
+            </button>
+            <button type="button" role="tab" aria-selected="false" data-view-index="2" class="view-toggle flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-surface-container border border-outline-variant/60 text-sand hover:text-parchment hover:border-outline transition-colors duration-state-change">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBN6WC-JkPPTgbeVSIyjvKxFUYxDsIGaqidYS0eTUL1FCvkGFuzf0_2tbQNenNHixYJ77W-tKZ0ABaQE5NlXgt5jP6mUIufGr7mvtu1i3bxlbDIp0tdIL6eIpBCLb59fRIy9Mm5KTRCXR_l7AhFrKhk3HELSeQAE43rjY6YEBeONWylLBue64EXhwQRJSiNVwxHYTw-fnrcuba9HRAPOauUpcsruw8kiyKd7BaHyQLY-I277Dbdh7EwDBY" alt class="w-6 h-6 rounded-xs object-cover shrink-0">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm">Table View</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN (~52%): EDITORIAL JOURNAL ENTRY -->
+        <div class="w-full md:w-[52%] px-gutter-xl py-gutter-xl flex flex-col justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-md">
+            <!-- Eyebrow + Title -->
+            <div class="flex flex-col gap-gutter-xs pr-gutter-xl">
+              <span id="story-eyebrow" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-sand tracking-wider">ENTRY 03 · 2026</span>
+              <h1 id="story-watch-title" data-component-id="typography-display" data-component-type="typography" data-component-variant="headline" data-design-text-token="headline-lg" class="font-display text-headline-lg text-parchment">Midnight Violet Dial</h1>
+            </div>
+
+            <!-- Thin Hairline Bronze Divider -->
+            <div class="border-t border-outline-variant/70"></div>
+
+            <!-- The Story (2 short, intimate journal paragraphs) -->
+            <div class="flex flex-col gap-gutter-md">
+              <p id="story-para-1" data-design-text-token="body-md" class="font-body text-body-md text-parchment leading-relaxed">
+                This dial began late one winter evening as an experiment with translucent indigo pigment suspended in slow-curing UV resin. Rather than aiming for a flat lacquer coat, I poured three thin layers and tilted the brass blank under a warm desk lamp until the currents settled like deep tidewater.
+              </p>
+              <p id="story-para-2" data-design-text-token="body-md" class="font-body text-body-md text-sand leading-relaxed">
+                Paired with a brushed 316L steel case and pared-back silver batons, the surface shifts quietly from slate-blue in shadow to violet-amber along the edge. It is a reminder that small imperfections in hand-poured material are what give a watch its pulse.
+              </p>
+            </div>
+          </div>
+
+          <!-- Build Notes + Bottom Action Bar -->
+          <div class="flex flex-col gap-gutter-md pt-gutter-sm">
+            <!-- Compact Minimal Build Notes Row -->
+            <div class="border-t border-outline-variant/60 pt-gutter-sm flex flex-wrap items-center gap-x-gutter-md gap-y-gutter-xs">
+              <span id="note-dial" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-sand">DIAL: Custom UV Resin</span>
+              <span class="text-outline-variant select-none" aria-hidden="true">·</span>
+              <span id="note-case" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-sand">CASE: Brushed 316L</span>
+              <span class="text-outline-variant select-none" aria-hidden="true">·</span>
+              <span id="note-strap" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-sand">STRAP: Espresso Suede</span>
+            </div>
+
+            <!-- Quiet Bottom Action Bar -->
+            <div class="border-t border-outline-variant/60 pt-gutter-md flex items-center justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-lg">
+                <a href="../mahogany-workbench/TheMahoganyWorkbench.html#strap-lab" class="font-label text-label-sm text-burnished-brass hover:text-brass-soft transition-colors duration-state-change">
+                  <span data-design-text-token="label-sm">Open in Strap Lab →</span>
+                </a>
+                <a href="../mahogany-workbench/TheMahoganyWorkbench.html#watch-builder" class="font-label text-label-sm text-sand hover:text-parchment transition-colors duration-state-change">
+                  <span data-design-text-token="label-sm">Inspect Build →</span>
+                </a>
+              </div>
+
+              <!-- Discreet Prev / Next Watch Arrows -->
+              <div class="flex items-center gap-gutter-sm">
+                <button id="prev-story-btn" type="button" aria-label="Previous watch story" class="font-label text-label-sm text-sand hover:text-parchment transition-colors duration-state-change">
+                  <span data-design-text-token="label-sm">← Prev</span>
+                </button>
+                <span class="text-outline-variant select-none" aria-hidden="true">/</span>
+                <button id="next-story-btn" type="button" aria-label="Next watch story" class="font-label text-label-sm text-sand hover:text-parchment transition-colors duration-state-change">
+                  <span data-design-text-token="label-sm">Next →</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </main>
+
+  </div>
+
+  <script data-stitch-original-script="da3b18f47dc6e364===../../uploads/369353-fe1f4d.jpg|||da3b18f47dc6e364===../../uploads/369353-fe1f4d.jpg|||0063084886698cf8===../../images/workbench_scene_1_movement.jpg|||f22df95c752e1545===../../uploads/369354-4c1c7e.jpg|||f22df95c752e1545===../../uploads/369354-4c1c7e.jpg|||0063084886698cf8===../../images/workbench_scene_1_movement.jpg|||e8b53dee782c3217===../../images/story_dial_macro.jpg|||5cf1d3f86ccd6a18===../../images/story_on_wrist.jpg|||66198dc56dd0c711===../../uploads/369355-dabf43.jpg|||e96b0b431e608103===../../uploads/369356-194481.jpg|||e96b0b431e608103===../../uploads/369356-194481.jpg|||0063084886698cf8===../../images/workbench_scene_1_movement.jpg">
+    (function () {
+      const stories = [
+        {
+          eyebrow: 'ENTRY 01 · 2025',
+          title: 'Aluma Ruth Dial',
+          p1: 'Painted on a matte ivory blank with fine sable brushes, this dial captures a quiet procession of figures across warm parchment tones. Each brushstroke was sealed under a satin clear coat to preserve the texture of the pigment.',
+          p2: 'Set in a slim 38mm brushed steel case on ochre suede, it wears like a small canvas on the wrist—soft, personal, and unhurried.',
+          dial: 'DIAL: Hand-Painted Ivory',
+          caseSpec: 'CASE: Brushed 316L',
+          strap: 'STRAP: Ochre Suede',
+          views: [
+            { src: 'https://lh3.googleusercontent.com/aida/ALJJyrA3EtNfxR8hhgfxbJLAW-yuOUkAd58Ct9FLaNkxpBKev2vM8HVj31va5Q5m8_U7E2L4d-gH0KBy22xrhvLm4UGuJcIWkZDwjIrsDuJxvaIuQNqQqNjMRAQmbfJMOsEUO1Ia9zseEFT97gzIrApog3VY5VrbdBzblwZfsUObXJaUEwK5Nv2MtgjNQD1A8T8LjM0QRjMdRunzDIP5w3-fL_2RshIg_zkwO1w4mLKDPAgpN7NgSVB6iJjXwww', alt: 'Aluma Ruth Dial — hand-painted ivory dial on ochre suede' },
+            { src: 'https://lh3.googleusercontent.com/aida/ALJJyrA3EtNfxR8hhgfxbJLAW-yuOUkAd58Ct9FLaNkxpBKev2vM8HVj31va5Q5m8_U7E2L4d-gH0KBy22xrhvLm4UGuJcIWkZDwjIrsDuJxvaIuQNqQqNjMRAQmbfJMOsEUO1Ia9zseEFT97gzIrApog3VY5VrbdBzblwZfsUObXJaUEwK5Nv2MtgjNQD1A8T8LjM0QRjMdRunzDIP5w3-fL_2RshIg_zkwO1w4mLKDPAgpN7NgSVB6iJjXwww', alt: 'Aluma Ruth Dial — wrist view' },
+            { src: 'https://lh3.googleusercontent.com/aida/ALJJyrDXyILt7qNg2m0ryEylox2nGTh1dmS-fZ_3b4968XF4X1LVxcNQbSf0ZMVPqN_gWRlG-0IrgoSUibaAe5_xdL9VCqw239rA4N_0uuCSYBMUm3-xLQD0CsMnCdDKzr6TL7UMAVInhtiz8lCxyeJyAppqOwr9bl0eiG7lSJy2IGgdqUUXKWTDNgpd74EysnXChfoaxLuyUnauwvbvy4ngOCn5QzV2c5qsPcc_yGrF49Xj_MvK54zrTDavd0csCY9TQrz7-meA', alt: 'Aluma Ruth Dial resting on the mahogany workbench' }
+          ]
+        },
+        {
+          eyebrow: 'ENTRY 02 · 2025',
+          title: 'Machloket Heritage Dial',
+          p1: 'Inspired by classical study and sepia archival plates, this piece layers warm umber tones beneath crisp Hebrew inscription. The dial was aged gently by hand before fitting gilt dauphine hands.',
+          p2: 'Housed in a warm brass-toned case with dark brown crocodile leather, it balances scholarly stillness with tactile warmth.',
+          dial: 'DIAL: Aged Sepia Print',
+          caseSpec: 'CASE: Brushed Brass-Tone',
+          strap: 'STRAP: Dark Crocodile',
+          views: [
+            { src: 'https://lh3.googleusercontent.com/aida/ALJJyrDo51oYQFoz85KslGHBYKG1Zz7paSPSkr8X3mxDCDE_RdAezG766JsDd5aNUowFXGCEebhdZLd4y381FkPEWqWWsr9g0JlbdvEUr4jekJTLV63m8eNlW9967Bsh8JB43pfiQ21ztpMccBE8p3lTegeWQjORlbbgGiEXGzk1hyZfzlPRNlCOi-OZ7GIWxcXwNy6eA6G0RtvwvJoeCmEoL9T_g8E1PHqYIy-YKbfrsytA1MvnfnOcI8QeutzG', alt: 'Machloket Heritage Dial — aged sepia dial with gilt hands' },
+            { src: 'https://lh3.googleusercontent.com/aida/ALJJyrDo51oYQFoz85KslGHBYKG1Zz7paSPSkr8X3mxDCDE_RdAezG766JsDd5aNUowFXGCEebhdZLd4y381FkPEWqWWsr9g0JlbdvEUr4jekJTLV63m8eNlW9967Bsh8JB43pfiQ21ztpMccBE8p3lTegeWQjORlbbgGiEXGzk1hyZfzlPRNlCOi-OZ7GIWxcXwNy6eA6G0RtvwvJoeCmEoL9T_g8E1PHqYIy-YKbfrsytA1MvnfnOcI8QeutzG', alt: 'Machloket Heritage Dial — wrist view' },
+            { src: 'https://lh3.googleusercontent.com/aida/ALJJyrDXyILt7qNg2m0ryEylox2nGTh1dmS-fZ_3b4968XF4X1LVxcNQbSf0ZMVPqN_gWRlG-0IrgoSUibaAe5_xdL9VCqw239rA4N_0uuCSYBMUm3-xLQD0CsMnCdDKzr6TL7UMAVInhtiz8lCxyeJyAppqOwr9bl0eiG7lSJy2IGgdqUUXKWTDNgpd74EysnXChfoaxLuyUnauwvbvy4ngOCn5QzV2c5qsPcc_yGrF49Xj_MvK54zrTDavd0csCY9TQrz7-meA', alt: 'Machloket Heritage Dial on the workbench' }
+          ]
+        },
+        {
+          eyebrow: 'ENTRY 03 · 2026',
+          title: 'Midnight Violet Dial',
+          p1: 'This dial began late one winter evening as an experiment with translucent indigo pigment suspended in slow-curing UV resin. Rather than aiming for a flat lacquer coat, I poured three thin layers and tilted the brass blank under a warm desk lamp until the currents settled like deep tidewater.',
+          p2: 'Paired with a brushed 316L steel case and pared-back silver batons, the surface shifts quietly from slate-blue in shadow to violet-amber along the edge. It is a reminder that small imperfections in hand-poured material are what give a watch its pulse.',
+          dial: 'DIAL: Custom UV Resin',
+          caseSpec: 'CASE: Brushed 316L',
+          strap: 'STRAP: Espresso Suede',
+          views: [
+            { src: 'https://lh3.googleusercontent.com/aida/ALJJyrCmmmiWO5ilkCUUjlJZ7lrK9365FeVvmPZoevwqpBgI9GwcKeo2gNaji498CdDLwt5Juf9uIroR3xj2xnRQ9_VxJHXPcQuqAzOzdOvI2m7sNC34Z-raNGzCIR98YvywMDSV3adnJBjvdc_UTlNjTD-p9-ZHF8uI47xAhX6FZb8BsRqD8yrXyFpHH5uh0xDN0QNtnoREEafn-uoDK0Iv13s_UsT_E0HP8qoxhiNsQ9zhkPww7FeqJLTgB7eC', alt: 'Midnight Violet Dial — macro close-up showing swirling deep indigo and violet UV resin' },
+            { src: 'https://lh3.googleusercontent.com/aida/ALJJyrDNdaYyr954JyurLxmD5TZaos19Y1XlRLGJUVVhF-WFpZipXKET1wmLUpDibUaxhQsPnUaZyOjUATOZLsAPMxBqVVX_dIxM1ynAQfzLay38YN3K2J0OAXDOo-Bm6kohDXKqYSNF4yfl1hEUCUV_eXkyQNTD2RIcrPWIn44Km42_ZlbMBkPuPNM44pWheJrd4BVxZWC6YN0yd1QPff2p223eTMGFgY0Ix2JgXoLypUvjj9Uy8FXxrsMveA', alt: 'Midnight Violet Dial — editorial wrist shot near the mahogany workbench' },
+            { src: 'https://lh3.googleusercontent.com/aida/ALJJyrBN6WC-JkPPTgbeVSIyjvKxFUYxDsIGaqidYS0eTUL1FCvkGFuzf0_2tbQNenNHixYJ77W-tKZ0ABaQE5NlXgt5jP6mUIufGr7mvtu1i3bxlbDIp0tdIL6eIpBCLb59fRIy9Mm5KTRCXR_l7AhFrKhk3HELSeQAE43rjY6YEBeONWylLBue64EXhwQRJSiNVwxHYTw-fnrcuba9HRAPOauUpcsruw8kiyKd7BaHyQLY-I277Dbdh7EwDBY', alt: 'Midnight Violet Dial — full table view' }
+          ]
+        },
+        {
+          eyebrow: 'ENTRY 04 · 2026',
+          title: 'Zayde Heirloom Dial',
+          p1: 'Built as a family keepsake, this dial pairs a soft porcelain portrait vignette with quiet serif typography reading "One Day at a Time". Every proportion was kept restrained so the portrait remains the calm focal point.',
+          p2: 'Worn on hand-stitched espresso calfskin, it is meant to be passed down rather than stored away.',
+          dial: 'DIAL: Porcelain Vignette',
+          caseSpec: 'CASE: Polished Steel',
+          strap: 'STRAP: Espresso Calfskin',
+          views: [
+            { src: 'https://lh3.googleusercontent.com/aida/ALJJyrBfZu8LknRPcxmY0lo1JvA-kuu3j5Yf0aVuPwV0-0WP5ZxlJS9j6wM6Noc3Dy6KATh_YIkmIllqI3uiGMESa-EZmWdrZbqHM_0unaWEvVvC3bN3aynCrDFY6FUXLdNWj4YX4C1h2tvimQnoQTsmq5wTqP1sFnh6LlOmgftBTikNLMasNKzhrmIADyfNfiA_Vu_salp66LBXPU4vLS0K_8v8l2KQrIHBEIvTUAWmlP8Ayi8Q6s-jGf_FCWPM', alt: 'Zayde Heirloom Dial — porcelain portrait dial on espresso leather' },
+            { src: 'https://lh3.googleusercontent.com/aida/ALJJyrBfZu8LknRPcxmY0lo1JvA-kuu3j5Yf0aVuPwV0-0WP5ZxlJS9j6wM6Noc3Dy6KATh_YIkmIllqI3uiGMESa-EZmWdrZbqHM_0unaWEvVvC3bN3aynCrDFY6FUXLdNWj4YX4C1h2tvimQnoQTsmq5wTqP1sFnh6LlOmgftBTikNLMasNKzhrmIADyfNfiA_Vu_salp66LBXPU4vLS0K_8v8l2KQrIHBEIvTUAWmlP8Ayi8Q6s-jGf_FCWPM', alt: 'Zayde Heirloom Dial — wrist view' },
+            { src: 'https://lh3.googleusercontent.com/aida/ALJJyrDXyILt7qNg2m0ryEylox2nGTh1dmS-fZ_3b4968XF4X1LVxcNQbSf0ZMVPqN_gWRlG-0IrgoSUibaAe5_xdL9VCqw239rA4N_0uuCSYBMUm3-xLQD0CsMnCdDKzr6TL7UMAVInhtiz8lCxyeJyAppqOwr9bl0eiG7lSJy2IGgdqUUXKWTDNgpd74EysnXChfoaxLuyUnauwvbvy4ngOCn5QzV2c5qsPcc_yGrF49Xj_MvK54zrTDavd0csCY9TQrz7-meA', alt: 'Zayde Heirloom Dial on the workbench' }
+          ]
+        }
+      ];
+
+      let currentStory = 2;
+      let currentView = 0;
+
+      const mainPhoto = document.getElementById('story-main-photo');
+      const eyebrowEl = document.getElementById('story-eyebrow');
+      const titleEl = document.getElementById('story-watch-title');
+      const p1El = document.getElementById('story-para-1');
+      const p2El = document.getElementById('story-para-2');
+      const dialEl = document.getElementById('note-dial');
+      const caseEl = document.getElementById('note-case');
+      const strapEl = document.getElementById('note-strap');
+      const toggles = Array.from(document.querySelectorAll('.view-toggle'));
+      const prevBtn = document.getElementById('prev-story-btn');
+      const nextBtn = document.getElementById('next-story-btn');
+
+      function renderView() {
+        const s = stories[currentStory];
+        const v = s.views[currentView];
+        mainPhoto.src = v.src;
+        mainPhoto.alt = v.alt;
+
+        toggles.forEach(function (btn, idx) {
+          const thumb = btn.querySelector('img');
+          if (thumb && s.views[idx]) thumb.src = s.views[idx].src;
+          if (idx === currentView) {
+            btn.setAttribute('aria-selected', 'true');
+            btn.classList.remove('bg-surface-container', 'border-outline-variant/60', 'text-sand');
+            btn.classList.add('bg-walnut', 'border-burnished-brass/60', 'text-parchment');
+          } else {
+            btn.setAttribute('aria-selected', 'false');
+            btn.classList.remove('bg-walnut', 'border-burnished-brass/60', 'text-parchment');
+            btn.classList.add('bg-surface-container', 'border-outline-variant/60', 'text-sand');
+          }
+        });
+      }
+
+      function renderStory() {
+        const s = stories[currentStory];
+        eyebrowEl.textContent = s.eyebrow;
+        titleEl.textContent = s.title;
+        p1El.textContent = s.p1;
+        p2El.textContent = s.p2;
+        dialEl.textContent = s.dial;
+        caseEl.textContent = s.caseSpec;
+        strapEl.textContent = s.strap;
+        currentView = 0;
+        renderView();
+      }
+
+      toggles.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          currentView = Number(btn.getAttribute('data-view-index'));
+          renderView();
+        });
+      });
+
+      prevBtn.addEventListener('click', function () {
+        currentStory = (currentStory - 1 + stories.length) % stories.length;
+        renderStory();
+      });
+
+      nextBtn.addEventListener('click', function () {
+        currentStory = (currentStory + 1) % stories.length;
+        renderStory();
+      });
+    })();
+  </script>
+
+
+</body></html>

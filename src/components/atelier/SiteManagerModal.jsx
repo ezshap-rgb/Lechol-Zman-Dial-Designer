@@ -1,0 +1,1705 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { resolveAtelierImage } from '../../data/atelierAssets.js';
+import {
+  compressImageToDataUrl,
+  exportSiteContentJson,
+  parseImportedSiteContent,
+  hashPasscode,
+  verifyManagerPasscode,
+  isManagerSessionUnlocked,
+  setManagerSessionUnlocked,
+} from '../../utils/siteContentStore.js';
+
+const TABS = [
+  { id: 'workbench', label: 'Featured Workbench' },
+  { id: 'collection', label: 'Collector Box' },
+  { id: 'stories', label: 'Watch Stories' },
+  { id: 'anatomy', label: 'Anatomy' },
+  { id: 'collecting', label: 'Collecting' },
+  { id: 'atelier', label: 'The Atelier' },
+];
+
+const inputCls =
+  'w-full bg-espresso border border-outline-variant rounded-sm px-2.5 py-1.5 font-body text-body-sm text-parchment placeholder:text-sand/50 focus:border-burnished-brass focus:ring-0 outline-none';
+const monoInputCls =
+  'w-full bg-espresso border border-outline-variant rounded-sm px-2.5 py-1.5 font-mono text-mono-sm text-parchment placeholder:text-sand/50 focus:border-burnished-brass focus:ring-0 outline-none';
+const textareaCls =
+  'w-full bg-espresso border border-outline-variant rounded-sm px-2.5 py-1.5 font-body text-body-sm text-parchment placeholder:text-sand/50 focus:border-burnished-brass focus:ring-0 outline-none resize-y';
+const labelCls = 'block font-mono text-[11px] text-sand tracking-wider uppercase mb-1';
+const btnSmallCls =
+  'px-2.5 py-1 rounded-sm border border-outline-variant bg-espresso hover:border-burnished-brass text-sand hover:text-parchment font-label text-label-sm transition-colors duration-state-change whitespace-nowrap';
+
+const ImageUploader = ({ label, value, onChange, onPasteRequest, isPasteTarget }) => {
+  const fileRef = useRef(null);
+
+  const handleFile = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const dataUrl = await compressImageToDataUrl(file);
+      onChange(dataUrl);
+    } catch {
+      // ignore read failure
+    }
+    e.target.value = '';
+  };
+
+  return (
+    <div
+      className={`p-2 rounded-sm border bg-espresso/60 flex items-center gap-3 ${
+        isPasteTarget ? 'border-burnished-brass' : 'border-outline-variant/70'
+      }`}
+    >
+      <div className="w-16 h-12 rounded-xs bg-espresso border border-outline-variant/60 overflow-hidden flex items-center justify-center shrink-0">
+        {value ? (
+          <img
+            src={resolveAtelierImage(value)}
+            alt={label}
+            className="w-full h-full object-cover"
+          />
+        ) : (
+          <span className="font-mono text-[10px] text-sand/50">None</span>
+        )}
+      </div>
+      <div className="flex-1 min-w-0 flex flex-col gap-1">
+        <span className="font-mono text-[10px] text-sand truncate uppercase">{label}</span>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <button type="button" onClick={() => fileRef.current?.click()} className={btnSmallCls}>
+            Upload
+          </button>
+          {onPasteRequest && (
+            <button
+              type="button"
+              onClick={onPasteRequest}
+              className={`${btnSmallCls} ${isPasteTarget ? 'border-burnished-brass text-burnished-brass' : ''}`}
+            >
+              {isPasteTarget ? 'Press Ctrl+V…' : 'Paste Target'}
+            </button>
+          )}
+          {value && (
+            <button
+              type="button"
+              onClick={() => onChange('')}
+              className="px-2 py-1 text-sand/70 hover:text-parchment font-mono text-[10px]"
+            >
+              Clear
+            </button>
+          )}
+        </div>
+      </div>
+      <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handleFile} />
+    </div>
+  );
+};
+
+export const SiteManagerModal = ({
+  isOpen,
+  content,
+  saveStatus = 'Saved locally',
+  onUpdate,
+  onResetDefaults,
+  onClose,
+}) => {
+  const [activeTab, setActiveTab] = useState('workbench');
+  const [sceneEditIdx, setSceneEditIdx] = useState(0);
+  const [selectedFeatIdx, setSelectedFeatIdx] = useState(0);
+  const [boxPinMode, setBoxPinMode] = useState('closeup'); // 'box' | 'closeup'
+  const [selectedBoxIdx, setSelectedBoxIdx] = useState(0);
+  const [selectedStoryIdx, setSelectedStoryIdx] = useState(0);
+  const [selectedAnatIdx, setSelectedAnatIdx] = useState(0);
+  const [selectedLensIdx, setSelectedLensIdx] = useState(0);
+  const [pasteTarget, setPasteTarget] = useState(null);
+  const [notice, setNotice] = useState('');
+
+  // Owner passcode lock state
+  const [unlocked, setUnlocked] = useState(() => isManagerSessionUnlocked());
+  const [passcodeInput, setPasscodeInput] = useState('');
+  const [passcodeError, setPasscodeError] = useState('');
+  const [changingPasscode, setChangingPasscode] = useState(false);
+  const [newPasscode, setNewPasscode] = useState('');
+  const [confirmPasscode, setConfirmPasscode] = useState('');
+
+  const importRef = useRef(null);
+
+  const showNotice = (msg) => {
+    setNotice(msg);
+    setTimeout(() => setNotice(''), 3200);
+  };
+
+  useEffect(() => {
+    if (isOpen) {
+      setUnlocked(isManagerSessionUnlocked());
+      setPasscodeInput('');
+      setPasscodeError('');
+    }
+  }, [isOpen]);
+
+  const handleUnlockSubmit = async (e) => {
+    e.preventDefault();
+    setPasscodeError('');
+    const storedHash = content?.managerLock?.passcodeHash || '';
+    const ok = await verifyManagerPasscode(passcodeInput, storedHash);
+    if (ok) {
+      setManagerSessionUnlocked(true);
+      setUnlocked(true);
+      setPasscodeInput('');
+    } else {
+      setPasscodeError('Incorrect passcode. Please try again.');
+    }
+  };
+
+  const handleLockNow = () => {
+    setManagerSessionUnlocked(false);
+    setUnlocked(false);
+    setChangingPasscode(false);
+    setPasscodeInput('');
+    setPasscodeError('');
+  };
+
+  const handleSaveNewPasscode = async (e) => {
+    e.preventDefault();
+    const trimmed = newPasscode.trim();
+    if (trimmed.length < 4) {
+      showNotice('Passcode must be at least 4 characters.');
+      return;
+    }
+    if (trimmed !== confirmPasscode.trim()) {
+      showNotice('Passcodes do not match.');
+      return;
+    }
+    const newHash = await hashPasscode(trimmed);
+    patch((d) => {
+      if (!d.managerLock) d.managerLock = {};
+      d.managerLock.passcodeHash = newHash;
+    });
+    setNewPasscode('');
+    setConfirmPasscode('');
+    setChangingPasscode(false);
+    showNotice('Passcode updated. Export atelierContent.json to publish it.');
+  };
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') onClose?.();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
+
+  useEffect(() => {
+    if (!isOpen || !pasteTarget) return;
+    const onPaste = async (e) => {
+      const items = e.clipboardData?.items;
+      if (!items) return;
+      for (let i = 0; i < items.length; i++) {
+        if (items[i].type?.startsWith('image/')) {
+          const file = items[i].getAsFile();
+          if (file) {
+            e.preventDefault();
+            const dataUrl = await compressImageToDataUrl(file);
+            pasteTarget.apply(dataUrl);
+            showNotice('Image pasted and saved locally.');
+            setPasteTarget(null);
+            return;
+          }
+        }
+      }
+    };
+    window.addEventListener('paste', onPaste);
+    return () => window.removeEventListener('paste', onPaste);
+  }, [isOpen, pasteTarget]);
+
+  if (!isOpen || !content) return null;
+
+  if (!unlocked) {
+    return (
+      <div
+        className="fixed inset-0 z-[70] bg-espresso/85 backdrop-blur-md flex items-center justify-center p-gutter-md"
+        onClick={(e) => {
+          if (e.target === e.currentTarget) onClose?.();
+        }}
+      >
+        <form
+          onSubmit={handleUnlockSubmit}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Site Manager Owner Lock"
+          className="w-full max-w-md bg-walnut border border-burnished-brass/40 rounded-md p-gutter-xl flex flex-col gap-gutter-md"
+        >
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex flex-col gap-1">
+              <span className="font-mono text-[10px] text-burnished-brass tracking-widest uppercase">
+                Owner Access Only
+              </span>
+              <h2 className="font-display text-headline-sm text-parchment leading-tight">
+                Atelier Site Manager
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close Site Manager lock"
+              className="w-8 h-8 rounded-full border border-outline-variant flex items-center justify-center text-sand hover:text-parchment hover:border-burnished-brass transition-colors"
+            >
+              <span className="material-symbols-outlined text-title-md">close</span>
+            </button>
+          </div>
+
+          <p className="font-body text-body-sm text-sand leading-relaxed">
+            Enter your manager passcode to edit featured watches, collector box pieces, and editorial pages.
+          </p>
+
+          <div>
+            <label htmlFor="sm-passcode-input" className={labelCls}>
+              Manager Passcode
+            </label>
+            <input
+              id="sm-passcode-input"
+              type="password"
+              autoFocus
+              value={passcodeInput}
+              onChange={(e) => {
+                setPasscodeInput(e.target.value);
+                if (passcodeError) setPasscodeError('');
+              }}
+              placeholder="Enter passcode..."
+              className={inputCls}
+            />
+            {passcodeError && (
+              <p className="mt-1.5 font-mono text-[11px] text-rose-300">{passcodeError}</p>
+            )}
+          </div>
+
+          <div className="flex items-center justify-end gap-2 pt-1">
+            <button type="button" onClick={onClose} className={btnSmallCls}>
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="px-4 py-1.5 rounded-sm bg-burnished-brass text-on-burnished-brass hover:bg-brass-soft font-label text-label-sm transition-colors duration-state-change"
+            >
+              Unlock
+            </button>
+          </div>
+        </form>
+      </div>
+    );
+  }
+
+  const patch = (updater) => {
+    const next = JSON.parse(JSON.stringify(content));
+    updater(next);
+    onUpdate?.(next);
+  };
+
+  const handleImportJson = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const parsed = await parseImportedSiteContent(file);
+      onUpdate?.(parsed);
+      showNotice('Imported atelierContent.json successfully.');
+    } catch (err) {
+      showNotice(err.message || 'Could not import JSON.');
+    }
+    e.target.value = '';
+  };
+
+  const handleReset = () => {
+    if (window.confirm('Reset all site content and uploaded editorial photos back to built-in defaults?')) {
+      onResetDefaults?.();
+      showNotice('Reset to built-in defaults.');
+    }
+  };
+
+  const getClickPercent = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = Math.max(2, Math.min(98, ((e.clientX - rect.left) / rect.width) * 100));
+    const y = Math.max(2, Math.min(98, ((e.clientY - rect.top) / rect.height) * 100));
+    return { left: `${Math.round(x)}%`, top: `${Math.round(y)}%` };
+  };
+
+  // Safe indices
+  const wbScenes = content.workbench.scenes || [];
+  const wbWatches = content.workbench.featuredWatches || [];
+  const safeSceneIdx = Math.min(sceneEditIdx, Math.max(0, wbScenes.length - 1));
+  const safeFeatIdx = Math.min(selectedFeatIdx, Math.max(0, wbWatches.length - 1));
+  const currentFeat = wbWatches[safeFeatIdx];
+
+  const boxWatches = content.collectionBox.watches || [];
+  const safeBoxIdx = Math.min(selectedBoxIdx, Math.max(0, boxWatches.length - 1));
+  const currentBoxWatch = boxWatches[safeBoxIdx];
+
+  const stories = content.watchStories || [];
+  const safeStoryIdx = Math.min(selectedStoryIdx, Math.max(0, stories.length - 1));
+  const currentStory = stories[safeStoryIdx];
+
+  const anatEls = content.anatomy.elements || [];
+  const safeAnatIdx = Math.min(selectedAnatIdx, Math.max(0, anatEls.length - 1));
+  const currentAnatEl = anatEls[safeAnatIdx];
+
+  const lenses = content.collecting.lenses || [];
+  const safeLensIdx = Math.min(selectedLensIdx, Math.max(0, lenses.length - 1));
+  const currentLens = lenses[safeLensIdx];
+
+  return (
+    <div
+      className="fixed inset-0 z-[70] bg-espresso/85 backdrop-blur-md flex items-center justify-center p-gutter-md md:p-gutter-lg"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose?.();
+      }}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Atelier Site Manager"
+        className="w-full max-w-6xl h-[88vh] bg-walnut border border-burnished-brass/40 rounded-md overflow-hidden flex flex-col"
+      >
+        {/* Modal Top Header */}
+        <header className="shrink-0 px-gutter-lg py-3 bg-espresso/80 border-b border-outline-variant/70 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="w-7 h-7 rounded-full border border-burnished-brass/70 bg-walnut flex items-center justify-center font-headline text-sm text-parchment">
+              RB
+            </span>
+            <div className="min-w-0">
+              <h2 className="font-display text-headline-sm text-parchment leading-tight">
+                Atelier Site Manager
+              </h2>
+              <div className="flex items-center gap-2">
+                <span className="font-mono text-[10px] text-burnished-brass tracking-wider uppercase">
+                  ● {saveStatus}
+                </span>
+                {notice && (
+                  <span className="font-mono text-[10px] text-parchment/90">· {notice}</span>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 flex-wrap">
+            <button type="button" onClick={() => importRef.current?.click()} className={btnSmallCls}>
+              Import JSON
+            </button>
+            <input
+              ref={importRef}
+              type="file"
+              accept=".json,application/json"
+              className="hidden"
+              onChange={handleImportJson}
+            />
+            <button
+              type="button"
+              onClick={() => {
+                exportSiteContentJson(content);
+                showNotice('Exported atelierContent.json — place in src/data/ to publish.');
+              }}
+              className="px-3 py-1 rounded-sm bg-burnished-brass text-on-burnished-brass hover:bg-brass-soft font-label text-label-sm transition-colors duration-state-change whitespace-nowrap"
+            >
+              Export atelierContent.json
+            </button>
+            <button type="button" onClick={handleReset} className={btnSmallCls}>
+              Reset Defaults
+            </button>
+            <button
+              type="button"
+              onClick={() => setChangingPasscode((v) => !v)}
+              className={btnSmallCls}
+            >
+              Passcode
+            </button>
+            <button
+              type="button"
+              onClick={handleLockNow}
+              className={btnSmallCls}
+              title="Lock Site Manager"
+            >
+              Lock
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close Site Manager"
+              className="ml-1 w-8 h-8 rounded-full border border-outline-variant flex items-center justify-center text-sand hover:text-parchment hover:border-burnished-brass transition-colors"
+            >
+              <span className="material-symbols-outlined text-title-md">close</span>
+            </button>
+          </div>
+        </header>
+
+        {changingPasscode && (
+          <form
+            onSubmit={handleSaveNewPasscode}
+            className="shrink-0 px-gutter-lg py-2.5 bg-espresso border-b border-outline-variant/60 flex flex-wrap items-center gap-2"
+          >
+            <span className="font-mono text-[10px] text-burnished-brass tracking-wider uppercase mr-1">
+              Change Passcode:
+            </span>
+            <input
+              type="password"
+              value={newPasscode}
+              onChange={(e) => setNewPasscode(e.target.value)}
+              placeholder="New passcode (min 4 chars)"
+              className="w-48 bg-walnut border border-outline-variant rounded-sm px-2.5 py-1 font-body text-body-sm text-parchment focus:border-burnished-brass outline-none"
+            />
+            <input
+              type="password"
+              value={confirmPasscode}
+              onChange={(e) => setConfirmPasscode(e.target.value)}
+              placeholder="Confirm new passcode"
+              className="w-48 bg-walnut border border-outline-variant rounded-sm px-2.5 py-1 font-body text-body-sm text-parchment focus:border-burnished-brass outline-none"
+            />
+            <button
+              type="submit"
+              className="px-3 py-1 rounded-sm bg-burnished-brass text-on-burnished-brass hover:bg-brass-soft font-label text-label-sm"
+            >
+              Save Passcode
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setChangingPasscode(false);
+                setNewPasscode('');
+                setConfirmPasscode('');
+              }}
+              className={btnSmallCls}
+            >
+              Cancel
+            </button>
+          </form>
+        )}
+
+        {/* Tab Bar */}
+        <nav className="shrink-0 flex overflow-x-auto no-scrollbar border-b border-outline-variant/60 bg-espresso/40 px-gutter-lg gap-1">
+          {TABS.map((t) => {
+            const active = activeTab === t.id;
+            return (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => {
+                  setActiveTab(t.id);
+                  setPasteTarget(null);
+                }}
+                className={`px-3.5 py-2.5 font-label text-label-sm border-b-2 transition-colors whitespace-nowrap ${
+                  active
+                    ? 'text-burnished-brass border-burnished-brass'
+                    : 'text-sand hover:text-parchment border-transparent'
+                }`}
+              >
+                {t.label}
+              </button>
+            );
+          })}
+        </nav>
+
+        {/* Scrollable Content Body */}
+        <div className="flex-1 min-h-0 overflow-y-auto atelier-scroll p-gutter-lg">
+          {/* TAB 1: FEATURED WORKBENCH */}
+          {activeTab === 'workbench' && (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+              <div className="lg:col-span-5 flex flex-col gap-gutter-md">
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className={labelCls}>Workbench Title</label>
+                    <input
+                      className={inputCls}
+                      value={content.workbench.title}
+                      onChange={(e) => patch((d) => { d.workbench.title = e.target.value; })}
+                    />
+                  </div>
+                  <div>
+                    <label className={labelCls}>Subtitle</label>
+                    <input
+                      className={inputCls}
+                      value={content.workbench.subtitle}
+                      onChange={(e) => patch((d) => { d.workbench.subtitle = e.target.value; })}
+                    />
+                  </div>
+                </div>
+
+                <div className="flex flex-col gap-2">
+                  {wbScenes.map((sc, idx) => (
+                    <ImageUploader
+                      key={sc.id || idx}
+                      label={`Scene ${idx + 1}: ${sc.label}`}
+                      value={sc.image}
+                      isPasteTarget={pasteTarget?.key === `wb-scene-${idx}`}
+                      onPasteRequest={() =>
+                        setPasteTarget({
+                          key: `wb-scene-${idx}`,
+                          apply: (url) => patch((d) => { d.workbench.scenes[idx].image = url; }),
+                        })
+                      }
+                      onChange={(url) => patch((d) => { d.workbench.scenes[idx].image = url; })}
+                    />
+                  ))}
+                  <ImageUploader
+                    label="Studio Bench Backdrop (Dial Studio / Watch Builder / Strap Lab)"
+                    value={content.workbench.studioBackdrop || 'asset:bench-backdrop'}
+                    isPasteTarget={pasteTarget?.key === 'wb-studio-backdrop'}
+                    onPasteRequest={() =>
+                      setPasteTarget({
+                        key: 'wb-studio-backdrop',
+                        apply: (url) => patch((d) => { d.workbench.studioBackdrop = url; }),
+                      })
+                    }
+                    onChange={(url) => patch((d) => { d.workbench.studioBackdrop = url || 'asset:bench-backdrop'; })}
+                  />
+                </div>
+
+                <div className="border-t border-outline-variant/60 pt-3 flex flex-col gap-2">
+                  <div className="flex items-center justify-between">
+                    <span className={labelCls}>Featured Watches ({wbWatches.length})</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        patch((d) => {
+                          d.workbench.featuredWatches.push({
+                            id: `feat-${Date.now()}`,
+                            title: 'New Watch Piece',
+                            spec: 'Custom Dial · 2026',
+                            storyId: d.watchStories[0]?.id || '',
+                            coords: [
+                              { left: '50%', top: '50%' },
+                              { left: '50%', top: '50%' },
+                            ],
+                          });
+                        });
+                        setSelectedFeatIdx(wbWatches.length);
+                      }}
+                      className="font-mono text-[11px] text-burnished-brass hover:text-brass-soft"
+                    >
+                      + Add Watch
+                    </button>
+                  </div>
+                  <div className="flex flex-col gap-1.5 max-h-52 overflow-y-auto atelier-scroll pr-1">
+                    {wbWatches.map((w, idx) => (
+                      <button
+                        key={w.id || idx}
+                        type="button"
+                        onClick={() => setSelectedFeatIdx(idx)}
+                        className={`text-left px-3 py-2 rounded-sm border flex items-center justify-between gap-2 ${
+                          idx === safeFeatIdx
+                            ? 'bg-espresso border-burnished-brass text-parchment'
+                            : 'bg-espresso/50 border-outline-variant text-sand hover:text-parchment'
+                        }`}
+                      >
+                        <span className="truncate font-body text-body-sm">
+                          {idx + 1}. {w.title}
+                        </span>
+                        <span className="font-mono text-[10px] text-burnished-brass shrink-0">
+                          {w.coords?.[safeSceneIdx]?.left || '50%'}, {w.coords?.[safeSceneIdx]?.top || '50%'}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <div className="lg:col-span-7 flex flex-col gap-gutter-md">
+                {/* Interactive Click-to-Place Hotspot Canvas */}
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-[11px] text-burnished-brass">
+                    CLICK PHOTO TO PLACE HOTSPOT FOR: {currentFeat?.title || '—'}
+                  </span>
+                  <div className="flex gap-1">
+                    {wbScenes.map((sc, idx) => (
+                      <button
+                        key={sc.id || idx}
+                        type="button"
+                        onClick={() => setSceneEditIdx(idx)}
+                        className={`px-2.5 py-1 rounded-sm font-mono text-[10px] border ${
+                          idx === safeSceneIdx
+                            ? 'bg-burnished-brass text-on-burnished-brass border-burnished-brass'
+                            : 'bg-espresso border-outline-variant text-sand'
+                        }`}
+                      >
+                        Scene {idx + 1}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div
+                  onClick={(e) => {
+                    if (!currentFeat) return;
+                    const pos = getClickPercent(e);
+                    patch((d) => {
+                      const target = d.workbench.featuredWatches[safeFeatIdx];
+                      if (!target.coords) target.coords = [{ left: '50%', top: '50%' }, { left: '50%', top: '50%' }];
+                      target.coords[safeSceneIdx] = pos;
+                    });
+                  }}
+                  className="relative aspect-video w-full rounded-sm overflow-hidden border border-outline-variant bg-espresso cursor-crosshair select-none"
+                >
+                  {wbScenes[safeSceneIdx]?.image && (
+                    <img
+                      src={resolveAtelierImage(wbScenes[safeSceneIdx].image)}
+                      alt="Workbench preview"
+                      className="w-full h-full object-cover pointer-events-none"
+                    />
+                  )}
+                  {wbWatches.map((w, idx) => {
+                    const c = w.coords?.[safeSceneIdx] || { left: '50%', top: '50%' };
+                    const active = idx === safeFeatIdx;
+                    return (
+                      <span
+                        key={w.id || idx}
+                        style={{ left: c.left, top: c.top }}
+                        className={`absolute -translate-x-1/2 -translate-y-1/2 w-6 h-6 rounded-full flex items-center justify-center font-mono text-[10px] pointer-events-none ${
+                          active
+                            ? 'bg-burnished-brass text-on-burnished-brass ring-4 ring-burnished-brass/30'
+                            : 'bg-espresso/85 text-parchment border border-burnished-brass/70'
+                        }`}
+                      >
+                        {idx + 1}
+                      </span>
+                    );
+                  })}
+                </div>
+
+                {currentFeat && (
+                  <div className="p-gutter-md rounded-sm bg-espresso/60 border border-outline-variant/70 flex flex-col gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className={labelCls}>Title</label>
+                        <input
+                          className={inputCls}
+                          value={currentFeat.title}
+                          onChange={(e) =>
+                            patch((d) => { d.workbench.featuredWatches[safeFeatIdx].title = e.target.value; })
+                          }
+                        />
+                      </div>
+                      <div>
+                        <label className={labelCls}>One-line Spec</label>
+                        <input
+                          className={inputCls}
+                          value={currentFeat.spec}
+                          onChange={(e) =>
+                            patch((d) => { d.workbench.featuredWatches[safeFeatIdx].spec = e.target.value; })
+                          }
+                        />
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap items-end justify-between gap-3">
+                      <div className="flex-1 min-w-[200px]">
+                        <label className={labelCls}>Linked Watch Story</label>
+                        <select
+                          className={inputCls}
+                          value={currentFeat.storyId || ''}
+                          onChange={(e) =>
+                            patch((d) => { d.workbench.featuredWatches[safeFeatIdx].storyId = e.target.value; })
+                          }
+                        >
+                          {stories.map((st) => (
+                            <option key={st.id} value={st.id}>
+                              {st.title}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          patch((d) => {
+                            d.workbench.featuredWatches.splice(safeFeatIdx, 1);
+                          });
+                          setSelectedFeatIdx(Math.max(0, safeFeatIdx - 1));
+                        }}
+                        className="px-3 py-1.5 rounded-sm border border-red-900/70 bg-red-950/40 text-red-200 hover:bg-red-900/50 font-label text-label-sm"
+                      >
+                        Delete Watch
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* TAB 2: COLLECTOR BOX */}
+          {activeTab === 'collection' && (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+              <div className="lg:col-span-5 flex flex-col gap-gutter-md">
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className={labelCls}>Section Title</label>
+                    <input
+                      className={inputCls}
+                      value={content.collectionBox.title}
+                      onChange={(e) => patch((d) => { d.collectionBox.title = e.target.value; })}
+                    />
+                  </div>
+                  <div>
+                    <label className={labelCls}>Subtitle</label>
+                    <input
+                      className={inputCls}
+                      value={content.collectionBox.subtitle}
+                      onChange={(e) => patch((d) => { d.collectionBox.subtitle = e.target.value; })}
+                    />
+                  </div>
+                </div>
+
+                <ImageUploader
+                  label="Table Display Box Photo"
+                  value={content.collectionBox.boxImage}
+                  isPasteTarget={pasteTarget?.key === 'box-main'}
+                  onPasteRequest={() =>
+                    setPasteTarget({
+                      key: 'box-main',
+                      apply: (url) => patch((d) => { d.collectionBox.boxImage = url; }),
+                    })
+                  }
+                  onChange={(url) => patch((d) => { d.collectionBox.boxImage = url; })}
+                />
+                <ImageUploader
+                  label="Close-up Tray Photo"
+                  value={content.collectionBox.closeupImage}
+                  isPasteTarget={pasteTarget?.key === 'box-closeup'}
+                  onPasteRequest={() =>
+                    setPasteTarget({
+                      key: 'box-closeup',
+                      apply: (url) => patch((d) => { d.collectionBox.closeupImage = url; }),
+                    })
+                  }
+                  onChange={(url) => patch((d) => { d.collectionBox.closeupImage = url; })}
+                />
+
+                <div className="border-t border-outline-variant/60 pt-3 flex flex-col gap-2">
+                  <div className="flex items-center justify-between">
+                    <span className={labelCls}>Collection Pieces ({boxWatches.length})</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const nextNum = boxWatches.length + 1;
+                        patch((d) => {
+                          d.collectionBox.watches.push({
+                            id: `box-${Date.now()}`,
+                            slot: `Slot ${String(nextNum).padStart(2, '0')}`,
+                            title: 'New Collection Watch',
+                            subtitle: '38mm · Atelier Piece',
+                            boxSpec: 'Steel · Leather Strap',
+                            caseSpec: '38mm Brushed Steel',
+                            dialSpec: 'Custom Dial',
+                            movementSpec: 'Automatic',
+                            strapSpec: 'Espresso Leather',
+                            story: 'Notes about this watch.',
+                            photo: '',
+                            showOnBox: false,
+                            boxLeft: '50%',
+                            boxTop: '50%',
+                            closeupLeft: '50%',
+                            closeupTop: '50%',
+                          });
+                        });
+                        setSelectedBoxIdx(boxWatches.length);
+                      }}
+                      className="font-mono text-[11px] text-burnished-brass hover:text-brass-soft"
+                    >
+                      + Add Piece
+                    </button>
+                  </div>
+                  <div className="flex flex-col gap-1.5 max-h-56 overflow-y-auto atelier-scroll pr-1">
+                    {boxWatches.map((w, idx) => (
+                      <button
+                        key={w.id || idx}
+                        type="button"
+                        onClick={() => setSelectedBoxIdx(idx)}
+                        className={`text-left px-3 py-1.5 rounded-sm border flex items-center justify-between gap-2 ${
+                          idx === safeBoxIdx
+                            ? 'bg-espresso border-burnished-brass text-parchment'
+                            : 'bg-espresso/50 border-outline-variant text-sand hover:text-parchment'
+                        }`}
+                      >
+                        <span className="truncate font-body text-body-sm">
+                          {idx + 1}. {w.title}
+                        </span>
+                        {w.showOnBox && (
+                          <span className="font-mono text-[10px] text-burnished-brass shrink-0">
+                            BOX
+                          </span>
+                        )}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <div className="lg:col-span-7 flex flex-col gap-gutter-md">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-[11px] text-burnished-brass">
+                    CLICK TO PIN #{safeBoxIdx + 1} ({currentBoxWatch?.title || '—'})
+                  </span>
+                  <div className="flex gap-1">
+                    <button
+                      type="button"
+                      onClick={() => setBoxPinMode('closeup')}
+                      className={`px-2.5 py-1 rounded-sm font-mono text-[10px] border ${
+                        boxPinMode === 'closeup'
+                          ? 'bg-burnished-brass text-on-burnished-brass border-burnished-brass'
+                          : 'bg-espresso border-outline-variant text-sand'
+                      }`}
+                    >
+                      Close-up Tray
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setBoxPinMode('box')}
+                      className={`px-2.5 py-1 rounded-sm font-mono text-[10px] border ${
+                        boxPinMode === 'box'
+                          ? 'bg-burnished-brass text-on-burnished-brass border-burnished-brass'
+                          : 'bg-espresso border-outline-variant text-sand'
+                      }`}
+                    >
+                      Table Box View
+                    </button>
+                  </div>
+                </div>
+
+                <div
+                  onClick={(e) => {
+                    if (!currentBoxWatch) return;
+                    const pos = getClickPercent(e);
+                    patch((d) => {
+                      const target = d.collectionBox.watches[safeBoxIdx];
+                      if (boxPinMode === 'closeup') {
+                        target.closeupLeft = pos.left;
+                        target.closeupTop = pos.top;
+                      } else {
+                        target.boxLeft = pos.left;
+                        target.boxTop = pos.top;
+                        target.showOnBox = true;
+                      }
+                    });
+                  }}
+                  className="relative aspect-video w-full rounded-sm overflow-hidden border border-outline-variant bg-espresso cursor-crosshair select-none"
+                >
+                  <img
+                    src={resolveAtelierImage(
+                      boxPinMode === 'closeup'
+                        ? content.collectionBox.closeupImage
+                        : content.collectionBox.boxImage
+                    )}
+                    alt="Collector box preview"
+                    className="w-full h-full object-cover pointer-events-none"
+                  />
+                  {boxWatches.map((w, idx) => {
+                    if (boxPinMode === 'box' && !w.showOnBox && idx !== safeBoxIdx) return null;
+                    const left = boxPinMode === 'closeup' ? w.closeupLeft : w.boxLeft;
+                    const top = boxPinMode === 'closeup' ? w.closeupTop : w.boxTop;
+                    const active = idx === safeBoxIdx;
+                    return (
+                      <span
+                        key={w.id || idx}
+                        style={{ left: left || '50%', top: top || '50%' }}
+                        className={`absolute -translate-x-1/2 -translate-y-1/2 w-6 h-6 rounded-full flex items-center justify-center font-mono text-[10px] pointer-events-none ${
+                          active
+                            ? 'bg-burnished-brass text-on-burnished-brass ring-4 ring-burnished-brass/30'
+                            : 'bg-espresso/85 text-parchment border border-burnished-brass/70'
+                        }`}
+                      >
+                        {idx + 1}
+                      </span>
+                    );
+                  })}
+                </div>
+
+                {currentBoxWatch && (
+                  <div className="p-gutter-md rounded-sm bg-espresso/60 border border-outline-variant/70 flex flex-col gap-3">
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                      <div>
+                        <label className={labelCls}>Slot Label</label>
+                        <input
+                          className={monoInputCls}
+                          value={currentBoxWatch.slot}
+                          onChange={(e) =>
+                            patch((d) => { d.collectionBox.watches[safeBoxIdx].slot = e.target.value; })
+                          }
+                        />
+                      </div>
+                      <div className="sm:col-span-2">
+                        <label className={labelCls}>Watch Title</label>
+                        <input
+                          className={inputCls}
+                          value={currentBoxWatch.title}
+                          onChange={(e) =>
+                            patch((d) => { d.collectionBox.watches[safeBoxIdx].title = e.target.value; })
+                          }
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className={labelCls}>Subtitle</label>
+                        <input
+                          className={inputCls}
+                          value={currentBoxWatch.subtitle}
+                          onChange={(e) =>
+                            patch((d) => { d.collectionBox.watches[safeBoxIdx].subtitle = e.target.value; })
+                          }
+                        />
+                      </div>
+                      <div>
+                        <label className={labelCls}>Short Box Spec</label>
+                        <input
+                          className={inputCls}
+                          value={currentBoxWatch.boxSpec || ''}
+                          onChange={(e) =>
+                            patch((d) => { d.collectionBox.watches[safeBoxIdx].boxSpec = e.target.value; })
+                          }
+                        />
+                      </div>
+                      <div>
+                        <label className={labelCls}>Case</label>
+                        <input
+                          className={inputCls}
+                          value={currentBoxWatch.caseSpec}
+                          onChange={(e) =>
+                            patch((d) => { d.collectionBox.watches[safeBoxIdx].caseSpec = e.target.value; })
+                          }
+                        />
+                      </div>
+                      <div>
+                        <label className={labelCls}>Dial</label>
+                        <input
+                          className={inputCls}
+                          value={currentBoxWatch.dialSpec}
+                          onChange={(e) =>
+                            patch((d) => { d.collectionBox.watches[safeBoxIdx].dialSpec = e.target.value; })
+                          }
+                        />
+                      </div>
+                      <div>
+                        <label className={labelCls}>Movement</label>
+                        <input
+                          className={inputCls}
+                          value={currentBoxWatch.movementSpec}
+                          onChange={(e) =>
+                            patch((d) => { d.collectionBox.watches[safeBoxIdx].movementSpec = e.target.value; })
+                          }
+                        />
+                      </div>
+                      <div>
+                        <label className={labelCls}>Strap</label>
+                        <input
+                          className={inputCls}
+                          value={currentBoxWatch.strapSpec}
+                          onChange={(e) =>
+                            patch((d) => { d.collectionBox.watches[safeBoxIdx].strapSpec = e.target.value; })
+                          }
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className={labelCls}>Story</label>
+                      <textarea
+                        rows={2}
+                        className={textareaCls}
+                        value={currentBoxWatch.story}
+                        onChange={(e) =>
+                          patch((d) => { d.collectionBox.watches[safeBoxIdx].story = e.target.value; })
+                        }
+                      />
+                    </div>
+
+                    <ImageUploader
+                      label="Optional Detail Photo"
+                      value={currentBoxWatch.photo || ''}
+                      isPasteTarget={pasteTarget?.key === `box-watch-${safeBoxIdx}`}
+                      onPasteRequest={() =>
+                        setPasteTarget({
+                          key: `box-watch-${safeBoxIdx}`,
+                          apply: (url) =>
+                            patch((d) => { d.collectionBox.watches[safeBoxIdx].photo = url; }),
+                        })
+                      }
+                      onChange={(url) =>
+                        patch((d) => { d.collectionBox.watches[safeBoxIdx].photo = url; })
+                      }
+                    />
+
+                    <div className="flex items-center justify-between pt-1">
+                      <label className="inline-flex items-center gap-2 cursor-pointer font-label text-label-sm text-parchment">
+                        <input
+                          type="checkbox"
+                          checked={Boolean(currentBoxWatch.showOnBox)}
+                          onChange={(e) =>
+                            patch((d) => {
+                              d.collectionBox.watches[safeBoxIdx].showOnBox = e.target.checked;
+                            })
+                          }
+                          className="rounded-xs bg-espresso border-outline text-burnished-brass focus:ring-0"
+                        />
+                        <span>Show hotspot on Panel 2 Box View</span>
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          patch((d) => { d.collectionBox.watches.splice(safeBoxIdx, 1); });
+                          setSelectedBoxIdx(Math.max(0, safeBoxIdx - 1));
+                        }}
+                        className="px-3 py-1 rounded-sm border border-red-900/70 bg-red-950/40 text-red-200 hover:bg-red-900/50 font-label text-label-sm"
+                      >
+                        Delete Piece
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* TAB 3: WATCH STORIES */}
+          {activeTab === 'stories' && (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+              <div className="lg:col-span-4 flex flex-col gap-2">
+                <div className="flex items-center justify-between">
+                  <span className={labelCls}>Entries ({stories.length})</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const n = stories.length + 1;
+                      patch((d) => {
+                        d.watchStories.push({
+                          id: `story-${Date.now()}`,
+                          eyebrow: `ENTRY ${String(n).padStart(2, '0')} · 2026`,
+                          title: 'New Watch Story',
+                          p1: 'Write how this dial began...',
+                          p2: 'Describe how it feels and wears on the wrist...',
+                          dial: 'DIAL: Custom Finish',
+                          caseSpec: 'CASE: Brushed 316L',
+                          strap: 'STRAP: Espresso Suede',
+                          views: [
+                            { label: 'Dial Macro', src: '', alt: 'Dial macro' },
+                            { label: 'On Wrist', src: '', alt: 'On wrist' },
+                            { label: 'Table View', src: '', alt: 'Table view' },
+                          ],
+                        });
+                      });
+                      setSelectedStoryIdx(stories.length);
+                    }}
+                    className="font-mono text-[11px] text-burnished-brass hover:text-brass-soft"
+                  >
+                    + Add Story
+                  </button>
+                </div>
+                {stories.map((st, idx) => (
+                  <button
+                    key={st.id || idx}
+                    type="button"
+                    onClick={() => setSelectedStoryIdx(idx)}
+                    className={`text-left px-3 py-2.5 rounded-sm border flex flex-col gap-0.5 ${
+                      idx === safeStoryIdx
+                        ? 'bg-espresso border-burnished-brass text-parchment'
+                        : 'bg-espresso/50 border-outline-variant text-sand hover:text-parchment'
+                    }`}
+                  >
+                    <span className="font-mono text-[10px] text-burnished-brass">{st.eyebrow}</span>
+                    <span className="font-headline text-title-md">{st.title}</span>
+                  </button>
+                ))}
+              </div>
+
+              <div className="lg:col-span-8">
+                {currentStory && (
+                  <div className="p-gutter-md rounded-sm bg-espresso/60 border border-outline-variant/70 flex flex-col gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <div>
+                        <label className={labelCls}>Eyebrow</label>
+                        <input
+                          className={monoInputCls}
+                          value={currentStory.eyebrow}
+                          onChange={(e) =>
+                            patch((d) => { d.watchStories[safeStoryIdx].eyebrow = e.target.value; })
+                          }
+                        />
+                      </div>
+                      <div className="sm:col-span-2">
+                        <label className={labelCls}>Title</label>
+                        <input
+                          className={inputCls}
+                          value={currentStory.title}
+                          onChange={(e) =>
+                            patch((d) => { d.watchStories[safeStoryIdx].title = e.target.value; })
+                          }
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className={labelCls}>Paragraph 1</label>
+                      <textarea
+                        rows={3}
+                        className={textareaCls}
+                        value={currentStory.p1}
+                        onChange={(e) =>
+                          patch((d) => { d.watchStories[safeStoryIdx].p1 = e.target.value; })
+                        }
+                      />
+                    </div>
+                    <div>
+                      <label className={labelCls}>Paragraph 2</label>
+                      <textarea
+                        rows={3}
+                        className={textareaCls}
+                        value={currentStory.p2}
+                        onChange={(e) =>
+                          patch((d) => { d.watchStories[safeStoryIdx].p2 = e.target.value; })
+                        }
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <div>
+                        <label className={labelCls}>Dial Note</label>
+                        <input
+                          className={monoInputCls}
+                          value={currentStory.dial}
+                          onChange={(e) =>
+                            patch((d) => { d.watchStories[safeStoryIdx].dial = e.target.value; })
+                          }
+                        />
+                      </div>
+                      <div>
+                        <label className={labelCls}>Case Note</label>
+                        <input
+                          className={monoInputCls}
+                          value={currentStory.caseSpec}
+                          onChange={(e) =>
+                            patch((d) => { d.watchStories[safeStoryIdx].caseSpec = e.target.value; })
+                          }
+                        />
+                      </div>
+                      <div>
+                        <label className={labelCls}>Strap Note</label>
+                        <input
+                          className={monoInputCls}
+                          value={currentStory.strap}
+                          onChange={(e) =>
+                            patch((d) => { d.watchStories[safeStoryIdx].strap = e.target.value; })
+                          }
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-outline-variant/60">
+                      {(currentStory.views || []).slice(0, 3).map((v, vIdx) => (
+                        <ImageUploader
+                          key={vIdx}
+                          label={v.label || `View ${vIdx + 1}`}
+                          value={v.src}
+                          isPasteTarget={pasteTarget?.key === `story-${safeStoryIdx}-${vIdx}`}
+                          onPasteRequest={() =>
+                            setPasteTarget({
+                              key: `story-${safeStoryIdx}-${vIdx}`,
+                              apply: (url) =>
+                                patch((d) => {
+                                  d.watchStories[safeStoryIdx].views[vIdx].src = url;
+                                }),
+                            })
+                          }
+                          onChange={(url) =>
+                            patch((d) => { d.watchStories[safeStoryIdx].views[vIdx].src = url; })
+                          }
+                        />
+                      ))}
+                    </div>
+
+                    <div className="flex justify-end pt-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (stories.length <= 1) return;
+                          patch((d) => { d.watchStories.splice(safeStoryIdx, 1); });
+                          setSelectedStoryIdx(Math.max(0, safeStoryIdx - 1));
+                        }}
+                        disabled={stories.length <= 1}
+                        className="px-3 py-1.5 rounded-sm border border-red-900/70 bg-red-950/40 text-red-200 hover:bg-red-900/50 disabled:opacity-40 font-label text-label-sm"
+                      >
+                        Delete Story
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* TAB 4: ANATOMY */}
+          {activeTab === 'anatomy' && (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+              <div className="lg:col-span-5 flex flex-col gap-3">
+                <div>
+                  <label className={labelCls}>Page Intro</label>
+                  <input
+                    className={inputCls}
+                    value={content.anatomy.intro}
+                    onChange={(e) => patch((d) => { d.anatomy.intro = e.target.value; })}
+                  />
+                </div>
+                <ImageUploader
+                  label="Exploded Watch Diagram"
+                  value={content.anatomy.diagramImage}
+                  isPasteTarget={pasteTarget?.key === 'anatomy-img'}
+                  onPasteRequest={() =>
+                    setPasteTarget({
+                      key: 'anatomy-img',
+                      apply: (url) => patch((d) => { d.anatomy.diagramImage = url; }),
+                    })
+                  }
+                  onChange={(url) => patch((d) => { d.anatomy.diagramImage = url; })}
+                />
+
+                <span className="font-mono text-[10px] text-burnished-brass pt-1">
+                  CLICK DIAGRAM TO POSITION: {currentAnatEl?.heading || '—'}
+                </span>
+                <div
+                  onClick={(e) => {
+                    if (!currentAnatEl) return;
+                    const pos = getClickPercent(e);
+                    patch((d) => {
+                      d.anatomy.elements[safeAnatIdx].left = pos.left;
+                      d.anatomy.elements[safeAnatIdx].top = pos.top;
+                    });
+                  }}
+                  className="relative aspect-square w-full max-w-[340px] mx-auto rounded-sm border border-outline-variant bg-espresso overflow-hidden cursor-crosshair select-none"
+                >
+                  {content.anatomy.diagramImage && (
+                    <img
+                      src={resolveAtelierImage(content.anatomy.diagramImage)}
+                      alt="Anatomy diagram"
+                      className="w-full h-full object-contain pointer-events-none"
+                    />
+                  )}
+                  {anatEls.map((el, idx) => (
+                    <span
+                      key={el.id || idx}
+                      style={{ left: el.left || '50%', top: el.top || '50%' }}
+                      className={`absolute -translate-x-1/2 -translate-y-1/2 w-5 h-5 rounded-full flex items-center justify-center font-mono text-[10px] pointer-events-none ${
+                        idx === safeAnatIdx
+                          ? 'bg-burnished-brass text-on-burnished-brass ring-4 ring-burnished-brass/30'
+                          : 'bg-espresso/85 text-parchment border border-burnished-brass/70'
+                      }`}
+                    >
+                      {idx + 1}
+                    </span>
+                  ))}
+                </div>
+
+                <div className="flex flex-wrap gap-1.5">
+                  {anatEls.map((el, idx) => (
+                    <button
+                      key={el.id || idx}
+                      type="button"
+                      onClick={() => setSelectedAnatIdx(idx)}
+                      className={`px-2.5 py-1 rounded-sm font-label text-label-sm border ${
+                        idx === safeAnatIdx
+                          ? 'bg-burnished-brass text-on-burnished-brass border-burnished-brass'
+                          : 'bg-espresso border-outline-variant text-sand'
+                      }`}
+                    >
+                      {el.shortLabel}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="lg:col-span-7">
+                {currentAnatEl && (
+                  <div className="p-gutter-md rounded-sm bg-espresso/60 border border-outline-variant/70 flex flex-col gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <div>
+                        <label className={labelCls}>Eyebrow</label>
+                        <input
+                          className={monoInputCls}
+                          value={currentAnatEl.eyebrow}
+                          onChange={(e) =>
+                            patch((d) => { d.anatomy.elements[safeAnatIdx].eyebrow = e.target.value; })
+                          }
+                        />
+                      </div>
+                      <div>
+                        <label className={labelCls}>Heading</label>
+                        <input
+                          className={inputCls}
+                          value={currentAnatEl.heading}
+                          onChange={(e) =>
+                            patch((d) => { d.anatomy.elements[safeAnatIdx].heading = e.target.value; })
+                          }
+                        />
+                      </div>
+                      <div>
+                        <label className={labelCls}>Pill Label</label>
+                        <input
+                          className={inputCls}
+                          value={currentAnatEl.shortLabel}
+                          onChange={(e) =>
+                            patch((d) => { d.anatomy.elements[safeAnatIdx].shortLabel = e.target.value; })
+                          }
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className={labelCls}>Paragraph 1</label>
+                      <textarea
+                        rows={3}
+                        className={textareaCls}
+                        value={currentAnatEl.p1}
+                        onChange={(e) =>
+                          patch((d) => { d.anatomy.elements[safeAnatIdx].p1 = e.target.value; })
+                        }
+                      />
+                    </div>
+                    <div>
+                      <label className={labelCls}>Paragraph 2</label>
+                      <textarea
+                        rows={3}
+                        className={textareaCls}
+                        value={currentAnatEl.p2}
+                        onChange={(e) =>
+                          patch((d) => { d.anatomy.elements[safeAnatIdx].p2 = e.target.value; })
+                        }
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <div>
+                        <label className={labelCls}>Taxonomy 1</label>
+                        <input
+                          className={monoInputCls}
+                          value={currentAnatEl.tax1}
+                          onChange={(e) =>
+                            patch((d) => { d.anatomy.elements[safeAnatIdx].tax1 = e.target.value; })
+                          }
+                        />
+                      </div>
+                      <div>
+                        <label className={labelCls}>Taxonomy 2</label>
+                        <input
+                          className={monoInputCls}
+                          value={currentAnatEl.tax2}
+                          onChange={(e) =>
+                            patch((d) => { d.anatomy.elements[safeAnatIdx].tax2 = e.target.value; })
+                          }
+                        />
+                      </div>
+                      <div>
+                        <label className={labelCls}>Taxonomy 3</label>
+                        <input
+                          className={monoInputCls}
+                          value={currentAnatEl.tax3}
+                          onChange={(e) =>
+                            patch((d) => { d.anatomy.elements[safeAnatIdx].tax3 = e.target.value; })
+                          }
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <div>
+                        <label className={labelCls}>CTA Label</label>
+                        <input
+                          className={inputCls}
+                          value={currentAnatEl.ctaText}
+                          onChange={(e) =>
+                            patch((d) => { d.anatomy.elements[safeAnatIdx].ctaText = e.target.value; })
+                          }
+                        />
+                      </div>
+                      <div>
+                        <label className={labelCls}>CTA Destination</label>
+                        <select
+                          className={inputCls}
+                          value={currentAnatEl.ctaView}
+                          onChange={(e) =>
+                            patch((d) => { d.anatomy.elements[safeAnatIdx].ctaView = e.target.value; })
+                          }
+                        >
+                          <option value="dial-studio">Dial Studio</option>
+                          <option value="watch-builder">Watch Builder</option>
+                          <option value="strap-lab">Strap Lab</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className={labelCls}>Callout Label Side</label>
+                        <select
+                          className={inputCls}
+                          value={currentAnatEl.labelSide || 'right'}
+                          onChange={(e) =>
+                            patch((d) => { d.anatomy.elements[safeAnatIdx].labelSide = e.target.value; })
+                          }
+                        >
+                          <option value="left">Left</option>
+                          <option value="right">Right</option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* TAB 5: COLLECTING */}
+          {activeTab === 'collecting' && (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+              <div className="lg:col-span-4 flex flex-col gap-3">
+                <div>
+                  <label className={labelCls}>Intro</label>
+                  <textarea
+                    rows={3}
+                    className={textareaCls}
+                    value={content.collecting.intro}
+                    onChange={(e) => patch((d) => { d.collecting.intro = e.target.value; })}
+                  />
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  {lenses.map((l, idx) => (
+                    <button
+                      key={l.id || idx}
+                      type="button"
+                      onClick={() => setSelectedLensIdx(idx)}
+                      className={`text-left px-3 py-2 rounded-sm border ${
+                        idx === safeLensIdx
+                          ? 'bg-espresso border-burnished-brass text-parchment'
+                          : 'bg-espresso/50 border-outline-variant text-sand hover:text-parchment'
+                      }`}
+                    >
+                      <span className="font-mono text-mono-sm block">{l.title}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="lg:col-span-8">
+                {currentLens && (
+                  <div className="p-gutter-md rounded-sm bg-espresso/60 border border-outline-variant/70 flex flex-col gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className={labelCls}>List Title</label>
+                        <input
+                          className={monoInputCls}
+                          value={currentLens.title}
+                          onChange={(e) =>
+                            patch((d) => { d.collecting.lenses[safeLensIdx].title = e.target.value; })
+                          }
+                        />
+                      </div>
+                      <div>
+                        <label className={labelCls}>Heading</label>
+                        <input
+                          className={inputCls}
+                          value={currentLens.heading}
+                          onChange={(e) =>
+                            patch((d) => { d.collecting.lenses[safeLensIdx].heading = e.target.value; })
+                          }
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <label className={labelCls}>Short Subtitle</label>
+                      <input
+                        className={inputCls}
+                        value={currentLens.shortDesc}
+                        onChange={(e) =>
+                          patch((d) => { d.collecting.lenses[safeLensIdx].shortDesc = e.target.value; })
+                        }
+                      />
+                    </div>
+                    <div>
+                      <label className={labelCls}>Paragraph 1</label>
+                      <textarea
+                        rows={3}
+                        className={textareaCls}
+                        value={currentLens.p1}
+                        onChange={(e) =>
+                          patch((d) => { d.collecting.lenses[safeLensIdx].p1 = e.target.value; })
+                        }
+                      />
+                    </div>
+                    <div>
+                      <label className={labelCls}>Paragraph 2</label>
+                      <textarea
+                        rows={3}
+                        className={textareaCls}
+                        value={currentLens.p2}
+                        onChange={(e) =>
+                          patch((d) => { d.collecting.lenses[safeLensIdx].p2 = e.target.value; })
+                        }
+                      />
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <div>
+                        <label className={labelCls}>Left Pole</label>
+                        <input
+                          className={monoInputCls}
+                          value={currentLens.poleLeft}
+                          onChange={(e) =>
+                            patch((d) => { d.collecting.lenses[safeLensIdx].poleLeft = e.target.value; })
+                          }
+                        />
+                      </div>
+                      <div>
+                        <label className={labelCls}>Right Pole</label>
+                        <input
+                          className={monoInputCls}
+                          value={currentLens.poleRight}
+                          onChange={(e) =>
+                            patch((d) => { d.collecting.lenses[safeLensIdx].poleRight = e.target.value; })
+                          }
+                        />
+                      </div>
+                      <div>
+                        <label className={labelCls}>Dot Position</label>
+                        <input
+                          className={monoInputCls}
+                          value={currentLens.dotPos}
+                          onChange={(e) =>
+                            patch((d) => { d.collecting.lenses[safeLensIdx].dotPos = e.target.value; })
+                          }
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* TAB 6: THE ATELIER STORY */}
+          {activeTab === 'atelier' && (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+              <div className="lg:col-span-5 flex flex-col gap-3">
+                <div>
+                  <label className={labelCls}>Eyebrow</label>
+                  <input
+                    className={monoInputCls}
+                    value={content.atelierStory.eyebrow}
+                    onChange={(e) => patch((d) => { d.atelierStory.eyebrow = e.target.value; })}
+                  />
+                </div>
+                <div>
+                  <label className={labelCls}>Page Title</label>
+                  <input
+                    className={inputCls}
+                    value={content.atelierStory.title}
+                    onChange={(e) => patch((d) => { d.atelierStory.title = e.target.value; })}
+                  />
+                </div>
+                <div>
+                  <label className={labelCls}>Subtitle</label>
+                  <textarea
+                    rows={2}
+                    className={textareaCls}
+                    value={content.atelierStory.subtitle}
+                    onChange={(e) => patch((d) => { d.atelierStory.subtitle = e.target.value; })}
+                  />
+                </div>
+                <ImageUploader
+                  label="Studio Photograph"
+                  value={content.atelierStory.image}
+                  isPasteTarget={pasteTarget?.key === 'atelier-hero'}
+                  onPasteRequest={() =>
+                    setPasteTarget({
+                      key: 'atelier-hero',
+                      apply: (url) => patch((d) => { d.atelierStory.image = url; }),
+                    })
+                  }
+                  onChange={(url) => patch((d) => { d.atelierStory.image = url; })}
+                />
+                <div>
+                  <label className={labelCls}>Photo Caption</label>
+                  <input
+                    className={monoInputCls}
+                    value={content.atelierStory.imageCaption || ''}
+                    onChange={(e) =>
+                      patch((d) => { d.atelierStory.imageCaption = e.target.value; })
+                    }
+                  />
+                </div>
+              </div>
+
+              <div className="lg:col-span-7 flex flex-col gap-3">
+                <div className="flex items-center justify-between">
+                  <span className={labelCls}>Story Paragraphs</span>
+                  <button
+                    type="button"
+                    onClick={() => patch((d) => { d.atelierStory.paragraphs.push(''); })}
+                    className="font-mono text-[11px] text-burnished-brass hover:text-brass-soft"
+                  >
+                    + Add Paragraph
+                  </button>
+                </div>
+                {(content.atelierStory.paragraphs || []).map((p, idx) => (
+                  <div key={idx} className="flex gap-2 items-start">
+                    <textarea
+                      rows={3}
+                      className={textareaCls}
+                      value={p}
+                      onChange={(e) =>
+                        patch((d) => { d.atelierStory.paragraphs[idx] = e.target.value; })
+                      }
+                    />
+                    {content.atelierStory.paragraphs.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          patch((d) => { d.atelierStory.paragraphs.splice(idx, 1); })
+                        }
+                        className="px-2 py-1 text-sand/70 hover:text-red-300 font-mono text-xs"
+                        title="Remove paragraph"
+                      >
+                        ×
+                      </button>
+                    )}
+                  </div>
+                ))}
+
+                <div className="border-t border-outline-variant/60 pt-3 flex flex-col gap-2">
+                  <span className={labelCls}>Studio Notes Row</span>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    {(content.atelierStory.notes || []).map((n, idx) => (
+                      <div key={idx} className="p-2 rounded-sm bg-espresso/60 border border-outline-variant flex flex-col gap-1.5">
+                        <input
+                          className={monoInputCls}
+                          value={n.label}
+                          placeholder="LABEL"
+                          onChange={(e) =>
+                            patch((d) => { d.atelierStory.notes[idx].label = e.target.value; })
+                          }
+                        />
+                        <input
+                          className={inputCls}
+                          value={n.value}
+                          placeholder="Value"
+                          onChange={(e) =>
+                            patch((d) => { d.atelierStory.notes[idx].value = e.target.value; })
+                          }
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Footer tip */}
+        <footer className="shrink-0 px-gutter-lg py-2 bg-espresso/70 border-t border-outline-variant/60 flex flex-wrap items-center justify-between gap-2">
+          <span className="font-mono text-[10px] text-sand">
+            Shortcut: Ctrl + Shift + M or double-click the RB monogram to open anytime.
+          </span>
+          <span className="font-mono text-[10px] text-sand/80">
+            To publish permanently, export atelierContent.json → replace src/data/atelierContent.json → rebuild.
+          </span>
+        </footer>
+      </div>
+    </div>
+  );
+};

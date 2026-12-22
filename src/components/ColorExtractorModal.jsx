@@ -224,45 +224,45 @@ export const ColorExtractorModal = ({
   if (!isOpen) return null;
 
   return (
-    <div 
-      className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 lg:p-6 animate-in fade-in duration-150"
+    <div
+      className="fixed inset-0 z-50 bg-espresso/80 backdrop-blur-sm flex items-center justify-center p-3 lg:p-6"
       onDragOver={(e) => e.preventDefault()}
       onDrop={handleDrop}
     >
-      <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-3xl max-h-[92vh] flex flex-col overflow-hidden animate-in zoom-in-95 duration-150">
+      <div className="bg-walnut rounded-md border border-burnished-brass/30 w-full max-w-3xl max-h-[92vh] flex flex-col overflow-hidden">
         {/* Header */}
-        <div className="px-5 py-3 border-b flex items-center justify-between bg-slate-50/80">
-          <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-orange-600 flex items-center justify-center text-white shadow-sm">
+        <div className="px-5 py-3 border-b border-outline-variant/60 flex items-center justify-between bg-espresso/70">
+          <div className="flex items-center gap-2.5">
+            <div className="w-7 h-7 rounded-sm bg-burnished-brass flex items-center justify-center text-on-burnished-brass">
               <Pipette size={15} />
             </div>
             <div>
-              <h2 className="text-xs lg:text-sm font-black uppercase tracking-wider text-slate-800">
+              <h2 className="font-headline text-title-md text-parchment leading-tight">
                 Dial Color Extractor
               </h2>
-              <p className="text-[10px] text-slate-500 font-medium">
+              <p className="font-body text-body-sm text-sand">
                 Click any pixel or pick an auto-extracted color to match your dial
               </p>
             </div>
           </div>
-          <button 
+          <button
             onClick={onClose}
-            className="p-1 rounded-full text-slate-400 hover:text-slate-600 hover:bg-slate-200 transition-colors"
+            className="w-8 h-8 rounded-full flex items-center justify-center text-sand hover:text-parchment hover:bg-walnut transition-colors"
           >
             <X size={18} />
           </button>
         </div>
 
         {/* Content body */}
-        <div className="p-4 overflow-y-auto flex-1 space-y-4">
-          
+        <div className="p-4 overflow-y-auto atelier-scroll flex-1 space-y-4">
+
           {/* Image source bar */}
-          <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-100/70 p-2 rounded-xl border border-slate-200">
+          <div className="flex flex-wrap items-center justify-between gap-2 bg-espresso/60 p-2 rounded-sm border border-outline-variant/60">
             <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="text-[9px] font-black uppercase text-slate-500 tracking-wider flex items-center gap-1">
-                <ImageIcon size={12} /> Source:
+              <span className="font-mono text-mono-sm text-sand flex items-center gap-1">
+                <ImageIcon size={12} /> SOURCE:
               </span>
-              
+
               {imageLayers.length > 0 && imageLayers.map((layer, idx) => (
                 <button
                   key={idx}
@@ -271,10 +271,10 @@ export const ColorExtractorModal = ({
                     setActiveImageSrc(src);
                     setActiveImageName(layer.name || `Layer ${idx + 1}`);
                   }}
-                  className={`px-2 py-0.5 rounded text-[9px] font-bold transition-all flex items-center gap-1 ${
+                  className={`px-2 py-0.5 rounded-sm font-mono text-[11px] transition-colors flex items-center gap-1 border ${
                     activeImageName === (layer.name || `Layer ${idx + 1}`)
-                      ? 'bg-orange-600 text-white shadow-sm'
-                      : 'bg-white text-slate-700 hover:bg-slate-200 border border-slate-200'
+                      ? 'bg-burnished-brass text-on-burnished-brass border-burnished-brass'
+                      : 'bg-espresso text-sand border-outline-variant hover:text-parchment'
                   }`}
                 >
                   <span className="truncate max-w-[120px]">{layer.name || `Layer ${idx + 1}`}</span>
@@ -285,16 +285,16 @@ export const ColorExtractorModal = ({
             <div>
               <button
                 onClick={() => fileInputRef.current && fileInputRef.current.click()}
-                className="flex items-center gap-1 px-2.5 py-1 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 rounded text-[9px] font-bold shadow-sm transition-all"
+                className="flex items-center gap-1.5 px-2.5 py-1 bg-espresso hover:border-burnished-brass text-parchment border border-outline-variant rounded-sm font-label text-label-sm transition-colors"
               >
-                <Upload size={11} className="text-orange-600" />
+                <Upload size={11} className="text-burnished-brass" />
                 <span>Upload Reference Photo</span>
               </button>
-              <input 
-                type="file" 
-                ref={fileInputRef} 
-                className="hidden" 
-                accept="image/*" 
+              <input
+                type="file"
+                ref={fileInputRef}
+                className="hidden"
+                accept="image/*"
                 onChange={handleFileUpload}
               />
             </div>
@@ -302,9 +302,9 @@ export const ColorExtractorModal = ({
 
           {/* Main Visual Extractor Area */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            
+
             {/* Left 2 Cols: Image Canvas & Loupe */}
-            <div className="md:col-span-2 flex flex-col items-center justify-center bg-slate-900 rounded-xl p-3 relative min-h-[260px] overflow-hidden border border-slate-800 shadow-inner">
+            <div className="md:col-span-2 flex flex-col items-center justify-center bg-espresso rounded-sm p-3 relative min-h-[260px] overflow-hidden border border-outline-variant/60">
               {activeImageSrc ? (
                 <div className="relative inline-block cursor-crosshair">
                   <canvas
@@ -312,10 +312,10 @@ export const ColorExtractorModal = ({
                     onPointerMove={handlePointerMove}
                     onPointerLeave={handlePointerLeave}
                     onClick={handleCanvasClick}
-                    className="max-w-full rounded shadow-md touch-none block"
+                    className="max-w-full rounded-sm touch-none block"
                   />
                   {loupePos.visible && hoverColor && (
-                    <div 
+                    <div
                       className={`pointer-events-none absolute z-30 flex flex-col items-center transform -translate-x-1/2 ${
                         loupePos.localY < 90 ? 'pt-3 translate-y-0' : '-translate-y-full pb-3'
                       }`}
@@ -324,41 +324,41 @@ export const ColorExtractorModal = ({
                         top: loupePos.localY
                       }}
                     >
-                      <div className="w-[72px] h-[72px] rounded-full border-2 border-white shadow-2xl overflow-hidden bg-black ring-2 ring-black/40">
+                      <div className="w-[72px] h-[72px] rounded-full border-2 border-burnished-brass overflow-hidden bg-espresso ring-2 ring-espresso/70">
                         <canvas ref={loupeCanvasRef} width={72} height={72} className="w-full h-full" />
                       </div>
-                      <div className="mt-1 bg-black/90 text-white text-[9px] font-mono px-2 py-0.5 rounded-full shadow-md flex items-center gap-1 border border-white/20">
-                        <span className="w-2.5 h-2.5 rounded-full border border-white/80" style={{ backgroundColor: hoverColor }} />
+                      <div className="mt-1 bg-espresso/95 text-parchment text-[10px] font-mono px-2 py-0.5 rounded-full flex items-center gap-1 border border-outline-variant">
+                        <span className="w-2.5 h-2.5 rounded-full border border-parchment/50" style={{ backgroundColor: hoverColor }} />
                         <span>{hoverColor}</span>
                       </div>
                     </div>
                   )}
                   {hoverColor && (
-                    <div className="absolute bottom-2 left-2 bg-black/80 text-white text-[9px] font-mono px-2 py-0.5 rounded backdrop-blur-md flex items-center gap-1.5 shadow pointer-events-none">
-                      <span className="w-3 h-3 rounded-full border border-white/60" style={{ backgroundColor: hoverColor }} />
+                    <div className="absolute bottom-2 left-2 bg-espresso/85 text-parchment text-[10px] font-mono px-2 py-0.5 rounded-sm border border-outline-variant/70 flex items-center gap-1.5 pointer-events-none">
+                      <span className="w-3 h-3 rounded-full border border-parchment/50" style={{ backgroundColor: hoverColor }} />
                       <span>{hoverColor}</span>
                     </div>
                   )}
                 </div>
               ) : (
-                <div 
+                <div
                   onClick={() => fileInputRef.current && fileInputRef.current.click()}
-                  className="flex flex-col items-center justify-center text-slate-400 p-8 border-2 border-dashed border-slate-700 rounded-xl cursor-pointer hover:border-orange-500 hover:text-slate-300 transition-all text-center"
+                  className="flex flex-col items-center justify-center text-sand p-8 border border-dashed border-outline rounded-sm cursor-pointer hover:border-burnished-brass hover:text-parchment transition-colors text-center"
                 >
-                  <Upload size={36} className="mb-2 text-slate-500" />
-                  <p className="text-xs font-bold uppercase tracking-wider">Upload or drag & drop reference image</p>
-                  <p className="text-[10px] text-slate-500 mt-1">Supports PNG, JPG, WEBP — watch photos, car colors, logos</p>
+                  <Upload size={32} className="mb-2 text-burnished-brass/70" />
+                  <p className="font-label text-label-sm">Upload or drag &amp; drop reference image</p>
+                  <p className="font-body text-body-sm text-sand/70 mt-1">Supports PNG, JPG, WEBP — watch photos, artwork, logos</p>
                 </div>
               )}
             </div>
 
             {/* Right Col: Extracted Palette, Selection & Dial Preview */}
             <div className="flex flex-col gap-3">
-              
+
               {/* Dominant Palette */}
-              <div className="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
-                <div className="flex items-center gap-1 text-[9px] font-black uppercase text-slate-500 mb-1.5">
-                  <Sparkles size={11} className="text-amber-500" /> Auto-Detected Palette:
+              <div className="bg-espresso/60 p-2.5 rounded-sm border border-outline-variant/60">
+                <div className="flex items-center gap-1 font-mono text-[10px] text-sand mb-2">
+                  <Sparkles size={11} className="text-burnished-brass" /> AUTO-DETECTED PALETTE
                 </div>
                 {dominantPalette.length > 0 ? (
                   <div className="grid grid-cols-4 gap-1.5">
@@ -367,34 +367,34 @@ export const ColorExtractorModal = ({
                         key={idx}
                         onClick={() => setSelectedColor(col)}
                         title={col}
-                        className={`h-8 rounded-lg border-2 transition-all flex flex-col items-center justify-center relative hover:scale-105 active:scale-95 ${
+                        className={`h-8 rounded-xs border-2 transition-all flex flex-col items-center justify-center relative ${
                           selectedColor.toLowerCase() === col.toLowerCase()
-                            ? 'border-orange-600 ring-2 ring-orange-300'
-                            : 'border-white shadow-sm hover:border-slate-300'
+                            ? 'border-burnished-brass'
+                            : 'border-outline-variant/60 hover:border-outline'
                         }`}
                         style={{ backgroundColor: col }}
                       >
                         {selectedColor.toLowerCase() === col.toLowerCase() && (
-                          <Check size={13} className="text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]" />
+                          <Check size={13} className="text-parchment drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)]" />
                         )}
                       </button>
                     ))}
                   </div>
                 ) : (
-                  <p className="text-[9px] text-slate-400 italic">Load an image to extract dominant colors</p>
+                  <p className="font-body text-body-sm text-sand/70">Load an image to extract dominant colors</p>
                 )}
               </div>
 
               {/* Selected Color Readout */}
-              <div className="bg-slate-50 p-2.5 rounded-xl border border-slate-200 space-y-2">
-                <span className="text-[9px] font-black uppercase text-slate-500">Selected Color</span>
+              <div className="bg-espresso/60 p-2.5 rounded-sm border border-outline-variant/60 space-y-2">
+                <span className="font-mono text-[10px] text-sand block">SELECTED COLOR</span>
                 <div className="flex items-center gap-2">
-                  <div 
-                    className="w-10 h-10 rounded-lg border-2 border-white shadow-md shrink-0 flex items-center justify-center"
+                  <div
+                    className="w-10 h-10 rounded-xs border border-outline-variant shrink-0"
                     style={{ backgroundColor: selectedColor }}
                   />
                   <div className="flex-1">
-                    <input 
+                    <input
                       type="text"
                       value={selectedColor}
                       onChange={(e) => {
@@ -405,9 +405,9 @@ export const ColorExtractorModal = ({
                           setSelectedColor(val);
                         }
                       }}
-                      className="w-full text-xs font-mono font-bold uppercase p-1 border rounded bg-white outline-none focus:ring-1 focus:ring-orange-500"
+                      className="w-full font-mono text-mono-sm uppercase p-1 border border-outline-variant rounded-xs bg-espresso text-parchment outline-none focus:border-burnished-brass"
                     />
-                    <div className="text-[8px] text-slate-400 font-mono mt-0.5">
+                    <div className="text-[10px] text-sand font-mono mt-0.5">
                       RGB: {hexToRgb(selectedColor).r}, {hexToRgb(selectedColor).g}, {hexToRgb(selectedColor).b}
                     </div>
                   </div>
@@ -415,25 +415,23 @@ export const ColorExtractorModal = ({
               </div>
 
               {/* Live Dial Mini Preview */}
-              <div className="bg-slate-50 p-2.5 rounded-xl border border-slate-200 flex flex-col items-center">
-                <span className="text-[8px] font-black uppercase text-slate-400 mb-1 self-start">Dial Live Preview</span>
-                <div 
-                  className="w-24 h-24 rounded-full border-2 border-slate-300 shadow-md relative flex items-center justify-center overflow-hidden transition-colors"
+              <div className="bg-espresso/60 p-2.5 rounded-sm border border-outline-variant/60 flex flex-col items-center">
+                <span className="font-mono text-[10px] text-sand mb-2 self-start">DIAL LIVE PREVIEW</span>
+                <div
+                  className="w-24 h-24 rounded-full border border-outline-variant relative flex items-center justify-center overflow-hidden transition-colors"
                   style={{ backgroundColor: selectedColor }}
                 >
-                  {/* Subtle dial markings */}
                   {[0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map(deg => (
                     <div
                       key={deg}
-                      className="absolute w-0.5 h-2 bg-slate-700/60 top-1"
+                      className="absolute w-0.5 h-2 bg-espresso/60 top-1"
                       style={{
                         transformOrigin: '50% 44px',
                         transform: `rotate(${deg}deg)`
                       }}
                     />
                   ))}
-                  {/* Center pinion */}
-                  <div className="w-2 h-2 rounded-full bg-slate-800 shadow border border-white" />
+                  <div className="w-2 h-2 rounded-full bg-burnished-brass border border-espresso" />
                 </div>
               </div>
 
@@ -443,28 +441,28 @@ export const ColorExtractorModal = ({
         </div>
 
         {/* Footer Actions */}
-        <div className="px-5 py-3 border-t bg-slate-50 flex items-center justify-between">
-          <span className="text-[9px] text-slate-400 italic">
-            Tip: Click anywhere on the loaded image to sample that exact pixel color.
+        <div className="px-5 py-3 border-t border-outline-variant/60 bg-espresso/70 flex flex-wrap items-center justify-between gap-2">
+          <span className="font-mono text-[10px] text-sand">
+            Click anywhere on the image to sample that exact pixel color.
           </span>
           <div className="flex items-center gap-2">
             <button
               onClick={onClose}
-              className="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-bold hover:bg-slate-100 transition-colors"
+              className="px-3 py-1.5 rounded-sm border border-outline-variant bg-walnut text-sand hover:text-parchment font-label text-label-sm transition-colors"
             >
               Cancel
             </button>
             {onApplyIndexColor && (
               <button
                 onClick={handleApplyIndex}
-                className="px-3 py-1.5 rounded-lg border border-slate-300 bg-slate-100 text-slate-800 text-xs font-bold hover:bg-slate-200 transition-colors"
+                className="px-3 py-1.5 rounded-sm border border-outline-variant bg-espresso text-parchment hover:border-burnished-brass font-label text-label-sm transition-colors"
               >
                 Set as Index
               </button>
             )}
             <button
               onClick={handleApplyDial}
-              className="px-4 py-1.5 rounded-lg bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold shadow-md transition-colors flex items-center gap-1"
+              className="px-4 py-1.5 rounded-sm bg-burnished-brass hover:bg-brass-soft text-on-burnished-brass font-label text-label-sm transition-colors flex items-center gap-1"
             >
               <Check size={14} /> Apply as Dial Color
             </button>

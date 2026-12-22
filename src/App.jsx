@@ -1,14 +1,13 @@
 import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
-import { Header } from './components/Header.jsx';
-import { CanvasEditor } from './components/CanvasEditor.jsx';
-import { WatchPreview } from './components/WatchPreview.jsx';
+import { AtelierNav } from './components/atelier/AtelierNav.jsx';
+import { HomeWorkbench } from './components/atelier/HomeWorkbench.jsx';
+import { WatchStoryModal } from './components/atelier/WatchStoryModal.jsx';
+import { CollectingView } from './components/atelier/CollectingView.jsx';
+import { AnatomyView } from './components/atelier/AnatomyView.jsx';
+import { AtelierStoryView } from './components/atelier/AtelierStoryView.jsx';
+import { DialStudioView } from './components/atelier/DialStudioView.jsx';
+import { SiteManagerModal } from './components/atelier/SiteManagerModal.jsx';
 import { WatchBuilder } from './components/WatchBuilder.jsx';
-import { DialCanvasPanel } from './components/Sidebar/DialCanvasPanel.jsx';
-import { CompositionPanel } from './components/Sidebar/CompositionPanel.jsx';
-import { IndicesPanel } from './components/Sidebar/IndicesPanel.jsx';
-import { DomePanel } from './components/Sidebar/DomePanel.jsx';
-import { OutputPanel } from './components/Sidebar/OutputPanel.jsx';
-import { PrintQueuePanel } from './components/Sidebar/PrintQueuePanel.jsx';
 import { ColorExtractorModal } from './components/ColorExtractorModal.jsx';
 import { AiSettingsModal } from './components/AiSettingsModal.jsx';
 import { DEFAULT_FONTS, PRESET_INDEX_STYLES } from './constants/presets.js';
@@ -17,8 +16,30 @@ import { drawDialToContext } from './utils/dialRenderer.js';
 import { hydrateLayersImages } from './utils/history.js';
 import { saveWatchPart, listWatchParts, deleteWatchPart } from './utils/watchPartsDb.js';
 import { hasGeminiApiKey } from './utils/aiPartExtractor.js';
+import {
+  getDefaultSiteContent,
+  loadSiteContent,
+  saveSiteContent,
+  resetSiteContent,
+} from './utils/siteContentStore.js';
+import { resolveAtelierImage } from './data/atelierAssets.js';
 
 export function App() {
+  // Editorial Site Structure Navigation
+  const [activeView, setActiveView] = useState('home');
+  const [storyModalIndex, setStoryModalIndex] = useState(null);
+  const [siteManagerOpen, setSiteManagerOpen] = useState(() => {
+    try {
+      return new URLSearchParams(window.location.search).get('manage') === '1';
+    } catch {
+      return false;
+    }
+  });
+  const [siteContent, setSiteContent] = useState(() => getDefaultSiteContent());
+  const [cmsSaveStatus, setCmsSaveStatus] = useState('Saved locally');
+  const [dialDraftName, setDialDraftName] = useState('Untitled Dial — Draft 01');
+
+  // Existing Core Dial Designer State (UNALTERED)
   const [layers, setLayers] = useState([]);
   const [selectedLayerIndex, setSelectedLayerIndex] = useState(null);
   const [customFonts, setCustomFonts] = useState([]);
@@ -46,11 +67,7 @@ export function App() {
     domeLightAngle: 315
   });
 
-  // Top-level workspace tab: 'dial' | 'builder'
-  const [activeTab, setActiveTab] = useState('dial');
-
-  // Original quick watch preview drawer inside Dial Designer
-  const [showQuickPreview, setShowQuickPreview] = useState(false);
+  // Original quick watch preview state inside Dial Studio
   const [previewPhoto, setPreviewPhoto] = useState(null);
   const [previewConfig, setPreviewConfig] = useState({ x: 250, y: 345, r: 125, scale: 1.0 });
   const quickPreviewCaptureRef = useRef(null);
@@ -58,12 +75,6 @@ export function App() {
   // Offline Libraries (IndexedDB)
   const [customHandSets, setCustomHandSets] = useState([]);
   const [renderGallery, setRenderGallery] = useState([]);
-
-  // Sidebar collapse states
-  const [canvasExpanded, setCanvasExpanded] = useState(false);
-  const [compExpanded, setCompExpanded] = useState(false);
-  const [indicesExpanded, setIndicesExpanded] = useState(false);
-  const [domeExpanded, setDomeExpanded] = useState(false);
 
   // Modals state
   const [extractorModalOpen, setExtractorModalOpen] = useState(false);
@@ -84,6 +95,40 @@ export function App() {
   historyIndexRef.current = historyIndex;
   const lastSavedSnapshotRef = useRef(null);
   const canvasRef = useRef(null);
+
+  // Hydrate Site Content from IndexedDB on mount
+  useEffect(() => {
+    loadSiteContent()
+      .then((loaded) => setSiteContent(loaded))
+      .catch(() => {});
+  }, []);
+
+  const handleUpdateSiteContent = useCallback((nextContent) => {
+    setSiteContent(nextContent);
+    setCmsSaveStatus('Saving...');
+    saveSiteContent(nextContent)
+      .then(() => setCmsSaveStatus('Saved locally'))
+      .catch(() => setCmsSaveStatus('Save failed'));
+  }, []);
+
+  const handleResetSiteContent = useCallback(() => {
+    resetSiteContent()
+      .then((defaults) => {
+        setSiteContent(defaults);
+        setCmsSaveStatus('Reset to defaults');
+      })
+      .catch(() => {});
+  }, []);
+
+  const handleOpenStoryById = useCallback(
+    (storyId) => {
+      const stories = siteContent.watchStories || [];
+      if (!stories.length) return;
+      const idx = storyId ? stories.findIndex((s) => s.id === storyId) : 0;
+      setStoryModalIndex(idx >= 0 ? idx : 0);
+    },
+    [siteContent.watchStories]
+  );
 
   // Pre-load local asset images for image-based index presets
   useEffect(() => {
@@ -117,7 +162,7 @@ export function App() {
       .catch(() => {});
   }, []);
 
-  // Record History State for Undo / Redo (stable empty dep array prevents idle loop)
+  // Record History State for Undo / Redo
   const saveStateToHistory = useCallback((currentLayers, currentDialSettings) => {
     if (isHistoryActionRef.current) {
       isHistoryActionRef.current = false;
@@ -190,9 +235,14 @@ export function App() {
     setDialSettings(snapshot.dialSettings);
   };
 
-  // Keyboard Shortcuts (Ctrl+Z / Ctrl+Y)
+  // Global Keyboard Shortcuts: Ctrl+Shift+M (Site Manager), Ctrl+Z / Ctrl+Y (Undo/Redo)
   useEffect(() => {
     const handleKeyDown = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'm') {
+        e.preventDefault();
+        setSiteManagerOpen((open) => !open);
+        return;
+      }
       const tag = e.target?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
@@ -213,7 +263,7 @@ export function App() {
 
   const availableFonts = useMemo(() => [...DEFAULT_FONTS, ...customFonts], [customFonts]);
 
-  // Reusable dial rendering callback for print & export
+  // Reusable dial rendering callback for print & export (UNALTERED)
   const renderDial = useCallback((ctx, cx, cy, r, s) => {
     drawDialToContext(ctx, cx, cy, r, s, {
       layers,
@@ -290,131 +340,134 @@ export function App() {
     setRenderGallery(refreshed);
   }, []);
 
+  const isBuilderVisible = activeView === 'watch-builder' || activeView === 'strap-lab';
+  const workbenchBackdropSrc =
+    resolveAtelierImage(siteContent.workbench?.studioBackdrop) ||
+    resolveAtelierImage('asset:bench-backdrop');
+
   return (
-    <div className="flex flex-col h-screen overflow-hidden text-slate-800 no-select bg-[#1a0f0d]">
-      <Header
-        activeTab={activeTab}
-        setActiveTab={setActiveTab}
-        showQuickPreview={showQuickPreview}
-        setShowQuickPreview={setShowQuickPreview}
-        downloadDialImage={handleDownloadImage}
-        generatePrint={handleGeneratePrint}
+    <div className="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col bg-surface text-on-surface no-select">
+      <AtelierNav
+        activeView={activeView}
+        onNavigate={setActiveView}
+        onOpenStories={() => handleOpenStoryById(siteContent.watchStories?.[2]?.id || siteContent.watchStories?.[0]?.id)}
+        onOpenSiteManager={() => setSiteManagerOpen(true)}
+      />
+
+      {activeView === 'home' && (
+        <HomeWorkbench
+          workbench={siteContent.workbench}
+          collectionBox={siteContent.collectionBox}
+          watchStories={siteContent.watchStories}
+          onNavigate={setActiveView}
+          onOpenStoryById={handleOpenStoryById}
+        />
+      )}
+
+      {activeView === 'collecting' && (
+        <CollectingView
+          collecting={siteContent.collecting}
+          onNavigate={setActiveView}
+          onOpenStories={() => handleOpenStoryById(siteContent.watchStories?.[2]?.id || siteContent.watchStories?.[0]?.id)}
+        />
+      )}
+
+      {activeView === 'anatomy' && (
+        <AnatomyView
+          anatomy={siteContent.anatomy}
+          onNavigate={setActiveView}
+        />
+      )}
+
+      {activeView === 'atelier' && (
+        <AtelierStoryView
+          atelierStory={siteContent.atelierStory}
+          onNavigate={setActiveView}
+          onOpenStories={() => handleOpenStoryById(siteContent.watchStories?.[2]?.id || siteContent.watchStories?.[0]?.id)}
+        />
+      )}
+
+      {/* Keep Dial Studio mounted so canvas ref, layers & quickPreviewCaptureRef stay warm */}
+      <DialStudioView
+        isVisible={activeView === 'dial-studio'}
+        draftName={dialDraftName}
+        setDraftName={setDialDraftName}
+        canvasRef={canvasRef}
         layers={layers}
-        dialSettings={dialSettings}
-        previewConfig={previewConfig}
         setLayers={setLayers}
+        selectedLayerIndex={selectedLayerIndex}
+        setSelectedLayerIndex={setSelectedLayerIndex}
+        availableFonts={availableFonts}
+        customFonts={customFonts}
+        setCustomFonts={setCustomFonts}
+        dialSettings={dialSettings}
         setDialSettings={setDialSettings}
+        customMarkerImg={customMarkerImg}
+        setCustomMarkerImg={setCustomMarkerImg}
+        loadedAssetImages={loadedAssetImages}
+        recentColors={recentColors}
+        setRecentColors={setRecentColors}
+        batchList={batchList}
+        setBatchList={setBatchList}
+        previewPhoto={previewPhoto}
+        setPreviewPhoto={setPreviewPhoto}
+        previewConfig={previewConfig}
         setPreviewConfig={setPreviewConfig}
+        customHandSets={customHandSets}
+        onRegisterCapture={(fn) => {
+          quickPreviewCaptureRef.current = fn;
+        }}
         canUndo={historyIndex > 0}
         canRedo={historyIndex < history.length - 1}
         undo={undo}
         redo={redo}
-        onOpenAiSettings={() => setAiSettingsOpen(true)}
-        geminiConfigured={geminiConfigured}
+        downloadDialImage={handleDownloadImage}
+        generatePrint={handleGeneratePrint}
+        onOpenColorExtractor={() => setExtractorModalOpen(true)}
+        onNavigate={setActiveView}
+        workbenchBackdropSrc={workbenchBackdropSrc}
       />
 
-      <main className="flex flex-col lg:flex-row flex-1 overflow-hidden">
-        {activeTab === 'dial' ? (
-          <>
-            <aside className="w-full lg:w-[280px] bg-white border-b lg:border-b-0 lg:border-r overflow-y-auto p-3 lg:p-4 flex flex-col scrollbar-thin shrink-0 shadow-xl z-10 h-auto lg:h-full">
-              <DialCanvasPanel
-                canvasExpanded={canvasExpanded}
-                setCanvasExpanded={setCanvasExpanded}
-                dialSettings={dialSettings}
-                setDialSettings={setDialSettings}
-                recentColors={recentColors}
-                setRecentColors={setRecentColors}
-                onOpenColorExtractor={() => setExtractorModalOpen(true)}
-              />
+      {/* Keep Watch Builder / Strap Lab mounted so slots & stage renders stay warm */}
+      <WatchBuilder
+        isVisible={isBuilderVisible}
+        activeMode={activeView === 'strap-lab' ? 'band-swap' : 'full'}
+        onNavigate={setActiveView}
+        layers={layers}
+        dialSettings={dialSettings}
+        customMarkerImg={customMarkerImg}
+        loadedAssetImages={loadedAssetImages}
+        customHandSets={customHandSets}
+        onSaveCustomHandSet={handleSaveCustomHandSet}
+        onDeleteCustomHandSet={handleDeleteCustomHandSet}
+        renderGallery={renderGallery}
+        onAddRender={handleAddRender}
+        onDeleteRender={handleDeleteRender}
+        onOpenAiSettings={() => setAiSettingsOpen(true)}
+        geminiConfigured={geminiConfigured}
+        onCaptureQuickPreview={() => quickPreviewCaptureRef.current?.() || null}
+        workbenchBackdropSrc={workbenchBackdropSrc}
+      />
 
-              <CompositionPanel
-                compExpanded={compExpanded}
-                setCompExpanded={setCompExpanded}
-                layers={layers}
-                setLayers={setLayers}
-                selectedLayerIndex={selectedLayerIndex}
-                setSelectedLayerIndex={setSelectedLayerIndex}
-                availableFonts={availableFonts}
-                customFonts={customFonts}
-                setCustomFonts={setCustomFonts}
-              />
+      {/* Watch Story Modal */}
+      <WatchStoryModal
+        isOpen={storyModalIndex !== null}
+        stories={siteContent.watchStories}
+        storyIndex={storyModalIndex ?? 0}
+        onChangeIndex={setStoryModalIndex}
+        onClose={() => setStoryModalIndex(null)}
+        onNavigate={setActiveView}
+      />
 
-              <IndicesPanel
-                indicesExpanded={indicesExpanded}
-                setIndicesExpanded={setIndicesExpanded}
-                dialSettings={dialSettings}
-                setDialSettings={setDialSettings}
-                customMarkerImg={customMarkerImg}
-                setCustomMarkerImg={setCustomMarkerImg}
-                recentColors={recentColors}
-                setRecentColors={setRecentColors}
-              />
-
-              <DomePanel
-                domeExpanded={domeExpanded}
-                setDomeExpanded={setDomeExpanded}
-                dialSettings={dialSettings}
-                setDialSettings={setDialSettings}
-              />
-
-              <OutputPanel
-                dialSettings={dialSettings}
-                setDialSettings={setDialSettings}
-              />
-
-              <PrintQueuePanel
-                batchList={batchList}
-                setBatchList={setBatchList}
-                canvasRef={canvasRef}
-                dialSettings={dialSettings}
-              />
-            </aside>
-
-            <CanvasEditor
-              canvasRef={canvasRef}
-              layers={layers}
-              setLayers={setLayers}
-              selectedLayerIndex={selectedLayerIndex}
-              dialSettings={dialSettings}
-              customMarkerImg={customMarkerImg}
-              loadedAssetImages={loadedAssetImages}
-              onOpenColorExtractor={() => setExtractorModalOpen(true)}
-            />
-
-            <WatchPreview
-              showPreview={showQuickPreview}
-              previewPhoto={previewPhoto}
-              setPreviewPhoto={setPreviewPhoto}
-              previewConfig={previewConfig}
-              setPreviewConfig={setPreviewConfig}
-              layers={layers}
-              dialSettings={dialSettings}
-              customMarkerImg={customMarkerImg}
-              loadedAssetImages={loadedAssetImages}
-              customHandSets={customHandSets}
-              onRegisterCapture={(fn) => {
-                quickPreviewCaptureRef.current = fn;
-              }}
-            />
-          </>
-        ) : (
-          <WatchBuilder
-            layers={layers}
-            dialSettings={dialSettings}
-            customMarkerImg={customMarkerImg}
-            loadedAssetImages={loadedAssetImages}
-            customHandSets={customHandSets}
-            onSaveCustomHandSet={handleSaveCustomHandSet}
-            onDeleteCustomHandSet={handleDeleteCustomHandSet}
-            renderGallery={renderGallery}
-            onAddRender={handleAddRender}
-            onDeleteRender={handleDeleteRender}
-            onOpenAiSettings={() => setAiSettingsOpen(true)}
-            geminiConfigured={geminiConfigured}
-            onCaptureQuickPreview={() => quickPreviewCaptureRef.current?.() || null}
-          />
-        )}
-      </main>
+      {/* Dynamic Site Manager CMS Modal (Ctrl+Shift+M / double-click RB logo / ?manage=1) */}
+      <SiteManagerModal
+        isOpen={siteManagerOpen}
+        content={siteContent}
+        saveStatus={cmsSaveStatus}
+        onUpdate={handleUpdateSiteContent}
+        onResetDefaults={handleResetSiteContent}
+        onClose={() => setSiteManagerOpen(false)}
+      />
 
       {/* Color Extractor from Image Modal */}
       <ColorExtractorModal
@@ -433,14 +486,6 @@ export function App() {
         onClose={() => setAiSettingsOpen(false)}
         onSaved={() => setGeminiConfigured(hasGeminiApiKey())}
       />
-
-      <footer className="bg-slate-900 text-white px-6 py-1 lg:py-1.5 flex items-center justify-between text-[8px] lg:text-[9px] font-black tracking-widest uppercase italic shrink-0 h-8">
-        <div className="flex items-center gap-6">
-          <span className="text-orange-500 font-bold">Engine: Modular React Vite</span>
-          <span>Resolution: 300 DPI</span>
-        </div>
-        <span className="opacity-40 tracking-tighter italic">Studio Precision Tool © 2026</span>
-      </footer>
     </div>
   );
 }

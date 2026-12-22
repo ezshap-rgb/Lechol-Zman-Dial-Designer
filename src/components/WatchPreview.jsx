@@ -19,39 +19,42 @@ export const WatchPreview = ({
   customMarkerImg,
   loadedAssetImages,
   customHandSets = [],
-  onRegisterCapture
+  onRegisterCapture,
+  embedded = false,
+  pipCanvasRef = null,
+  onModelNameChange
 }) => {
   const previewCanvasRef = useRef(null);
   const isDraggingFaceRef = useRef(false);
   const previewDragRef = useRef({ startMouseX: 0, startMouseY: 0, startFaceX: 0, startFaceY: 0 });
 
-  // Hand & export state
   const [selectedModelId, setSelectedModelId] = useState('rolex-silver');
   const [handStyleId, setHandStyleId] = useState('dauphine');
   const [handFinishId, setHandFinishId] = useState('silver');
-  const [timeMinutes, setTimeMinutes] = useState(610); // 10:10 default
+  const [timeMinutes, setTimeMinutes] = useState(610);
   const [secondHandColor, setSecondHandColor] = useState('#D32F2F');
   const [showHands, setShowHands] = useState(true);
   const [liveClock, setLiveClock] = useState(false);
   const [liveTick, setLiveTick] = useState(0);
   const [downloadFormat, setDownloadFormat] = useState('png');
 
-  // Auto load default watch model image on mount / change
   useEffect(() => {
     const selectedModel = PRESET_WATCH_MODELS.find((m) => m.id === selectedModelId);
     if (selectedModel) {
+      onModelNameChange?.(selectedModel.name);
       const img = new Image();
       img.onload = () => setPreviewPhoto(img);
       img.src = selectedModel.src;
+    } else {
+      onModelNameChange?.('Custom Case');
     }
-  }, [selectedModelId, setPreviewPhoto]);
+  }, [selectedModelId, setPreviewPhoto, onModelNameChange]);
 
-  // Live clock ticking interval
   useEffect(() => {
-    if (!showPreview || !showHands || !liveClock) return;
+    if ((!showPreview && !pipCanvasRef?.current) || !showHands || !liveClock) return;
     const timer = setInterval(() => setLiveTick((t) => t + 1), 1000);
     return () => clearInterval(timer);
-  }, [showPreview, showHands, liveClock]);
+  }, [showPreview, pipCanvasRef, showHands, liveClock]);
 
   const handleModelChange = (modelId) => {
     setSelectedModelId(modelId);
@@ -99,15 +102,14 @@ export const WatchPreview = ({
         ctx.drawImage(previewPhoto, -dWidth / 2, -dHeight / 2, dWidth, dHeight);
         ctx.restore();
       } else {
-        ctx.fillStyle = '#f8fafc';
+        ctx.fillStyle = '#161210';
         ctx.fillRect(0, 0, 500, 650);
-        ctx.fillStyle = '#94a3b8';
+        ctx.fillStyle = '#B5ABA0';
         ctx.textAlign = 'center';
-        ctx.font = 'bold 11px Inter';
+        ctx.font = 'bold 11px Lato, sans-serif';
         ctx.fillText('Select or upload watch model photo', 250, 325);
       }
 
-      // Render Live Dial on top of Watch Preview Case
       drawDialToContext(ctx, previewConfig.x, previewConfig.y, previewConfig.r, previewConfig.r / 220, {
         layers,
         dialSettings,
@@ -115,7 +117,6 @@ export const WatchPreview = ({
         loadedAssetImages
       });
 
-      // Horology Live Hands
       if (showHands) {
         const customHandRecord = customHandSets.find((h) => h.id === handStyleId);
         drawHorologyHands(ctx, {
@@ -152,11 +153,15 @@ export const WatchPreview = ({
   );
 
   useEffect(() => {
-    if (!showPreview || !previewCanvasRef.current) return;
-    renderPreviewToCanvas(previewCanvasRef.current, 500, 650);
-  }, [showPreview, renderPreviewToCanvas, liveTick]);
+    if (showPreview && previewCanvasRef.current) {
+      renderPreviewToCanvas(previewCanvasRef.current, 500, 650);
+    }
+    if (pipCanvasRef?.current) {
+      renderPreviewToCanvas(pipCanvasRef.current, 250, 325);
+    }
+  }, [showPreview, pipCanvasRef, renderPreviewToCanvas, liveTick]);
 
-  // Register a capture helper so Watch Builder's Quick Band Try-On can pull this preview directly
+  // Always register capture helper so Strap Lab's "Use Dial Preview" works from anywhere
   useEffect(() => {
     if (!onRegisterCapture) return;
     onRegisterCapture(() => {
@@ -230,215 +235,220 @@ export const WatchPreview = ({
     isDraggingFaceRef.current = false;
   };
 
-  if (!showPreview) return null;
+  if (!showPreview && !embedded) return null;
 
   return (
-    <div className="w-full lg:w-[330px] wood-grain border-t lg:border-t-0 lg:border-l flex flex-col items-center p-3 shadow-2xl z-20 overflow-y-auto shrink-0">
-      {/* Quick Preview Controls Card */}
-      <div className="w-full bg-white/95 backdrop-blur-md rounded-lg border border-white p-2 mb-3 shadow-sm space-y-2">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-1.5">
-            <Maximize size={12} className="text-slate-500" />
-            <span className="text-[9px] font-black text-slate-700 uppercase tracking-tighter">
-              Quick Dial Preview
-            </span>
-          </div>
-          <div className="flex items-center gap-1">
-            <select
-              value={downloadFormat}
-              onChange={(e) => setDownloadFormat(e.target.value)}
-              className="text-[8px] font-bold border rounded px-1 py-0.5 bg-white"
-              title="Preview download format"
-            >
-              <option value="png">PNG</option>
-              <option value="jpg">JPG</option>
-            </select>
-            <button
-              type="button"
-              onClick={handleDownloadPreview}
-              className="flex items-center gap-1 bg-orange-600 hover:bg-orange-700 text-white text-[8px] font-black uppercase px-2 py-0.5 rounded shadow-sm transition-colors"
-              title="Download Quick Preview (1000×1300)"
-            >
-              <Download size={10} /> Save
-            </button>
-          </div>
+    <div
+      className={
+        embedded
+          ? `w-full flex flex-col gap-gutter-md ${showPreview ? '' : 'hidden'}`
+          : 'w-full lg:w-[330px] bg-walnut border-t lg:border-t-0 lg:border-l border-outline-variant/60 flex flex-col items-center p-3 z-20 overflow-y-auto atelier-scroll shrink-0 gap-3'
+      }
+    >
+      {/* Header & Save */}
+      <div className="w-full flex items-center justify-between">
+        <div className="flex items-center gap-1.5">
+          <Maximize size={12} className="text-burnished-brass" />
+          <span className="font-mono text-mono-sm text-sand">
+            QUICK DIAL PREVIEW
+          </span>
         </div>
+        <div className="flex items-center gap-1.5">
+          <select
+            value={downloadFormat}
+            onChange={(e) => setDownloadFormat(e.target.value)}
+            className="bg-espresso border border-outline-variant rounded-xs px-1.5 py-0.5 font-mono text-[11px] text-parchment focus:border-burnished-brass outline-none"
+            title="Preview download format"
+          >
+            <option value="png">PNG</option>
+            <option value="jpg">JPG</option>
+          </select>
+          <button
+            type="button"
+            onClick={handleDownloadPreview}
+            className="flex items-center gap-1 bg-burnished-brass hover:bg-brass-soft text-on-burnished-brass font-mono text-[11px] px-2 py-0.5 rounded-xs transition-colors"
+            title="Download Quick Preview (1000×1300)"
+          >
+            <Download size={11} /> SAVE
+          </button>
+        </div>
+      </div>
 
-        {/* Watch Model Presets */}
-        <div className="space-y-0.5">
-          <div className="text-[8px] font-bold text-slate-400 uppercase tracking-tighter">
-            Watch Case Model
-          </div>
-          <div className="grid grid-cols-3 gap-1 mt-1">
-            {PRESET_WATCH_MODELS.map((m) => (
+      {/* Watch Model Presets */}
+      <div className="w-full space-y-1.5">
+        <div className="flex items-center justify-between">
+          <span className="font-mono text-mono-sm text-sand">WATCH CASE MODEL</span>
+          <label className="font-mono text-[11px] text-burnished-brass hover:text-brass-soft cursor-pointer transition-colors">
+            <span>UPLOAD PHOTO</span>
+            <input type="file" onChange={handleModelPhotoUpload} className="hidden" accept="image/*" />
+          </label>
+        </div>
+        <div className="grid grid-cols-3 gap-1.5">
+          {PRESET_WATCH_MODELS.map((m) => {
+            const active = selectedModelId === m.id;
+            return (
               <button
                 key={m.id}
                 type="button"
                 title={m.name}
                 onClick={() => handleModelChange(m.id)}
-                className={`relative rounded overflow-hidden border-2 transition-all hover:scale-105 active:scale-95 h-12 ${
-                  selectedModelId === m.id
-                    ? 'border-orange-500 ring-2 ring-orange-300'
-                    : 'border-slate-200 hover:border-slate-400'
+                className={`relative rounded-sm overflow-hidden border h-14 transition-colors ${
+                  active
+                    ? 'border-burnished-brass'
+                    : 'border-outline-variant hover:border-outline'
                 }`}
               >
                 <img src={m.src} alt={m.name} className="w-full h-full object-cover" />
-                <div className="absolute bottom-0 left-0 right-0 bg-black/55 text-white text-[5.5px] font-bold px-0.5 py-px truncate leading-tight">
+                <div className="absolute bottom-0 inset-x-0 bg-espresso/85 text-parchment font-mono text-[9px] px-1 py-0.5 truncate">
                   {m.name}
                 </div>
               </button>
-            ))}
-          </div>
-          <label className="mt-1 flex items-center gap-1 text-[8px] font-bold text-slate-400 uppercase tracking-tighter cursor-pointer hover:text-orange-600 transition-colors">
-            <span>Upload Custom Photo</span>
-            <input type="file" onChange={handleModelPhotoUpload} className="hidden" accept="image/*" />
-          </label>
-        </div>
-
-        {/* Scale & Positioning Sliders */}
-        <div className="grid grid-cols-2 gap-x-2 gap-y-1 pt-1 border-t border-slate-100">
-          <div className="flex items-center justify-between">
-            <span className="text-[8px] font-bold text-slate-400 uppercase tracking-tighter">Zoom</span>
-            <input
-              type="range"
-              min="0.1"
-              max="3.0"
-              step="0.01"
-              value={previewConfig.scale}
-              onChange={(e) => setPreviewConfig({ ...previewConfig, scale: parseFloat(e.target.value) })}
-              className="flex-1 h-0.5 mx-2 accent-slate-400"
-            />
-          </div>
-          <div className="flex items-center justify-between">
-            <span className="text-[8px] font-bold text-slate-400 uppercase tracking-tighter">Size</span>
-            <input
-              type="range"
-              min="10"
-              max="300"
-              value={previewConfig.r}
-              onChange={(e) => setPreviewConfig({ ...previewConfig, r: parseInt(e.target.value, 10) })}
-              className="flex-1 h-0.5 mx-2 accent-slate-400"
-            />
-          </div>
-        </div>
-
-        {/* Live Hands Controls */}
-        <div className="pt-2 border-t border-slate-100 space-y-1.5">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-1">
-              <Clock size={11} className="text-orange-600" />
-              <span className="text-[8px] font-black text-slate-600 uppercase tracking-tighter">
-                Live Hands
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
-              {showHands && (
-                <label className="flex items-center gap-1 text-[8px] font-bold text-slate-500 uppercase cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={liveClock}
-                    onChange={(e) => setLiveClock(e.target.checked)}
-                    className="w-3 h-3 accent-orange-600 cursor-pointer"
-                  />
-                  Live
-                </label>
-              )}
-              <label className="flex items-center gap-1 text-[8px] font-bold text-slate-500 uppercase cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={showHands}
-                  onChange={(e) => setShowHands(e.target.checked)}
-                  className="w-3 h-3 accent-orange-600 cursor-pointer"
-                />
-                Show
-              </label>
-            </div>
-          </div>
-
-          {showHands && (
-            <div className="space-y-1 bg-slate-50 p-1.5 rounded border">
-              <div className="grid grid-cols-3 gap-1">
-                <div>
-                  <div className="text-[6.5px] font-bold text-slate-400 uppercase">Style</div>
-                  <select
-                    value={handStyleId}
-                    onChange={(e) => setHandStyleId(e.target.value)}
-                    className="w-full text-[8px] p-0.5 border rounded bg-white font-bold"
-                  >
-                    <optgroup label="Classic Styles">
-                      {BUILTIN_HAND_STYLES.map((s) => (
-                        <option key={s.id} value={s.id}>
-                          {s.name.split(' ')[0]}
-                        </option>
-                      ))}
-                    </optgroup>
-                    {customHandSets.length > 0 && (
-                      <optgroup label="Cloned Custom">
-                        {customHandSets.map((h) => (
-                          <option key={h.id} value={h.id}>
-                            {h.name}
-                          </option>
-                        ))}
-                      </optgroup>
-                    )}
-                  </select>
-                </div>
-                <div>
-                  <div className="text-[6.5px] font-bold text-slate-400 uppercase">Finish</div>
-                  <select
-                    value={handFinishId}
-                    onChange={(e) => setHandFinishId(e.target.value)}
-                    className="w-full text-[8px] p-0.5 border rounded bg-white font-bold"
-                  >
-                    {HAND_FINISHES.map((h) => (
-                      <option key={h.id} value={h.id}>
-                        {h.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <div className="text-[6.5px] font-bold text-slate-400 uppercase">Second</div>
-                  <select
-                    value={secondHandColor}
-                    onChange={(e) => setSecondHandColor(e.target.value)}
-                    className="w-full text-[8px] p-0.5 border rounded bg-white font-bold"
-                  >
-                    <option value="#D32F2F">Red</option>
-                    <option value="#1E40AF">Blue</option>
-                    <option value="#D4AF37">Gold</option>
-                    <option value="#000000">Black</option>
-                    <option value="none">None</option>
-                  </select>
-                </div>
-              </div>
-
-              {!liveClock && (
-                <div>
-                  <div className="flex justify-between text-[7px] font-bold text-slate-400 uppercase">
-                    <span>Time Setting</span>
-                    <span>
-                      {Math.floor((timeMinutes / 60) % 12 || 12)}:
-                      {String(Math.floor(timeMinutes % 60)).padStart(2, '0')}
-                    </span>
-                  </div>
-                  <input
-                    type="range"
-                    min="0"
-                    max="720"
-                    value={timeMinutes}
-                    onChange={(e) => setTimeMinutes(parseInt(e.target.value, 10))}
-                    className="w-full h-0.5 accent-orange-600"
-                  />
-                </div>
-              )}
-            </div>
-          )}
+            );
+          })}
         </div>
       </div>
 
-      {/* Watch Canvas Preview */}
-      <div className="watch-preview-shadow rounded-[36px] overflow-hidden bg-white/95 p-1.5 shrink-0 border-4 border-white/20 mb-4 lg:mb-0">
+      {/* Zoom & Size Sliders */}
+      <div className="w-full grid grid-cols-2 gap-gutter-md">
+        <div className="space-y-1">
+          <span className="font-mono text-mono-sm text-sand block">ZOOM</span>
+          <input
+            type="range"
+            min="0.1"
+            max="3.0"
+            step="0.01"
+            value={previewConfig.scale}
+            onChange={(e) => setPreviewConfig({ ...previewConfig, scale: parseFloat(e.target.value) })}
+            className="atelier-slider"
+          />
+        </div>
+        <div className="space-y-1">
+          <span className="font-mono text-mono-sm text-sand block">SIZE</span>
+          <input
+            type="range"
+            min="10"
+            max="300"
+            value={previewConfig.r}
+            onChange={(e) => setPreviewConfig({ ...previewConfig, r: parseInt(e.target.value, 10) })}
+            className="atelier-slider"
+          />
+        </div>
+      </div>
+
+      {/* Live Hands Controls */}
+      <div className="w-full pt-gutter-sm border-t border-outline-variant/60 space-y-2.5">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-1.5">
+            <Clock size={12} className="text-burnished-brass" />
+            <span className="font-mono text-mono-sm text-sand">LIVE HANDS</span>
+          </div>
+          <div className="flex items-center gap-gutter-md">
+            {showHands && (
+              <label className="inline-flex items-center gap-1.5 font-mono text-[11px] text-sand cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={liveClock}
+                  onChange={(e) => setLiveClock(e.target.checked)}
+                  className="w-3.5 h-3.5 accent-[#C89B3C] cursor-pointer"
+                />
+                <span>LIVE</span>
+              </label>
+            )}
+            <label className="inline-flex items-center gap-1.5 font-mono text-[11px] text-parchment cursor-pointer">
+              <input
+                type="checkbox"
+                checked={showHands}
+                onChange={(e) => setShowHands(e.target.checked)}
+                className="w-3.5 h-3.5 accent-[#C89B3C] cursor-pointer"
+              />
+              <span>SHOW</span>
+            </label>
+          </div>
+        </div>
+
+        {showHands && (
+          <div className="space-y-2.5">
+            <div className="grid grid-cols-3 gap-gutter-xs">
+              <label className="flex flex-col gap-1">
+                <span className="font-mono text-[10px] text-sand">STYLE</span>
+                <select
+                  value={handStyleId}
+                  onChange={(e) => setHandStyleId(e.target.value)}
+                  className="w-full bg-espresso border border-outline-variant rounded-sm px-1.5 py-1 font-mono text-[11px] text-parchment outline-none focus:border-burnished-brass"
+                >
+                  <optgroup label="Classic Styles">
+                    {BUILTIN_HAND_STYLES.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.name.split(' ')[0]}
+                      </option>
+                    ))}
+                  </optgroup>
+                  {customHandSets.length > 0 && (
+                    <optgroup label="Cloned Custom">
+                      {customHandSets.map((h) => (
+                        <option key={h.id} value={h.id}>
+                          {h.name}
+                        </option>
+                      ))}
+                    </optgroup>
+                  )}
+                </select>
+              </label>
+              <label className="flex flex-col gap-1">
+                <span className="font-mono text-[10px] text-sand">FINISH</span>
+                <select
+                  value={handFinishId}
+                  onChange={(e) => setHandFinishId(e.target.value)}
+                  className="w-full bg-espresso border border-outline-variant rounded-sm px-1.5 py-1 font-mono text-[11px] text-parchment outline-none focus:border-burnished-brass"
+                >
+                  {HAND_FINISHES.map((h) => (
+                    <option key={h.id} value={h.id}>
+                      {h.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="flex flex-col gap-1">
+                <span className="font-mono text-[10px] text-sand">SECOND</span>
+                <select
+                  value={secondHandColor}
+                  onChange={(e) => setSecondHandColor(e.target.value)}
+                  className="w-full bg-espresso border border-outline-variant rounded-sm px-1.5 py-1 font-mono text-[11px] text-parchment outline-none focus:border-burnished-brass"
+                >
+                  <option value="#D32F2F">Red</option>
+                  <option value="#1E40AF">Blue</option>
+                  <option value="#D4AF37">Gold</option>
+                  <option value="#000000">Black</option>
+                  <option value="none">None</option>
+                </select>
+              </label>
+            </div>
+
+            {!liveClock && (
+              <div className="space-y-1">
+                <div className="flex justify-between font-mono text-mono-sm">
+                  <span className="text-sand">TIME SETTING</span>
+                  <span className="text-parchment">
+                    {Math.floor((timeMinutes / 60) % 12 || 12)}:
+                    {String(Math.floor(timeMinutes % 60)).padStart(2, '0')}
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min="0"
+                  max="720"
+                  value={timeMinutes}
+                  onChange={(e) => setTimeMinutes(parseInt(e.target.value, 10))}
+                  className="atelier-slider"
+                />
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Live Watch-in-Case Canvas Preview */}
+      <div className="w-full bg-espresso border border-outline-variant/60 rounded-sm p-2 flex flex-col items-center gap-1.5">
         <canvas
           ref={previewCanvasRef}
           width={500}
@@ -447,8 +457,11 @@ export const WatchPreview = ({
           onPointerMove={handleInputMove}
           onPointerUp={handleInputEnd}
           onPointerLeave={handleInputEnd}
-          className="w-[270px] h-[351px] lg:w-[290px] lg:h-[377px] bg-white cursor-move rounded-[22px] touch-none"
+          className="w-full max-w-[196px] aspect-[500/650] bg-white cursor-move rounded-sm touch-none"
         />
+        <span className="font-mono text-[10px] text-sand">
+          DRAG DIAL TO ALIGN IN CASE · {dialSettings.diameterMm || 42}MM
+        </span>
       </div>
     </div>
   );

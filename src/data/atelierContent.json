@@ -1,0 +1,513 @@
+{
+  "managerLock": {
+    "passcodeHash": ""
+  },
+  "workbench": {
+    "title": "The Workbench",
+    "subtitle": "Craft, form, and story.",
+    "studioBackdrop": "asset:bench-backdrop",
+    "scenes": [
+      {
+        "id": "scene-1",
+        "label": "Bench Angle 1",
+        "image": "asset:workbench-scene-1"
+      },
+      {
+        "id": "scene-2",
+        "label": "Bench Angle 2",
+        "image": "asset:workbench-scene-2"
+      }
+    ],
+    "featuredWatches": [
+      {
+        "id": "feat-aluma-ruth",
+        "title": "Aluma Ruth Dial",
+        "spec": "Hand-Painted Ivory · Ochre Suede",
+        "storyId": "story-aluma-ruth",
+        "coords": [
+          { "left": "39%", "top": "57%" },
+          { "left": "43%", "top": "62%" }
+        ]
+      },
+      {
+        "id": "feat-machloket",
+        "title": "Machloket Heritage Dial",
+        "spec": "Aged Sepia · Brushed Brass",
+        "storyId": "story-machloket",
+        "coords": [
+          { "left": "52%", "top": "49%" },
+          { "left": "53%", "top": "53%" }
+        ]
+      },
+      {
+        "id": "feat-midnight-violet",
+        "title": "Midnight Violet Dial",
+        "spec": "Custom Resin · 2026",
+        "storyId": "story-midnight-violet",
+        "coords": [
+          { "left": "66%", "top": "49%" },
+          { "left": "63%", "top": "43%" }
+        ]
+      },
+      {
+        "id": "feat-zayde",
+        "title": "Zayde Heirloom Dial",
+        "spec": "Porcelain Print · Espresso Calfskin",
+        "storyId": "story-zayde",
+        "coords": [
+          { "left": "79%", "top": "61%" },
+          { "left": "73%", "top": "36%" }
+        ]
+      },
+      {
+        "id": "feat-caliber",
+        "title": "Caliber RB-01",
+        "spec": "Manual Wind · Uncased Movement",
+        "storyId": "story-midnight-violet",
+        "coords": [
+          { "left": "20%", "top": "48%" },
+          { "left": "14%", "top": "48%" }
+        ]
+      }
+    ]
+  },
+  "collectionBox": {
+    "title": "The Collection",
+    "subtitle": "Ten pieces in dark mahogany & brass.",
+    "boxImage": "asset:collector-box",
+    "closeupImage": "asset:collector-box-closeup",
+    "watches": [
+      {
+        "id": "box-01",
+        "slot": "Slot 01",
+        "title": "Ivory Dress Dial",
+        "subtitle": "38mm · Silvered Opalescent Dress Piece",
+        "boxSpec": "Silvered · Black Alligator",
+        "caseSpec": "38mm Brushed Steel",
+        "dialSpec": "Silvered Opalescent",
+        "movementSpec": "Caliber RB-01 Manual",
+        "strapSpec": "Matte Black Alligator",
+        "story": "Built around balanced proportions and quiet legibility, this piece pairs a warm silvered dial with slender applied indices.",
+        "photo": "",
+        "showOnBox": false,
+        "boxLeft": "26%",
+        "boxTop": "47%",
+        "closeupLeft": "22%",
+        "closeupTop": "28%"
+      },
+      {
+        "id": "box-02",
+        "slot": "Slot 02",
+        "title": "Salmon Dress Dial",
+        "subtitle": "38mm · Warm Salmon Sector Dial",
+        "boxSpec": "Champagne Dial · Brown Crocodile",
+        "caseSpec": "38mm Rose Gold",
+        "dialSpec": "Brushed Salmon",
+        "movementSpec": "Caliber RB-02 Manual",
+        "strapSpec": "Dark Brown Crocodile",
+        "story": "A warm salmon-toned dial set inside a stepped rose-gold bezel, finished with leaf hands and a supple crocodile strap.",
+        "photo": "",
+        "showOnBox": true,
+        "boxLeft": "37%",
+        "boxTop": "42%",
+        "closeupLeft": "36%",
+        "closeupTop": "28%"
+      },
+      {
+        "id": "box-03",
+        "slot": "Slot 03",
+        "title": "Champagne Field Dress",
+        "subtitle": "39mm · Sunburst Ivory & Tan",
+        "boxSpec": "Champagne · Tan Calfskin",
+        "caseSpec": "39mm Polished Brass-Tone",
+        "dialSpec": "Champagne Sunburst",
+        "movementSpec": "Caliber RB-01 Manual",
+        "strapSpec": "Natural Tan Calfskin",
+        "story": "Designed as an everyday companion on the bench, balancing dress proportions with a warm tan leather silhouette.",
+        "photo": "",
+        "showOnBox": false,
+        "boxLeft": "47%",
+        "boxTop": "38%",
+        "closeupLeft": "51%",
+        "closeupTop": "29%"
+      },
+      {
+        "id": "box-04",
+        "slot": "Slot 04",
+        "title": "Field Arabic Dial",
+        "subtitle": "38mm · High-Contrast Utility",
+        "boxSpec": "Matte Black · Woven Strap",
+        "caseSpec": "38mm Satin Steel",
+        "dialSpec": "Matte Black Arabic",
+        "movementSpec": "Caliber RB-03 Automatic",
+        "strapSpec": "Black Woven Textile",
+        "story": "Crisp luminous Arabic numerals on a deep matte-black field, built for immediate legibility in low studio light.",
+        "photo": "",
+        "showOnBox": true,
+        "boxLeft": "57%",
+        "boxTop": "35%",
+        "closeupLeft": "66%",
+        "closeupTop": "30%"
+      },
+      {
+        "id": "box-05",
+        "slot": "Slot 05",
+        "title": "Moonwatch Chronograph",
+        "subtitle": "42mm · Tachymeter & Tri-Compax",
+        "boxSpec": "Tri-Compax · Steel Bracelet",
+        "caseSpec": "42mm Brushed Steel",
+        "dialSpec": "Matte Black Tri-Compax",
+        "movementSpec": "Caliber 1861 Manual",
+        "strapSpec": "Brushed Steel Bracelet",
+        "story": "Classic mechanical chronograph architecture with recessed subdials, hesalite warmth, and crisp pusher actuation.",
+        "photo": "",
+        "showOnBox": false,
+        "boxLeft": "67%",
+        "boxTop": "31%",
+        "closeupLeft": "81%",
+        "closeupTop": "32%"
+      },
+      {
+        "id": "box-06",
+        "slot": "Slot 06",
+        "title": "Noir Gold Dress",
+        "subtitle": "37mm · Gloss Black & Gilt",
+        "boxSpec": "Gloss Black · Ochre Suede",
+        "caseSpec": "37mm 18k Yellow Gold",
+        "dialSpec": "Gloss Black Gilt",
+        "movementSpec": "Caliber RB-02 Manual",
+        "strapSpec": "Ochre Suede",
+        "story": "A compact vintage-proportioned dress watch pairing a deep lacquer black dial with warm ochre suede.",
+        "photo": "",
+        "showOnBox": false,
+        "boxLeft": "32%",
+        "boxTop": "66%",
+        "closeupLeft": "19%",
+        "closeupTop": "64%"
+      },
+      {
+        "id": "box-07",
+        "slot": "Slot 07",
+        "title": "Rose Fluted Date",
+        "subtitle": "36mm · Fluted Bezel & Jubilee",
+        "boxSpec": "Rose Sunburst · Two-Tone",
+        "caseSpec": "36mm Rolesor Steel & Rose",
+        "dialSpec": "Rose Sunburst",
+        "movementSpec": "Caliber 3235 Automatic",
+        "strapSpec": "Two-Tone Bracelet",
+        "story": "Faceted fluted bezel catches warm side-window light against a soft rose sunburst dial and five-link bracelet.",
+        "photo": "",
+        "showOnBox": false,
+        "boxLeft": "44%",
+        "boxTop": "60%",
+        "closeupLeft": "34%",
+        "closeupTop": "66%"
+      },
+      {
+        "id": "box-08",
+        "slot": "Slot 08",
+        "title": "Noir Steel Diver",
+        "subtitle": "40mm · Rotating Ceramic Bezel",
+        "boxSpec": "Rotating Bezel · Oyster Bracelet",
+        "caseSpec": "40mm Oystersteel",
+        "dialSpec": "Gloss Black Luminous",
+        "movementSpec": "Caliber 3230 Automatic",
+        "strapSpec": "Oyster Steel Bracelet",
+        "story": "A rugged tool watch resting among dress pieces—unidirectional 60-minute bezel and high-contrast indices.",
+        "photo": "",
+        "showOnBox": true,
+        "boxLeft": "54%",
+        "boxTop": "56%",
+        "closeupLeft": "50%",
+        "closeupTop": "67%"
+      },
+      {
+        "id": "box-09",
+        "slot": "Slot 09",
+        "title": "Gilt Chronograph",
+        "subtitle": "40mm · Gilt Subdials & Tachymeter",
+        "boxSpec": "Charcoal Gilt · Beads-of-Rice",
+        "caseSpec": "40mm Bronze-Tone Steel",
+        "dialSpec": "Charcoal Gilt",
+        "movementSpec": "Column-Wheel Automatic",
+        "strapSpec": "Beads-of-Rice Bracelet",
+        "story": "Warm gilt accents frame the chronograph registers, bridged by a supple multi-link bracelet.",
+        "photo": "",
+        "showOnBox": false,
+        "boxLeft": "65%",
+        "boxTop": "52%",
+        "closeupLeft": "66%",
+        "closeupTop": "68%"
+      },
+      {
+        "id": "box-10",
+        "slot": "Slot 10",
+        "title": "Slate Integrated",
+        "subtitle": "39mm · Octagonal Bronze Bezel",
+        "boxSpec": "Bronze Bezel · Brushed Steel",
+        "caseSpec": "39mm Brushed Steel & Bronze",
+        "dialSpec": "Slate Tapisserie",
+        "movementSpec": "Caliber RB-04 Micro-Rotor",
+        "strapSpec": "Integrated Steel",
+        "story": "Sharp architectural chamfers flow directly into the integrated bracelet, anchored by a warm brushed bronze bezel.",
+        "photo": "",
+        "showOnBox": true,
+        "boxLeft": "75%",
+        "boxTop": "47%",
+        "closeupLeft": "81%",
+        "closeupTop": "69%"
+      }
+    ]
+  },
+  "watchStories": [
+    {
+      "id": "story-aluma-ruth",
+      "eyebrow": "ENTRY 01 · 2025",
+      "title": "Aluma Ruth Dial",
+      "p1": "Painted on a matte ivory blank with fine sable brushes, this dial captures a quiet procession of figures across warm parchment tones. Each brushstroke was sealed under a satin clear coat to preserve the texture of the pigment.",
+      "p2": "Set in a slim 38mm brushed steel case on ochre suede, it wears like a small canvas on the wrist—soft, personal, and unhurried.",
+      "dial": "DIAL: Hand-Painted Ivory",
+      "caseSpec": "CASE: Brushed 316L",
+      "strap": "STRAP: Ochre Suede",
+      "views": [
+        { "label": "Dial Macro", "src": "asset:story-aluma-ruth", "alt": "Aluma Ruth Dial — hand-painted ivory dial on ochre suede" },
+        { "label": "On Wrist", "src": "asset:story-aluma-ruth", "alt": "Aluma Ruth Dial — wrist view" },
+        { "label": "Table View", "src": "asset:workbench-scene-1", "alt": "Aluma Ruth Dial resting on the mahogany workbench" }
+      ]
+    },
+    {
+      "id": "story-machloket",
+      "eyebrow": "ENTRY 02 · 2025",
+      "title": "Machloket Heritage Dial",
+      "p1": "Inspired by classical study and sepia archival plates, this piece layers warm umber tones beneath crisp Hebrew inscription. The dial was aged gently by hand before fitting gilt dauphine hands.",
+      "p2": "Housed in a warm brass-toned case with dark brown crocodile leather, it balances scholarly stillness with tactile warmth.",
+      "dial": "DIAL: Aged Sepia Print",
+      "caseSpec": "CASE: Brushed Brass-Tone",
+      "strap": "STRAP: Dark Crocodile",
+      "views": [
+        { "label": "Dial Macro", "src": "asset:story-machloket", "alt": "Machloket Heritage Dial — aged sepia dial with gilt hands" },
+        { "label": "On Wrist", "src": "asset:story-machloket", "alt": "Machloket Heritage Dial — wrist view" },
+        { "label": "Table View", "src": "asset:workbench-scene-1", "alt": "Machloket Heritage Dial on the workbench" }
+      ]
+    },
+    {
+      "id": "story-midnight-violet",
+      "eyebrow": "ENTRY 03 · 2026",
+      "title": "Midnight Violet Dial",
+      "p1": "This dial began late one winter evening as an experiment with translucent indigo pigment suspended in slow-curing UV resin. Rather than aiming for a flat lacquer coat, I poured three thin layers and tilted the brass blank under a warm desk lamp until the currents settled like deep tidewater.",
+      "p2": "Paired with a brushed 316L steel case and pared-back silver batons, the surface shifts quietly from slate-blue in shadow to violet-amber along the edge. It is a reminder that small imperfections in hand-poured material are what give a watch its pulse.",
+      "dial": "DIAL: Custom UV Resin",
+      "caseSpec": "CASE: Brushed 316L",
+      "strap": "STRAP: Espresso Suede",
+      "views": [
+        { "label": "Dial Macro", "src": "asset:story-midnight-macro", "alt": "Midnight Violet Dial — macro close-up showing swirling deep indigo and violet UV resin" },
+        { "label": "On Wrist", "src": "asset:story-midnight-wrist", "alt": "Midnight Violet Dial — editorial wrist shot near the mahogany workbench" },
+        { "label": "Table View", "src": "asset:story-midnight-table", "alt": "Midnight Violet Dial — full table view" }
+      ]
+    },
+    {
+      "id": "story-zayde",
+      "eyebrow": "ENTRY 04 · 2026",
+      "title": "Zayde Heirloom Dial",
+      "p1": "Built as a family keepsake, this dial pairs a soft porcelain portrait vignette with quiet serif typography reading \"One Day at a Time\". Every proportion was kept restrained so the portrait remains the calm focal point.",
+      "p2": "Worn on hand-stitched espresso calfskin, it is meant to be passed down rather than stored away.",
+      "dial": "DIAL: Porcelain Vignette",
+      "caseSpec": "CASE: Polished Steel",
+      "strap": "STRAP: Espresso Calfskin",
+      "views": [
+        { "label": "Dial Macro", "src": "asset:story-zayde", "alt": "Zayde Heirloom Dial — porcelain portrait dial on espresso leather" },
+        { "label": "On Wrist", "src": "asset:story-zayde", "alt": "Zayde Heirloom Dial — wrist view" },
+        { "label": "Table View", "src": "asset:workbench-scene-1", "alt": "Zayde Heirloom Dial on the workbench" }
+      ]
+    }
+  ],
+  "collecting": {
+    "eyebrow": "THE LIBRARY · ON TASTE",
+    "title": "Collecting",
+    "intro": "There is no right way to collect—from striving for high horology to enjoying a playful $20 watch that lets you experiment and change your style.",
+    "lenses": [
+      {
+        "id": "lens-style",
+        "eyebrow": "LENS 01 OF 06",
+        "title": "01 · Style",
+        "shortDesc": "Dress, field, diver, or expressive art piece",
+        "heading": "Style",
+        "p1": "Style is usually the honest starting point, even when collectors try to talk themselves into specs first. Notice what makes you glance at your wrist twice—whether that is the quiet restraint of a slim ivory dress dial, the legible utility of a field watch, or a hand-poured resin piece you wear purely for color.",
+        "p2": "Both extremes belong in the same box. A prized heirloom rewards decades of familiarity, while a playful $20 quartz lets you test a bold case shape or dial texture tomorrow without hesitation.",
+        "poleLeft": "Play & Experimentation ($20 Quartz)",
+        "poleRight": "High Horology & Permanence",
+        "dotPos": "50%"
+      },
+      {
+        "id": "lens-mechanics",
+        "eyebrow": "LENS 02 OF 06",
+        "title": "02 · Mechanics",
+        "shortDesc": "Quartz, solar, manual, or automatic",
+        "heading": "Mechanics",
+        "p1": "Choosing a movement is choosing how you want to interact with timekeeping. A grab-and-go quartz or solar watch asks nothing of you and stays accurate for years; a manual-wind caliber invites a quiet morning ritual of winding the crown.",
+        "p2": "Neither is morally superior. Many thoughtful collections pair a finely regulated mechanical piece with a dependable quartz beater that never misses a beat.",
+        "poleLeft": "Effortless Quartz & Solar",
+        "poleRight": "Hand-Wound & Mechanical Craft",
+        "dotPos": "62%"
+      },
+      {
+        "id": "lens-specs",
+        "eyebrow": "LENS 03 OF 06",
+        "title": "03 · Specs",
+        "shortDesc": "Dimensions, crystal, water resistance, wearability",
+        "heading": "Specs",
+        "p1": "Numbers on a spec sheet only matter once they meet your wrist. Lug-to-lug distance and case thickness shape daily comfort far more than case diameter alone, and sapphire crystal or 100m water resistance simply remove friction from wearing a watch often.",
+        "p2": "Use specs as guardrails rather than trophies—enough durability for how you actually live, without chasing depth ratings you will never need.",
+        "poleLeft": "Lightweight Daily Comfort",
+        "poleRight": "Overbuilt Tool Specifications",
+        "dotPos": "38%"
+      },
+      {
+        "id": "lens-quality",
+        "eyebrow": "LENS 04 OF 06",
+        "title": "04 · Quality",
+        "shortDesc": "Finishing, dial clarity, and tactile feel",
+        "heading": "Quality",
+        "p1": "True quality shows up in quiet details: crisp hand edges under side light, aligned indices, a crown that screws down smoothly, and a dial that stays legible at an angle. You can feel it in the first five seconds on the wrist.",
+        "p2": "Good finishing exists at every tier—from an honest, cleanly printed vintage Timex to hand-beveled bridges—when the maker cared about proportion.",
+        "poleLeft": "Honest Everyday Utility",
+        "poleRight": "Artisanal Hand Finishing",
+        "dotPos": "68%"
+      },
+      {
+        "id": "lens-value",
+        "eyebrow": "LENS 05 OF 06",
+        "title": "05 · Value",
+        "shortDesc": "Where your money actually goes",
+        "heading": "Value",
+        "p1": "Value is simply understanding what you are paying for: original dial design, casework, movement architecture, heritage, or brand aura. Knowing the difference keeps you from paying heirloom prices for generic parts—or overlooking a modest gem.",
+        "p2": "A $20 watch that sparks genuine curiosity every time you put it on delivers better value than an expensive piece sitting untouched in a safe.",
+        "poleLeft": "Pure Joy per Dollar",
+        "poleRight": "Heritage & Provenance",
+        "dotPos": "32%"
+      },
+      {
+        "id": "lens-investment",
+        "eyebrow": "LENS 06 OF 06",
+        "title": "06 · Investment",
+        "shortDesc": "Joy to wear vs. store of value",
+        "heading": "Investment",
+        "p1": "Most watches are worn memories, not financial instruments. Treating every purchase as an asset can turn a personal hobby into a spreadsheet and make you hesitant to wear what you love.",
+        "p2": "If a piece holds its value, consider it a pleasant bonus; the real return is the quiet satisfaction of strapping on something that feels unmistakably yours.",
+        "poleLeft": "Worn Daily & Experimented With",
+        "poleRight": "Long-Term Store of Value",
+        "dotPos": "28%"
+      }
+    ]
+  },
+  "anatomy": {
+    "eyebrow": "THE LIBRARY · ELEMENTS OF A WATCH",
+    "title": "Anatomy",
+    "intro": "Five components that shape how a watch reads, feels, and wears.",
+    "diagramImage": "asset:anatomy-diagram",
+    "elements": [
+      {
+        "id": "el-dials",
+        "shortLabel": "Dials",
+        "dotLabel": "01 · Dials",
+        "eyebrow": "ELEMENT 01 OF 05",
+        "heading": "Dials",
+        "p1": "The dial is the face and emotional center of a wristwatch—the surface you actually live with every time you check the hour. Across traditional and experimental watchmaking, makers turn to kiln-fired enamel, brushed brass, handmade rice paper, and hand-poured resin to give light something quiet to catch.",
+        "p2": "Finishes like radial sunburst, soft matte grain, smoked fume gradients, and layered sandwich cutouts control glare and contrast, defining whether a watch feels formal, tool-like, or expressively sculptural.",
+        "tax1": "TEXTURES: Sunburst · Matte · Grain",
+        "tax2": "MARKERS: Indices · Roman · Arabic",
+        "tax3": "DEPTH: Flat · Sandwich · Resin",
+        "ctaText": "Open Dial Studio →",
+        "ctaView": "dial-studio",
+        "left": "27%",
+        "top": "44%",
+        "labelSide": "left"
+      },
+      {
+        "id": "el-cases",
+        "shortLabel": "Cases",
+        "dotLabel": "02 · Cases",
+        "eyebrow": "ELEMENT 02 OF 05",
+        "heading": "Cases",
+        "p1": "A watch case is both protective armor and wrist architecture. Beyond guarding the dial and movement from moisture and shock, its lug-to-lug span, mid-case curvature, and bezel thickness determine how a watch actually drapes across your wrist.",
+        "p2": "Alternating brushed flats with mirror-polished chamfers in steel, bronze, or titanium catches side-window light without shouting—making a modest 36mm or 38mm profile feel tailored and balanced.",
+        "tax1": "METALS: Steel · Brass · Titanium",
+        "tax2": "PROFILES: Cushion · Round · Tank",
+        "tax3": "CRYSTAL: Box Sapphire · Mineral",
+        "ctaText": "Open Watch Builder →",
+        "ctaView": "watch-builder",
+        "left": "51%",
+        "top": "33%",
+        "labelSide": "right"
+      },
+      {
+        "id": "el-hands",
+        "shortLabel": "Hands",
+        "dotLabel": "03 · Hands",
+        "eyebrow": "ELEMENT 03 OF 05",
+        "heading": "Hands",
+        "p1": "Hands are the smallest kinetic sculptures on the dial, translating invisible gear rotation into a glanceable moment. Their silhouette—whether slender leaf, faceted dauphine, crisp baton, or syringe—sets the pace and legibility of the entire face.",
+        "p2": "Heat-blued steel, gilt brass, or diamond-cut rhodium facets create separation against textured dials, while subtle counterweight tails keep the visual balance calm as they sweep across the hour markers.",
+        "tax1": "PROFILES: Dauphine · Leaf · Baton",
+        "tax2": "FINISHES: Heat-Blued · Gilt · Brushed",
+        "tax3": "LUME: Super-LumiNova · None",
+        "ctaText": "Open Watch Builder →",
+        "ctaView": "watch-builder",
+        "left": "51%",
+        "top": "46%",
+        "labelSide": "right"
+      },
+      {
+        "id": "el-straps",
+        "shortLabel": "Straps",
+        "dotLabel": "04 · Straps",
+        "eyebrow": "ELEMENT 04 OF 05",
+        "heading": "Straps & Bracelets",
+        "p1": "Nothing transforms the character and comfort of a watch faster than what holds it to your wrist. Supple calfskin, velvety ochre suede, textured alligator, woven nylon, or a finely articulated steel bracelet can shift one case from evening dress to weekend field.",
+        "p2": "Quick-release spring bars invite experimentation—letting you match warm leather tones to brass indices or cool matte canvas to brushed steel in seconds without tools.",
+        "tax1": "LEATHERS: Suede · Calf · Croc",
+        "tax2": "HARDWARE: Tang · Deployant · Steel",
+        "tax3": "TAPER: 20/16mm · 18/16mm · Straight",
+        "ctaText": "Open Strap Lab →",
+        "ctaView": "strap-lab",
+        "left": "58%",
+        "top": "19%",
+        "labelSide": "right"
+      },
+      {
+        "id": "el-movements",
+        "shortLabel": "Movements",
+        "dotLabel": "05 · Movements",
+        "eyebrow": "ELEMENT 05 OF 05",
+        "heading": "Movements",
+        "p1": "Beneath the dial sits the engine: the caliber that keeps time. Mechanical movements—manual-wind or rotor-driven automatic—reward tactile ritual with sweeping seconds and visible bridges, while high-accuracy quartz and solar calibers offer effortless grab-and-go dependability.",
+        "p2": "Whether admiring Geneva stripes through an exhibition caseback or appreciating a thin, reliable quartz module that keeps a dress case wafer-slim, the right movement is the one that fits how you wear.",
+        "tax1": "TYPES: Manual · Automatic · Quartz",
+        "tax2": "RATE: 28,800 vph · 21,600 vph · 32kHz",
+        "tax3": "RESERVE: 42h · 70h · 5-Year Cell",
+        "ctaText": "Open Watch Builder →",
+        "ctaView": "watch-builder",
+        "left": "71%",
+        "top": "61%",
+        "labelSide": "left"
+      }
+    ]
+  },
+  "atelierStory": {
+    "eyebrow": "THE ATELIER · STUDIO NOTES",
+    "title": "The Atelier",
+    "subtitle": "A quiet bench for hand-finished dials, small experiments, and personal horology.",
+    "image": "asset:workbench-scene-1",
+    "imageCaption": "MAHOGANY WORKBENCH · STUDIO LECHOL ZMAN",
+    "paragraphs": [
+      "RB Atelier began as a personal digital workbench—a place to slow down, test dial proportions at true millimeter scale, and turn small ideas into wearable objects. Every piece starts with curiosity about how pigment, light, typography, and brass meet behind a curved crystal.",
+      "Rather than chasing hype or loud complications, the studio favors tactile restraint: hand-poured resin textures, honest typography, thoughtfully chosen straps, and stories worth keeping. Some experiments become heirlooms; others simply teach something useful for the next blank.",
+      "Here you can browse the pieces resting on the mahogany table, read the notes behind each dial, and step straight into the Dial Studio, Watch Builder, or Strap Lab to sketch something of your own."
+    ],
+    "notes": [
+      { "label": "STUDIO", "value": "RB Atelier · Studio Lechol Zman" },
+      { "label": "FOCUS", "value": "Custom Dials, Hand-Finished Builds & Print Sheets" },
+      { "label": "WORKBENCH", "value": "Dial Studio · Watch Builder · Strap Lab" }
+    ]
+  }
+}

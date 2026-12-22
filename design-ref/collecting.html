@@ -1,0 +1,378 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RB Atelier — Collecting</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'espresso': '#161210',
+        'walnut': '#211C1A',
+        'parchment': '#F0EAE1',
+        'sand': '#B5ABA0',
+        'burnished-brass': '#C89B3C',
+        'on-burnished-brass': '#161210',
+        'brass-soft': '#DEC394',
+        'primary': '#C89B3C',
+        'on-primary': '#161210',
+        'surface': '#161210',
+        'surface-container': '#211C1A',
+        'surface-container-high': '#342F2D',
+        'on-surface': '#F0EAE1',
+        'on-surface-variant': '#B5ABA0',
+        'outline': '#675D4D',
+        'outline-variant': '#372F22',
+      },
+      borderRadius: {
+        'none': '0px',
+        'xs': '2px',
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '48px',
+      },
+      fontFamily: {
+        'display': ['"Cormorant Garamond"', 'sans-serif'],
+        'headline': ['"Cormorant Garamond"', 'sans-serif'],
+        'title': ['"Cormorant Garamond"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Lato"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.15px', fontWeight: '500' }],
+        'headline-sm': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '500' }],
+        'title-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0.15px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.4px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.6px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '180ms',
+        'surface-enter': '320ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@400&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-burnished-brass/30 selection:text-parchment">
+  <div class="min-h-[1024px] lg:h-[1024px] lg:overflow-hidden flex flex-col bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen|||lg:h-[1024px]===lg:h-[100vh]">
+
+    <!-- Floating Translucent Espresso Top Navigation -->
+    <header class="fixed top-0 inset-x-0 z-40 bg-espresso/85 backdrop-blur-md border-b border-outline-variant/60">
+      <div class="max-w-7xl mx-auto px-gutter-lg md:px-page-margin h-14 flex items-center justify-between gap-gutter-lg">
+        <!-- Left: Minimalist RB Monogram -->
+        <a href="../mahogany-workbench/TheMahoganyWorkbench.html" aria-label="RB Atelier Home" class="inline-flex items-center gap-gutter-sm group">
+          <span class="w-8 h-8 rounded-full border border-burnished-brass/60 flex items-center justify-center bg-walnut/80 group-hover:border-burnished-brass transition-colors duration-state-change">
+            <span data-design-text-token="title-md" class="font-headline text-title-md text-parchment tracking-tight">RB</span>
+          </span>
+        </a>
+
+        <!-- Center: Primary Workbench Links -->
+        <nav aria-label="Primary Workbench" class="hidden md:flex items-center gap-gutter-lg">
+          <a href="../mahogany-workbench/TheMahoganyWorkbench.html#dial-studio" class="font-label text-label-lg text-parchment hover:text-brass-soft transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Dial Studio</span>
+          </a>
+          <span class="text-outline select-none" aria-hidden="true">·</span>
+          <a href="../mahogany-workbench/TheMahoganyWorkbench.html#watch-builder" class="font-label text-label-lg text-parchment hover:text-brass-soft transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Watch Builder</span>
+          </a>
+          <span class="text-outline select-none" aria-hidden="true">·</span>
+          <a href="../mahogany-workbench/TheMahoganyWorkbench.html#strap-lab" class="font-label text-label-lg text-parchment hover:text-brass-soft transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Strap Lab</span>
+          </a>
+        </nav>
+
+        <!-- Right: Secondary Library Links -->
+        <nav aria-label="Atelier Library" class="flex items-center gap-gutter-sm md:gap-gutter-md">
+          <a href="../mahogany-workbench/TheMahoganyWorkbench.html#the-atelier" class="font-label text-label-sm text-sand hover:text-parchment transition-colors duration-state-change">
+            <span data-design-text-token="label-sm">The Atelier</span>
+          </a>
+          <span class="text-outline-variant select-none" aria-hidden="true">·</span>
+          <a href="../watch-story-modal/WatchStoryModal.html" class="font-label text-label-sm text-sand hover:text-parchment transition-colors duration-state-change">
+            <span data-design-text-token="label-sm">On Watches</span>
+          </a>
+          <span class="text-outline-variant select-none" aria-hidden="true">·</span>
+          <a href="#collecting" aria-current="page" class="font-label text-label-sm text-burnished-brass border-b border-burnished-brass pb-0.5 transition-colors duration-state-change">
+            <span data-design-text-token="label-sm">Collecting</span>
+          </a>
+          <span class="text-outline-variant select-none" aria-hidden="true">·</span>
+          <a href="../mahogany-workbench/TheMahoganyWorkbench.html#anatomy" class="font-label text-label-sm text-sand hover:text-parchment transition-colors duration-state-change">
+            <span data-design-text-token="label-sm">Anatomy</span>
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT: COMPACT EDITORIAL WORKSPACE -->
+    <main class="flex-1 min-h-0 flex flex-col justify-between max-w-7xl w-full mx-auto px-gutter-lg md:px-page-margin pt-20 pb-gutter-lg gap-gutter-lg">
+
+      <!-- Quiet Header Block -->
+      <header class="shrink-0 flex flex-col gap-gutter-xs">
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-sand tracking-wider">THE LIBRARY · ON TASTE</span>
+        <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-parchment">Collecting</h1>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-sand max-w-3xl">
+          There is no right way to collect—from striving for high horology to enjoying a playful $20 watch that lets you experiment and change your style.
+        </p>
+      </header>
+
+      <!-- TWO-COLUMN INTERACTIVE SPLIT -->
+      <section aria-label="6 Lenses of Preference" class="flex-1 min-h-0 flex flex-col md:flex-row gap-gutter-xl items-stretch">
+
+        <!-- Left Column (~38%): Vertical Selector List of 6 Lenses -->
+        <div role="tablist" aria-label="Lenses of Preference" class="w-full md:w-[38%] bg-espresso border-y border-outline-variant/60 divide-y divide-outline-variant/60 flex flex-col justify-between">
+          <button type="button" role="tab" aria-selected="true" data-lens-index="0" class="lens-tab flex-1 text-left px-gutter-md py-gutter-sm border-l-2 border-burnished-brass bg-walnut/40 flex flex-col justify-center gap-gutter-xs transition-colors duration-state-change">
+            <span data-design-text-token="mono-sm" class="lens-title font-mono text-mono-sm text-parchment">01 · Style</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-sand">Dress, field, diver, or expressive art piece</span>
+          </button>
+
+          <button type="button" role="tab" aria-selected="false" data-lens-index="1" class="lens-tab flex-1 text-left px-gutter-md py-gutter-sm border-l-2 border-transparent hover:bg-walnut/20 flex flex-col justify-center gap-gutter-xs transition-colors duration-state-change">
+            <span data-design-text-token="mono-sm" class="lens-title font-mono text-mono-sm text-sand">02 · Mechanics</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-sand">Quartz, solar, manual, or automatic</span>
+          </button>
+
+          <button type="button" role="tab" aria-selected="false" data-lens-index="2" class="lens-tab flex-1 text-left px-gutter-md py-gutter-sm border-l-2 border-transparent hover:bg-walnut/20 flex flex-col justify-center gap-gutter-xs transition-colors duration-state-change">
+            <span data-design-text-token="mono-sm" class="lens-title font-mono text-mono-sm text-sand">03 · Specs</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-sand">Dimensions, crystal, water resistance, wearability</span>
+          </button>
+
+          <button type="button" role="tab" aria-selected="false" data-lens-index="3" class="lens-tab flex-1 text-left px-gutter-md py-gutter-sm border-l-2 border-transparent hover:bg-walnut/20 flex flex-col justify-center gap-gutter-xs transition-colors duration-state-change">
+            <span data-design-text-token="mono-sm" class="lens-title font-mono text-mono-sm text-sand">04 · Quality</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-sand">Finishing, dial clarity, and tactile feel</span>
+          </button>
+
+          <button type="button" role="tab" aria-selected="false" data-lens-index="4" class="lens-tab flex-1 text-left px-gutter-md py-gutter-sm border-l-2 border-transparent hover:bg-walnut/20 flex flex-col justify-center gap-gutter-xs transition-colors duration-state-change">
+            <span data-design-text-token="mono-sm" class="lens-title font-mono text-mono-sm text-sand">05 · Value</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-sand">Where your money actually goes</span>
+          </button>
+
+          <button type="button" role="tab" aria-selected="false" data-lens-index="5" class="lens-tab flex-1 text-left px-gutter-md py-gutter-sm border-l-2 border-transparent hover:bg-walnut/20 flex flex-col justify-center gap-gutter-xs transition-colors duration-state-change">
+            <span data-design-text-token="mono-sm" class="lens-title font-mono text-mono-sm text-sand">06 · Investment</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-sand">Joy to wear vs. store of value</span>
+          </button>
+        </div>
+
+        <!-- Right Column (~62%): Refined Reading Card on Dark Walnut -->
+        <article id="lens-reading-card" role="tabpanel" class="w-full md:w-[62%] bg-walnut border-t border-burnished-brass/60 p-gutter-xl flex flex-col justify-between gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <span id="lens-eyebrow" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-burnished-brass tracking-wider">LENS 01 OF 06</span>
+              <h2 id="lens-heading" data-design-text-token="headline-lg" class="font-display text-headline-lg text-parchment">Style</h2>
+            </div>
+
+            <div class="border-t border-outline-variant/60"></div>
+
+            <div class="flex flex-col gap-gutter-md">
+              <p id="lens-para-1" data-design-text-token="body-md" class="font-body text-body-md text-parchment leading-relaxed">
+                Style is usually the honest starting point, even when collectors try to talk themselves into specs first. Notice what makes you glance at your wrist twice—whether that is the quiet restraint of a slim ivory dress dial, the legible utility of a field watch, or a hand-poured resin piece you wear purely for color.
+              </p>
+              <p id="lens-para-2" data-design-text-token="body-md" class="font-body text-body-md text-sand leading-relaxed">
+                Both extremes belong in the same box. A prized heirloom rewards decades of familiarity, while a playful $20 quartz lets you test a bold case shape or dial texture tomorrow without hesitation.
+              </p>
+            </div>
+          </div>
+
+          <!-- Subtle Horizontal Spectrum Bar -->
+          <div class="border-t border-outline-variant/60 pt-gutter-md flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between gap-gutter-md">
+              <span id="pole-left" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-sand">Play &amp; Experimentation ($20 Quartz)</span>
+              <span id="pole-right" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-sand text-right">High Horology &amp; Permanence</span>
+            </div>
+
+            <div id="spectrum-track" class="relative h-6 flex items-center cursor-pointer" title="Every point along this line is equally valid">
+              <div class="w-full h-px bg-outline/70"></div>
+              <span id="spectrum-dot" style="left: 50%;" class="absolute -translate-x-1/2 w-3 h-3 rounded-full bg-burnished-brass ring-4 ring-walnut transition-all duration-state-change"></span>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Quiet Bottom Action Strip -->
+      <footer class="shrink-0 border-t border-outline-variant/60 pt-gutter-sm flex flex-wrap items-center justify-between gap-gutter-md">
+        <a href="../watch-story-modal/WatchStoryModal.html" class="font-label text-label-sm text-sand hover:text-parchment transition-colors duration-state-change">
+          <span data-design-text-token="label-sm">← On Watches</span>
+        </a>
+
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-sand hidden sm:inline">
+          Ready to test what catches your eye?
+        </span>
+
+        <div class="flex items-center gap-gutter-md">
+          <a href="../mahogany-workbench/TheMahoganyWorkbench.html#dial-studio" class="font-label text-label-sm text-burnished-brass hover:text-brass-soft transition-colors duration-state-change">
+            <span data-design-text-token="label-sm">Open Dial Studio →</span>
+          </a>
+          <span class="text-outline-variant select-none" aria-hidden="true">·</span>
+          <a href="../mahogany-workbench/TheMahoganyWorkbench.html#anatomy" class="font-label text-label-sm text-burnished-brass hover:text-brass-soft transition-colors duration-state-change">
+            <span data-design-text-token="label-sm">Explore Anatomy →</span>
+          </a>
+        </div>
+      </footer>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const lenses = [
+        {
+          eyebrow: 'LENS 01 OF 06',
+          heading: 'Style',
+          p1: 'Style is usually the honest starting point, even when collectors try to talk themselves into specs first. Notice what makes you glance at your wrist twice—whether that is the quiet restraint of a slim ivory dress dial, the legible utility of a field watch, or a hand-poured resin piece you wear purely for color.',
+          p2: 'Both extremes belong in the same box. A prized heirloom rewards decades of familiarity, while a playful $20 quartz lets you test a bold case shape or dial texture tomorrow without hesitation.',
+          poleLeft: 'Play & Experimentation ($20 Quartz)',
+          poleRight: 'High Horology & Permanence',
+          dotPos: '50%'
+        },
+        {
+          eyebrow: 'LENS 02 OF 06',
+          heading: 'Mechanics',
+          p1: 'Choosing a movement is choosing how you want to interact with timekeeping. A grab-and-go quartz or solar watch asks nothing of you and stays accurate for years; a manual-wind caliber invites a quiet morning ritual of winding the crown.',
+          p2: 'Neither is morally superior. Many thoughtful collections pair a finely regulated mechanical piece with a dependable quartz beater that never misses a beat.',
+          poleLeft: 'Effortless Quartz & Solar',
+          poleRight: 'Hand-Wound & Mechanical Craft',
+          dotPos: '62%'
+        },
+        {
+          eyebrow: 'LENS 03 OF 06',
+          heading: 'Specs',
+          p1: 'Numbers on a spec sheet only matter once they meet your wrist. Lug-to-lug distance and case thickness shape daily comfort far more than case diameter alone, and sapphire crystal or 100m water resistance simply remove friction from wearing a watch often.',
+          p2: 'Use specs as guardrails rather than trophies—enough durability for how you actually live, without chasing depth ratings you will never need.',
+          poleLeft: 'Lightweight Daily Comfort',
+          poleRight: 'Overbuilt Tool Specifications',
+          dotPos: '38%'
+        },
+        {
+          eyebrow: 'LENS 04 OF 06',
+          heading: 'Quality',
+          p1: 'True quality shows up in quiet details: crisp hand edges under side light, aligned indices, a crown that screws down smoothly, and a dial that stays legible at an angle. You can feel it in the first five seconds on the wrist.',
+          p2: 'Good finishing exists at every tier—from an honest, cleanly printed vintage Timex to hand-beveled bridges—when the maker cared about proportion.',
+          poleLeft: 'Honest Everyday Utility',
+          poleRight: 'Artisanal Hand Finishing',
+          dotPos: '68%'
+        },
+        {
+          eyebrow: 'LENS 05 OF 06',
+          heading: 'Value',
+          p1: 'Value is simply understanding what you are paying for: original dial design, casework, movement architecture, heritage, or brand aura. Knowing the difference keeps you from paying heirloom prices for generic parts—or overlooking a modest gem.',
+          p2: 'A $20 watch that sparks genuine curiosity every time you put it on delivers better value than an expensive piece sitting untouched in a safe.',
+          poleLeft: 'Pure Joy per Dollar',
+          poleRight: 'Heritage & Provenance',
+          dotPos: '32%'
+        },
+        {
+          eyebrow: 'LENS 06 OF 06',
+          heading: 'Investment',
+          p1: 'Most watches are worn memories, not financial instruments. Treating every purchase as an asset can turn a personal hobby into a spreadsheet and make you hesitant to wear what you love.',
+          p2: 'If a piece holds its value, consider it a pleasant bonus; the real return is the quiet satisfaction of strapping on something that feels unmistakably yours.',
+          poleLeft: 'Worn Daily & Experimented With',
+          poleRight: 'Long-Term Store of Value',
+          dotPos: '28%'
+        }
+      ];
+
+      const tabs = Array.from(document.querySelectorAll('.lens-tab'));
+      const eyebrowEl = document.getElementById('lens-eyebrow');
+      const headingEl = document.getElementById('lens-heading');
+      const p1El = document.getElementById('lens-para-1');
+      const p2El = document.getElementById('lens-para-2');
+      const poleLeftEl = document.getElementById('pole-left');
+      const poleRightEl = document.getElementById('pole-right');
+      const dotEl = document.getElementById('spectrum-dot');
+      const trackEl = document.getElementById('spectrum-track');
+
+      function selectLens(idx) {
+        const l = lenses[idx];
+        eyebrowEl.textContent = l.eyebrow;
+        headingEl.textContent = l.heading;
+        p1El.textContent = l.p1;
+        p2El.textContent = l.p2;
+        poleLeftEl.textContent = l.poleLeft;
+        poleRightEl.textContent = l.poleRight;
+        dotEl.style.left = l.dotPos;
+
+        tabs.forEach(function (tab, i) {
+          const titleSpan = tab.querySelector('.lens-title');
+          if (i === idx) {
+            tab.setAttribute('aria-selected', 'true');
+            tab.classList.remove('border-transparent', 'hover:bg-walnut/20');
+            tab.classList.add('border-burnished-brass', 'bg-walnut/40');
+            if (titleSpan) {
+              titleSpan.classList.remove('text-sand');
+              titleSpan.classList.add('text-parchment');
+            }
+          } else {
+            tab.setAttribute('aria-selected', 'false');
+            tab.classList.remove('border-burnished-brass', 'bg-walnut/40');
+            tab.classList.add('border-transparent', 'hover:bg-walnut/20');
+            if (titleSpan) {
+              titleSpan.classList.remove('text-parchment');
+              titleSpan.classList.add('text-sand');
+            }
+          }
+        });
+      }
+
+      tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          selectLens(Number(tab.getAttribute('data-lens-index')));
+        });
+      });
+
+      if (trackEl) {
+        trackEl.addEventListener('click', function (e) {
+          const rect = trackEl.getBoundingClientRect();
+          const pct = Math.max(4, Math.min(96, ((e.clientX - rect.left) / rect.width) * 100));
+          dotEl.style.left = pct.toFixed(0) + '%';
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

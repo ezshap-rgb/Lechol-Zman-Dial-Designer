@@ -1,0 +1,649 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RB Atelier — Watch Builder</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'espresso': '#161210',
+        'walnut': '#211C1A',
+        'parchment': '#F0EAE1',
+        'sand': '#B5ABA0',
+        'burnished-brass': '#C89B3C',
+        'on-burnished-brass': '#161210',
+        'brass-soft': '#DEC394',
+        'primary': '#C89B3C',
+        'on-primary': '#161210',
+        'surface': '#161210',
+        'surface-container': '#211C1A',
+        'surface-container-high': '#342F2D',
+        'on-surface': '#F0EAE1',
+        'on-surface-variant': '#B5ABA0',
+        'outline': '#675D4D',
+        'outline-variant': '#372F22',
+      },
+      borderRadius: {
+        'none': '0px',
+        'xs': '2px',
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '48px',
+      },
+      fontFamily: {
+        'display': ['"Cormorant Garamond"', 'sans-serif'],
+        'headline': ['"Cormorant Garamond"', 'sans-serif'],
+        'title': ['"Cormorant Garamond"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Lato"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.15px', fontWeight: '500' }],
+        'headline-sm': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '500' }],
+        'title-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0.15px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.4px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.6px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '180ms',
+        'surface-enter': '320ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@400&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+
+    .atelier-scroll::-webkit-scrollbar { width: 5px; }
+    .atelier-scroll::-webkit-scrollbar-track { background: #211C1A; }
+    .atelier-scroll::-webkit-scrollbar-thumb { background: #372F22; border-radius: 9999px; }
+    .atelier-scroll::-webkit-scrollbar-thumb:hover { background: #675D4D; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-burnished-brass/30 selection:text-parchment">
+  <div class="min-h-[1024px] lg:h-[1024px] lg:overflow-hidden flex flex-col bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen|||lg:h-[1024px]===lg:h-[100vh]">
+
+    <!-- TOP NAVIGATION BAR (EXACT SAME AS PREVIOUS SCREENS) -->
+    <header class="shrink-0 z-40 bg-espresso/85 backdrop-blur-md border-b border-outline-variant/60">
+      <div class="max-w-full mx-auto px-gutter-lg md:px-page-margin h-14 flex items-center justify-between gap-gutter-lg">
+        <!-- Left: Minimalist RB Monogram -->
+        <a href="../mahogany-workbench/TheMahoganyWorkbench.html" aria-label="RB Atelier Home" class="inline-flex items-center gap-gutter-sm group">
+          <span class="w-8 h-8 rounded-full border border-burnished-brass/60 flex items-center justify-center bg-walnut/80 group-hover:border-burnished-brass transition-colors duration-state-change">
+            <span data-design-text-token="title-md" class="font-headline text-title-md text-parchment tracking-tight">RB</span>
+          </span>
+        </a>
+
+        <!-- Center: Primary Workbench Links -->
+        <nav aria-label="Primary Workbench" class="hidden md:flex items-center gap-gutter-lg">
+          <a href="../dial-studio/DialStudio.html" class="font-label text-label-lg text-parchment hover:text-brass-soft transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Dial Studio</span>
+          </a>
+          <span class="text-outline select-none" aria-hidden="true">·</span>
+          <a href="#watch-builder" aria-current="page" class="font-label text-label-lg text-burnished-brass border-b border-burnished-brass pb-0.5 transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Watch Builder</span>
+          </a>
+          <span class="text-outline select-none" aria-hidden="true">·</span>
+          <a href="../mahogany-workbench/TheMahoganyWorkbench.html#strap-lab" class="font-label text-label-lg text-parchment hover:text-brass-soft transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Strap Lab</span>
+          </a>
+        </nav>
+
+        <!-- Right: Secondary Library Links -->
+        <nav aria-label="Atelier Library" class="flex items-center gap-gutter-sm md:gap-gutter-md">
+          <a href="../mahogany-workbench/TheMahoganyWorkbench.html#the-atelier" class="font-label text-label-sm text-sand hover:text-parchment transition-colors duration-state-change">
+            <span data-design-text-token="label-sm">The Atelier</span>
+          </a>
+          <span class="text-outline-variant select-none" aria-hidden="true">·</span>
+          <a href="../watch-story-modal/WatchStoryModal.html" class="font-label text-label-sm text-sand hover:text-parchment transition-colors duration-state-change">
+            <span data-design-text-token="label-sm">On Watches</span>
+          </a>
+          <span class="text-outline-variant select-none" aria-hidden="true">·</span>
+          <a href="../collecting/Collecting.html" class="font-label text-label-sm text-sand hover:text-parchment transition-colors duration-state-change">
+            <span data-design-text-token="label-sm">Collecting</span>
+          </a>
+          <span class="text-outline-variant select-none" aria-hidden="true">·</span>
+          <a href="../anatomy/Anatomy.html" class="font-label text-label-sm text-sand hover:text-parchment transition-colors duration-state-change">
+            <span data-design-text-token="label-sm">Anatomy</span>
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <!-- STUDIO SUB-HEADER / ACTION BAR -->
+    <div class="shrink-0 h-11 bg-walnut border-b border-outline-variant/60 px-gutter-lg md:px-page-margin flex items-center justify-between gap-gutter-md">
+      <!-- Left: Editable Build Name + Spec Line -->
+      <div class="flex items-center gap-gutter-md min-w-0">
+        <input id="build-name-input" type="text" value="Midnight Violet — Build 02" aria-label="Watch Build Name" class="bg-transparent border-0 border-b border-transparent hover:border-outline-variant focus:border-burnished-brass focus:ring-0 px-0 py-0.5 font-headline text-title-md text-parchment w-52 sm:w-64 transition-colors duration-state-change">
+        <span id="build-spec-line" data-design-text-token="mono-sm" class="hidden sm:inline-block font-mono text-mono-sm text-sand tracking-wider">AI MOCKUP WORKBENCH · 4 ELEMENTS</span>
+      </div>
+
+      <!-- Right: Minimal Action Buttons -->
+      <div class="flex items-center gap-gutter-sm">
+        <button id="btn-save-build" type="button" class="px-gutter-sm py-1 rounded-sm font-label text-label-sm text-sand hover:text-parchment hover:bg-surface-container-high/50 transition-colors duration-state-change">
+          Save Build
+        </button>
+
+        <button id="btn-reload-mockup" type="button" class="px-gutter-sm py-1 rounded-sm font-label text-label-sm text-sand hover:text-parchment hover:bg-surface-container-high/50 transition-colors duration-state-change">
+          Reload External Mockup
+        </button>
+
+        <button id="btn-export-img" type="button" class="hidden sm:inline-block px-gutter-sm py-1 rounded-sm font-label text-label-sm text-sand hover:text-parchment hover:bg-surface-container-high/50 transition-colors duration-state-change">
+          Export Image
+        </button>
+
+        <a href="../mahogany-workbench/TheMahoganyWorkbench.html#strap-lab" class="ml-gutter-xs px-gutter-md py-1.5 rounded-sm bg-burnished-brass text-on-burnished-brass font-label text-label-sm hover:bg-brass-soft transition-colors duration-state-change whitespace-nowrap">
+          Send to Strap Lab →
+        </a>
+      </div>
+    </div>
+
+    <!-- MAIN WORKSPACE: TWO-COLUMN BENCH SPLIT -->
+    <main class="flex-1 min-h-0 flex flex-col lg:flex-row">
+
+      <!-- LEFT COLUMN (~66% width): THE AI MOCKUP & ASSEMBLY STAGE -->
+      <section aria-label="Photorealistic Watch Stage" class="relative w-full lg:w-[66%] flex-1 min-h-0 bg-espresso flex flex-col justify-between overflow-hidden">
+        <!-- Subtle Mahogany Workbench Backdrop -->
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrAJMtz_-YV6e_JV8m6wn096H4-sfufMTZSZ9HEKpIAgUlb-jZO58lJrWWVp-ldg1u4PR25X6aDn4DBQNlv24hvX_JNBJIpbVG13-77vQ-p8lB_6qpdjCok7ECs-LQNIoimV8rEC2UjnDR-ceir_wsmeE2bOJ2N41N7BAt6s6kcUwlzzcUNEpa1w-n05snWKhJg4rAvv1ILjNFLriE1nc1ZHUZSkPWV588Om_EMT6RN9gum9gDfORItHEy9sBli7_UtTr0pu" alt aria-hidden="true" class="absolute inset-0 w-full h-full object-cover object-center opacity-30 pointer-events-none select-none">
+        <!-- Espresso vignette + soft radial overhead bench-lamp glow -->
+        <div class="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_50%_48%,rgba(22,18,16,0.40)_0%,rgba(22,18,16,0.90)_72%)]"></div>
+        <div class="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_50%_48%,rgba(240,234,225,0.08)_0%,rgba(200,155,60,0.06)_28%,transparent_65%)]"></div>
+
+        <!-- Top Stage Bar: Live Hands Overlay Controls + Feature on Workbench -->
+        <div class="relative z-20 shrink-0 px-gutter-lg py-gutter-sm bg-espresso/75 backdrop-blur-md border-b border-outline-variant/50 flex flex-wrap items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm flex-wrap">
+            <label class="inline-flex items-center gap-1.5 cursor-pointer font-mono text-mono-sm text-burnished-brass">
+              <input id="chk-live-hands" type="checkbox" checked class="rounded-xs bg-espresso border-outline text-burnished-brass focus:ring-0">
+              <span>LIVE HANDS</span>
+            </label>
+            <select aria-label="Hand Style" class="bg-espresso border border-outline-variant rounded-xs px-gutter-xs py-0.5 font-mono text-[11px] text-parchment focus:border-burnished-brass focus:ring-0">
+              <option>Dauphine (Faceted)</option>
+              <option>Classic Baton</option>
+              <option>Cathedral Leaf</option>
+            </select>
+            <select aria-label="Hand Finish" class="bg-espresso border border-outline-variant rounded-xs px-gutter-xs py-0.5 font-mono text-[11px] text-parchment focus:border-burnished-brass focus:ring-0">
+              <option>Silver</option>
+              <option>Gold</option>
+              <option>Heat-Blued</option>
+            </select>
+            <span class="font-mono text-[11px] text-sand">10:10</span>
+          </div>
+
+          <button id="btn-feature-workbench" type="button" aria-pressed="false" class="px-gutter-sm py-1 rounded-full bg-walnut/80 border border-outline-variant/70 hover:border-burnished-brass font-mono text-[11px] text-sand hover:text-parchment transition-colors duration-state-change">
+            Feature on Workbench
+          </button>
+        </div>
+
+        <!-- Center Stage: AI Mockup / Reloaded External Render / Readiness Stage -->
+        <div class="relative z-10 flex-1 min-h-0 flex items-center justify-center p-gutter-xl">
+          <!-- Stage Card: Photorealistic Watch Stage (switches to rendered mockup when generated/reloaded) -->
+          <div id="stage-empty-card" class="w-full max-w-lg bg-walnut/85 backdrop-blur-md border border-outline-variant/70 rounded p-gutter-xl flex flex-col items-center text-center gap-gutter-md">
+            <span class="w-10 h-10 rounded-full border border-burnished-brass/60 bg-espresso/80 flex items-center justify-center text-burnished-brass">
+              <span class="material-symbols-outlined text-[20px]">watch</span>
+            </span>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-burnished-brass tracking-wider">PHOTOREALISTIC WATCH STAGE</span>
+              <h2 data-design-text-token="headline-sm" class="font-display text-headline-sm text-parchment">Source all 4 elements to render your AI mockup</h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-sand max-w-md">
+                Choose a source in each tab on the right, then generate directly via the in-page API—or export the package &amp; prompt for external rendering and paste the finished watch back here.
+              </p>
+            </div>
+
+            <!-- Live 4-Element Readiness Checklist -->
+            <div class="w-full grid grid-cols-4 gap-gutter-xs pt-gutter-xs">
+              <div id="stage-chip-dial" class="px-gutter-xs py-1.5 rounded-xs bg-espresso/80 border border-burnished-brass/70 font-mono text-[11px] text-parchment flex items-center justify-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-burnished-brass"></span>
+                <span>Dial</span>
+              </div>
+              <div id="stage-chip-case" class="px-gutter-xs py-1.5 rounded-xs bg-espresso/60 border border-outline-variant font-mono text-[11px] text-sand flex items-center justify-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full border border-outline"></span>
+                <span>Case</span>
+              </div>
+              <div id="stage-chip-hands" class="px-gutter-xs py-1.5 rounded-xs bg-espresso/80 border border-burnished-brass/70 font-mono text-[11px] text-parchment flex items-center justify-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-burnished-brass"></span>
+                <span>Hands</span>
+              </div>
+              <div id="stage-chip-strap" class="px-gutter-xs py-1.5 rounded-xs bg-espresso/60 border border-outline-variant font-mono text-[11px] text-sand flex items-center justify-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full border border-outline"></span>
+                <span>Strap</span>
+              </div>
+            </div>
+
+            <!-- Reload / Paste External Mockup Actions -->
+            <div class="flex flex-wrap items-center justify-center gap-gutter-sm pt-gutter-xs">
+              <button id="btn-stage-paste" type="button" class="px-gutter-md py-1.5 rounded-sm bg-espresso border border-outline-variant hover:border-burnished-brass font-label text-label-sm text-parchment transition-colors duration-state-change">
+                Paste Watch Image (Ctrl+V)
+              </button>
+              <button id="btn-stage-upload" type="button" class="px-gutter-md py-1.5 rounded-sm bg-espresso border border-outline-variant hover:border-burnished-brass font-label text-label-sm text-sand hover:text-parchment transition-colors duration-state-change">
+                Upload External Render
+              </button>
+            </div>
+          </div>
+
+          <!-- Rendered / Reloaded Watch Mockup View (shown once generated or pasted) -->
+          <div id="stage-rendered-view" hidden class="relative w-full max-w-[440px] aspect-square rounded-md overflow-hidden border border-burnished-brass/60 bg-walnut flex items-center justify-center">
+            <img id="stage-rendered-img" src="https://lh3.googleusercontent.com/aida/ALJJyrADco66QUOZV0r_DGBgMgYqXSQ0yc_Zu-l_guzwW0ePb34F6BEJGqnOuhi6Dh3No8ar45rW6-hi4tNIjcOII5gw4-hmQtv7dRRRKNqy5IDAFOR9Tj_ZDQM9Z7vA3Vjh_MWlq1k1tZ1Vuj4KAvKeXB9PwqVKZW4IY3EBYGKKFGJIa6ixSExViujGWfzj8oJAtm_1iUrAxMdA1Dk8s1KRAeYFozT7k6rnmmcjjll25k3TCSU86K7stu80NxnRzV0ldWUOWMGbnA" alt="AI generated watch mockup" class="w-full h-full object-cover">
+            <div class="absolute bottom-gutter-md left-gutter-md px-gutter-sm py-1 rounded-sm bg-espresso/85 border border-outline-variant/70">
+              <span id="stage-rendered-caption" class="font-mono text-[11px] text-parchment">AI MOCKUP · 1K STUDIO</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Bar: Comparison Strip + Floating View-Toggle Pill -->
+        <div class="relative z-20 shrink-0 px-gutter-lg py-gutter-sm bg-espresso/75 backdrop-blur-md border-t border-outline-variant/50 flex flex-wrap items-center justify-between gap-gutter-md">
+          <!-- Comparison Strip -->
+          <div class="flex items-center gap-gutter-sm">
+            <span class="font-mono text-[10px] text-sand tracking-wider">COMPARISON (2)</span>
+            <button type="button" data-compare-img="../../images/workbench_collector_matched.jpg" data-compare-cap="42MM · STRAIGHT-ON" class="compare-thumb w-9 h-9 rounded-xs overflow-hidden border border-burnished-brass">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrADco66QUOZV0r_DGBgMgYqXSQ0yc_Zu-l_guzwW0ePb34F6BEJGqnOuhi6Dh3No8ar45rW6-hi4tNIjcOII5gw4-hmQtv7dRRRKNqy5IDAFOR9Tj_ZDQM9Z7vA3Vjh_MWlq1k1tZ1Vuj4KAvKeXB9PwqVKZW4IY3EBYGKKFGJIa6ixSExViujGWfzj8oJAtm_1iUrAxMdA1Dk8s1KRAeYFozT7k6rnmmcjjll25k3TCSU86K7stu80NxnRzV0ldWUOWMGbnA" alt="42mm Watch" class="w-full h-full object-cover">
+            </button>
+            <button type="button" data-compare-img="../../images/story_on_wrist.jpg" data-compare-cap="42MM · ON WRIST" class="compare-thumb w-9 h-9 rounded-xs overflow-hidden border border-outline-variant hover:border-burnished-brass">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBAw4O-VmodAubJBTc9lLsP9iHd6Ff9l4hA2x-6GqiMf-2Vk_nWvv4-RJt2weAnfOxgxH2UVsn0QDuTmb2IO3bquKouYUrxdIoUhSgzcApjrFELzmdeJmlb6n0c4P1PX522_veQl0seiL_OzXvjsLzJNL48JZbDP8tvrJKNICUf63QdY1y41kvmOK7siMKXPYZ-kjIAsTf3abUBStQs60jyrScFYKHFowrgsmwYEuqJYfqORngfbDEdxw" alt="42mm On Wrist" class="w-full h-full object-cover">
+            </button>
+          </div>
+
+          <!-- Viewpoint Pill -->
+          <div role="tablist" aria-label="Mockup View Mode" class="flex items-center gap-gutter-md">
+            <button type="button" role="tab" aria-selected="true" data-view="straight" class="view-mode-btn font-label text-label-sm text-burnished-brass transition-colors duration-state-change whitespace-nowrap">Straight-On</button>
+            <span class="text-outline-variant select-none" aria-hidden="true">·</span>
+            <button type="button" role="tab" aria-selected="false" data-view="table" class="view-mode-btn font-label text-label-sm text-sand hover:text-parchment transition-colors duration-state-change whitespace-nowrap">On Table (Mahogany)</button>
+            <span class="text-outline-variant select-none" aria-hidden="true">·</span>
+            <button type="button" role="tab" aria-selected="false" data-view="wrist" class="view-mode-btn font-label text-label-sm text-sand hover:text-parchment transition-colors duration-state-change whitespace-nowrap">On Wrist</button>
+            <span class="text-outline-variant select-none" aria-hidden="true">·</span>
+            <button type="button" role="tab" aria-selected="false" data-view="ai" class="view-mode-btn font-label text-label-sm text-sand hover:text-parchment transition-colors duration-state-change whitespace-nowrap">AI Render</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN (~34% width): ELEMENT SOURCE PICKER & AI MOCKUP EXECUTION -->
+      <aside aria-label="Element Sources and AI Mockup Controls" class="w-full lg:w-[34%] bg-walnut border-t lg:border-t-0 lg:border-l border-outline-variant/60 flex flex-col min-h-0">
+
+        <!-- 4-Tab Bar with Source-Chosen Status Dots -->
+        <div role="tablist" aria-label="Element Source Tabs" class="shrink-0 grid grid-cols-4 border-b border-outline-variant/60 bg-espresso/40">
+          <button type="button" role="tab" aria-selected="true" data-comp-tab="dial" class="comp-tab py-3 font-label text-label-sm text-burnished-brass border-b-2 border-burnished-brass inline-flex items-center justify-center gap-1.5 transition-colors duration-state-change">
+            <span id="dot-tab-dial" class="w-2 h-2 rounded-full bg-burnished-brass" title="Source selected"></span>
+            <span>Dial</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-comp-tab="case" class="comp-tab py-3 font-label text-label-sm text-sand hover:text-parchment border-b-2 border-transparent inline-flex items-center justify-center gap-1.5 transition-colors duration-state-change">
+            <span id="dot-tab-case" class="w-2 h-2 rounded-full border border-outline" title="Source needed"></span>
+            <span>Case</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-comp-tab="hands" class="comp-tab py-3 font-label text-label-sm text-sand hover:text-parchment border-b-2 border-transparent inline-flex items-center justify-center gap-1.5 transition-colors duration-state-change">
+            <span id="dot-tab-hands" class="w-2 h-2 rounded-full bg-burnished-brass" title="Source selected"></span>
+            <span>Hands</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-comp-tab="strap" class="comp-tab py-3 font-label text-label-sm text-sand hover:text-parchment border-b-2 border-transparent inline-flex items-center justify-center gap-1.5 transition-colors duration-state-change">
+            <span id="dot-tab-strap" class="w-2 h-2 rounded-full border border-outline" title="Source needed"></span>
+            <span>Strap</span>
+          </button>
+        </div>
+
+        <!-- Scrollable Element Source Panel -->
+        <div class="flex-1 min-h-0 overflow-y-auto atelier-scroll p-gutter-lg flex flex-col gap-gutter-md">
+
+          <!-- TAB 1: DIAL SOURCE -->
+          <div id="comp-panel-dial" class="comp-panel flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-sand">1. DIAL ARTWORK SOURCE</span>
+              <span class="font-mono text-[11px] text-burnished-brass">● Sourced</span>
+            </div>
+
+            <!-- Source Options: Live Studio / Saved / Google Image Search + Paste -->
+            <div class="flex flex-col gap-gutter-xs">
+              <button type="button" data-source-el="dial" data-source-label="Live Dial Studio (28.5mm)" class="source-opt-btn p-gutter-sm rounded-sm bg-espresso border border-burnished-brass text-left flex items-center justify-between">
+                <div>
+                  <span class="font-label text-label-sm text-parchment block">Use Live Dial Studio</span>
+                  <span class="font-mono text-[11px] text-sand">Auto-synced · Untitled Draft 04 (28.5mm)</span>
+                </div>
+                <span class="font-mono text-[11px] text-burnished-brass">ACTIVE</span>
+              </button>
+
+              <div class="grid grid-cols-2 gap-gutter-xs pt-gutter-xs">
+                <button type="button" data-source-el="dial" data-source-label="Uploaded / Pasted Dial" class="source-opt-btn px-gutter-sm py-2 rounded-sm bg-espresso/60 border border-outline-variant hover:border-burnished-brass font-mono text-[11px] text-sand hover:text-parchment text-center">
+                  Upload / Paste (Ctrl+V)
+                </button>
+                <button type="button" data-source-el="dial" data-source-label="Google Image Search" class="source-opt-btn px-gutter-sm py-2 rounded-sm bg-espresso/60 border border-outline-variant hover:border-burnished-brass font-mono text-[11px] text-sand hover:text-parchment text-center">
+                  Google Image Search ↗
+                </button>
+              </div>
+            </div>
+
+            <!-- Saved Dial Library -->
+            <div class="flex flex-col gap-gutter-xs border-t border-outline-variant/60 pt-gutter-md">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-sand">OR PICK SAVED DIAL</span>
+              <div class="grid grid-cols-2 gap-gutter-sm">
+                <button type="button" data-source-el="dial" data-source-label="Saved: Midnight Violet" class="source-opt-btn p-gutter-sm rounded-sm bg-espresso border border-outline-variant hover:border-burnished-brass flex flex-col gap-gutter-xs text-left">
+                  <span class="w-8 h-8 rounded-full border border-outline-variant" style="background:#2A1F33;"></span>
+                  <span class="font-label text-label-sm text-parchment">Midnight Violet</span>
+                </button>
+                <button type="button" data-source-el="dial" data-source-label="Saved: Aluma Ochre" class="source-opt-btn p-gutter-sm rounded-sm bg-espresso border border-outline-variant hover:border-burnished-brass flex flex-col gap-gutter-xs text-left">
+                  <span class="w-8 h-8 rounded-full border border-outline-variant" style="background:#B5893A;"></span>
+                  <span class="font-label text-label-sm text-parchment">Aluma Ruth Ochre</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 2: CASE SOURCE -->
+          <div id="comp-panel-case" class="comp-panel flex flex-col gap-gutter-md" hidden>
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-sand">2. CASE &amp; BEZEL SOURCE</span>
+              <span id="status-txt-case" class="font-mono text-[11px] text-sand">○ Needs Source</span>
+            </div>
+
+            <!-- Upload / Paste / Google Image Search -->
+            <div class="grid grid-cols-2 gap-gutter-xs">
+              <button type="button" data-source-el="case" data-source-label="Uploaded Case Photo" class="source-opt-btn px-gutter-sm py-2 rounded-sm bg-espresso border border-outline-variant hover:border-burnished-brass font-mono text-[11px] text-parchment text-center">
+                Upload / Paste (Ctrl+V)
+              </button>
+              <button type="button" data-source-el="case" data-source-label="Google Image Search: Watch Case" class="source-opt-btn px-gutter-sm py-2 rounded-sm bg-espresso border border-outline-variant hover:border-burnished-brass font-mono text-[11px] text-burnished-brass text-center">
+                Google Image Search ↗
+              </button>
+            </div>
+
+            <p class="font-body text-body-sm text-sand">
+              No cropping needed—AI blends case lighting and crystal reflections automatically.
+            </p>
+
+            <!-- Saved Case Library -->
+            <div class="flex flex-col gap-gutter-xs border-t border-outline-variant/60 pt-gutter-md">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-sand">SAVED CASE REFERENCES</span>
+              <div class="grid grid-cols-2 gap-gutter-sm">
+                <button type="button" data-source-el="case" data-source-label="Saved: 39mm Brushed 316L" class="source-opt-btn p-gutter-sm rounded-sm bg-espresso border border-outline-variant hover:border-burnished-brass flex flex-col gap-gutter-xs text-left">
+                  <span class="font-label text-label-sm text-parchment">Classic Dress</span>
+                  <span class="font-mono text-[11px] text-sand">39mm · Brushed 316L</span>
+                </button>
+                <button type="button" data-source-el="case" data-source-label="Saved: 38mm Burnished Brass" class="source-opt-btn p-gutter-sm rounded-sm bg-espresso border border-outline-variant hover:border-burnished-brass flex flex-col gap-gutter-xs text-left">
+                  <span class="font-label text-label-sm text-parchment">Burnished Brass</span>
+                  <span class="font-mono text-[11px] text-sand">38mm · Satin Bronze</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 3: HANDS SOURCE -->
+          <div id="comp-panel-hands" class="comp-panel flex flex-col gap-gutter-md" hidden>
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-sand">3. WATCH HANDS SOURCE</span>
+              <span class="font-mono text-[11px] text-burnished-brass">● Sourced</span>
+            </div>
+
+            <button type="button" data-source-el="hands" data-source-label="Leave Clear for Live Hands" class="source-opt-btn p-gutter-sm rounded-sm bg-espresso border border-burnished-brass text-left flex items-center justify-between">
+              <div>
+                <span class="font-label text-label-sm text-parchment block">Leave Clear for Live Hands</span>
+                <span class="font-mono text-[11px] text-sand">Overlays crisp Dauphine / Baton hands post-render</span>
+              </div>
+              <span class="font-mono text-[11px] text-burnished-brass">ACTIVE</span>
+            </button>
+
+            <div class="grid grid-cols-2 gap-gutter-xs">
+              <button type="button" data-source-el="hands" data-source-label="Cloned Hands Reference" class="source-opt-btn px-gutter-sm py-2 rounded-sm bg-espresso/60 border border-outline-variant hover:border-burnished-brass font-mono text-[11px] text-sand hover:text-parchment text-center">
+                Upload / Paste Reference
+              </button>
+              <button type="button" data-source-el="hands" data-source-label="Google Image Search: Watch Hands" class="source-opt-btn px-gutter-sm py-2 rounded-sm bg-espresso/60 border border-outline-variant hover:border-burnished-brass font-mono text-[11px] text-sand hover:text-parchment text-center">
+                Google Image Search ↗
+              </button>
+            </div>
+          </div>
+
+          <!-- TAB 4: STRAP SOURCE -->
+          <div id="comp-panel-strap" class="comp-panel flex flex-col gap-gutter-md" hidden>
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-sand">4. BAND / STRAP SOURCE</span>
+              <span id="status-txt-strap" class="font-mono text-[11px] text-sand">○ Needs Source</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-gutter-xs">
+              <button type="button" data-source-el="strap" data-source-label="Uploaded Strap Photo" class="source-opt-btn px-gutter-sm py-2 rounded-sm bg-espresso border border-outline-variant hover:border-burnished-brass font-mono text-[11px] text-parchment text-center">
+                Upload / Paste (Ctrl+V)
+              </button>
+              <button type="button" data-source-el="strap" data-source-label="Google Image Search: Watch Strap" class="source-opt-btn px-gutter-sm py-2 rounded-sm bg-espresso border border-outline-variant hover:border-burnished-brass font-mono text-[11px] text-burnished-brass text-center">
+                Google Image Search ↗
+              </button>
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs border-t border-outline-variant/60 pt-gutter-md">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-sand">SAVED STRAP PAIRINGS</span>
+              <div class="grid grid-cols-2 gap-gutter-sm">
+                <button type="button" data-source-el="strap" data-source-label="Saved: Espresso Calfskin" class="source-opt-btn p-gutter-sm rounded-sm bg-espresso border border-outline-variant hover:border-burnished-brass flex flex-col gap-gutter-xs text-left">
+                  <div class="w-full h-5 rounded-xs" style="background:#4A2C1D;"></div>
+                  <span class="font-label text-label-sm text-parchment">Espresso Calfskin</span>
+                </button>
+                <button type="button" data-source-el="strap" data-source-label="Saved: Ochre Suede" class="source-opt-btn p-gutter-sm rounded-sm bg-espresso border border-outline-variant hover:border-burnished-brass flex flex-col gap-gutter-xs text-left">
+                  <div class="w-full h-5 rounded-xs" style="background:#A4743B;"></div>
+                  <span class="font-label text-label-sm text-parchment">Ochre Suede</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pinned Bottom AI Mockup & External Package Footer -->
+        <div class="shrink-0 border-t border-outline-variant/60 bg-espresso/60 p-gutter-md flex flex-col gap-gutter-sm">
+          <!-- Viewpoint & Resolution Row -->
+          <div class="grid grid-cols-2 gap-gutter-xs">
+            <select aria-label="Viewpoint" class="bg-espresso border border-outline-variant rounded-xs px-gutter-xs py-1 font-mono text-[11px] text-parchment focus:border-burnished-brass focus:ring-0">
+              <option>View: Front</option>
+              <option>View: 3/4 Angle</option>
+              <option>View: On-Wrist</option>
+            </select>
+            <select aria-label="Backdrop &amp; Resolution" class="bg-espresso border border-outline-variant rounded-xs px-gutter-xs py-1 font-mono text-[11px] text-parchment focus:border-burnished-brass focus:ring-0">
+              <option>Mahogany · 1K</option>
+              <option>Dark Studio · 2K HD</option>
+              <option>White Studio · 1K</option>
+            </select>
+          </div>
+
+          <input type="text" placeholder="Optional prompt notes (e.g., brushed lugs, domed crystal)" class="bg-espresso border border-outline-variant rounded-xs px-gutter-sm py-1 font-body text-body-sm text-parchment placeholder:text-sand/60 focus:border-burnished-brass focus:ring-0">
+
+          <!-- Readiness & Execution Buttons -->
+          <div class="flex items-center justify-between">
+            <span id="readiness-label" class="font-mono text-[11px] text-sand">2 / 4 ELEMENTS SOURCED</span>
+            <span class="font-mono text-[10px] text-sand/80">Choose all 4 to render</span>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <button id="btn-run-ai-mockup" type="button" disabled class="w-full py-2 rounded-sm bg-burnished-brass/30 text-sand/70 cursor-not-allowed font-label text-label-sm transition-colors duration-state-change">
+              Generate AI Mockup (In-Page API)
+            </button>
+            <button id="btn-prep-external" type="button" disabled class="w-full py-1.5 rounded-sm bg-espresso border border-outline-variant text-sand/60 cursor-not-allowed font-mono text-[11px] transition-colors duration-state-change">
+              Prepare External Package &amp; Prompt
+            </button>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script data-stitch-original-script="4f948f01d2823e1e===../../images/workbench_collector_matched.jpg|||9d50c730d831ba2a===../../images/workbench_scene_2_movement.jpg|||9d50c730d831ba2a===../../images/workbench_scene_2_movement.jpg">
+    (function () {
+      const sourced = {
+        dial: true,
+        case: false,
+        hands: true,
+        strap: false
+      };
+
+      const compTabs = Array.from(document.querySelectorAll('.comp-tab'));
+      const compPanels = Array.from(document.querySelectorAll('.comp-panel'));
+      compTabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          const target = tab.getAttribute('data-comp-tab');
+          compTabs.forEach(function (t) {
+            const active = t.getAttribute('data-comp-tab') === target;
+            t.setAttribute('aria-selected', active ? 'true' : 'false');
+            t.classList.toggle('text-burnished-brass', active);
+            t.classList.toggle('border-burnished-brass', active);
+            t.classList.toggle('text-sand', !active);
+            t.classList.toggle('border-transparent', !active);
+          });
+          compPanels.forEach(function (p) {
+            if (p.id === 'comp-panel-' + target) p.removeAttribute('hidden');
+            else p.setAttribute('hidden', '');
+          });
+        });
+      });
+
+      function updateReadiness() {
+        const keys = ['dial', 'case', 'hands', 'strap'];
+        let count = 0;
+        keys.forEach(function (k) {
+          const isReady = sourced[k];
+          if (isReady) count++;
+
+          // Tab dot
+          const dot = document.getElementById('dot-tab-' + k);
+          if (dot) {
+            dot.classList.toggle('bg-burnished-brass', isReady);
+            dot.classList.toggle('border', !isReady);
+            dot.classList.toggle('border-outline', !isReady);
+          }
+
+          // Stage readiness chip
+          const chip = document.getElementById('stage-chip-' + k);
+          if (chip) {
+            const chipDot = chip.querySelector('span:first-child');
+            chip.classList.toggle('border-burnished-brass/70', isReady);
+            chip.classList.toggle('text-parchment', isReady);
+            chip.classList.toggle('border-outline-variant', !isReady);
+            chip.classList.toggle('text-sand', !isReady);
+            if (chipDot) {
+              chipDot.classList.toggle('bg-burnished-brass', isReady);
+              chipDot.classList.toggle('border', !isReady);
+              chipDot.classList.toggle('border-outline', !isReady);
+            }
+          }
+
+          const statusTxt = document.getElementById('status-txt-' + k);
+          if (statusTxt) {
+            statusTxt.textContent = isReady ? '● Sourced' : '○ Needs Source';
+            statusTxt.classList.toggle('text-burnished-brass', isReady);
+            statusTxt.classList.toggle('text-sand', !isReady);
+          }
+        });
+
+        const allReady = count === 4;
+        const label = document.getElementById('readiness-label');
+        label.textContent = allReady ? '4 / 4 READY FOR AI MOCKUP' : (count + ' / 4 ELEMENTS SOURCED');
+        label.classList.toggle('text-burnished-brass', allReady);
+        label.classList.toggle('text-sand', !allReady);
+
+        const aiBtn = document.getElementById('btn-run-ai-mockup');
+        const extBtn = document.getElementById('btn-prep-external');
+        aiBtn.disabled = !allReady;
+        extBtn.disabled = !allReady;
+
+        if (allReady) {
+          aiBtn.classList.remove('bg-burnished-brass/30', 'text-sand/70', 'cursor-not-allowed');
+          aiBtn.classList.add('bg-burnished-brass', 'text-on-burnished-brass', 'hover:bg-brass-soft');
+          extBtn.classList.remove('text-sand/60', 'cursor-not-allowed');
+          extBtn.classList.add('text-parchment', 'hover:border-burnished-brass');
+        }
+      }
+
+      document.querySelectorAll('.source-opt-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const el = btn.getAttribute('data-source-el');
+          if (!el) return;
+          sourced[el] = true;
+          document.querySelectorAll('.source-opt-btn[data-source-el="' + el + '"]').forEach(function (b) {
+            b.classList.toggle('border-burnished-brass', b === btn);
+            b.classList.toggle('border-outline-variant', b !== btn);
+          });
+          updateReadiness();
+        });
+      });
+
+      const emptyCard = document.getElementById('stage-empty-card');
+      const renderedView = document.getElementById('stage-rendered-view');
+      const renderedImg = document.getElementById('stage-rendered-img');
+      const renderedCap = document.getElementById('stage-rendered-caption');
+
+      function showMockup(src, cap) {
+        emptyCard.setAttribute('hidden', '');
+        renderedView.removeAttribute('hidden');
+        renderedImg.src = src;
+        renderedCap.textContent = cap;
+      }
+
+      document.getElementById('btn-run-ai-mockup').addEventListener('click', function () {
+        showMockup('https://lh3.googleusercontent.com/aida/ALJJyrADco66QUOZV0r_DGBgMgYqXSQ0yc_Zu-l_guzwW0ePb34F6BEJGqnOuhi6Dh3No8ar45rW6-hi4tNIjcOII5gw4-hmQtv7dRRRKNqy5IDAFOR9Tj_ZDQM9Z7vA3Vjh_MWlq1k1tZ1Vuj4KAvKeXB9PwqVKZW4IY3EBYGKKFGJIa6ixSExViujGWfzj8oJAtm_1iUrAxMdA1Dk8s1KRAeYFozT7k6rnmmcjjll25k3TCSU86K7stu80NxnRzV0ldWUOWMGbnA', 'AI MOCKUP · IN-PAGE API (1K)');
+      });
+
+      document.getElementById('btn-stage-paste').addEventListener('click', function () {
+        showMockup('https://lh3.googleusercontent.com/aida/ALJJyrB9lkZwCdqOQG0S2gcGxTvVxLfnuw95v-74U1pqlLrErE2orj63n9pQDJx0erWOmb4H-NvhyQ-3_zAhbj4la77L9k0_9pq9UQw7_UNdmxrnmyz0Qr1-deYkYOgqx_d-dl9HxynHKmlY1S-M-oj2Ub_r4FhvJOg5_zdPfxTKKrJEHCp10vcBYZf9Y6ykE2ObRHSvVFt3vYp4QuP-qK8jYXsZN07SIZw3jSOoc22hFMYORV2Wh_USARgGLKwjqh4EtWiBWpjj', 'RELOADED EXTERNAL MOCKUP');
+      });
+
+      document.getElementById('btn-reload-mockup').addEventListener('click', function () {
+        showMockup('https://lh3.googleusercontent.com/aida/ALJJyrB9lkZwCdqOQG0S2gcGxTvVxLfnuw95v-74U1pqlLrErE2orj63n9pQDJx0erWOmb4H-NvhyQ-3_zAhbj4la77L9k0_9pq9UQw7_UNdmxrnmyz0Qr1-deYkYOgqx_d-dl9HxynHKmlY1S-M-oj2Ub_r4FhvJOg5_zdPfxTKKrJEHCp10vcBYZf9Y6ykE2ObRHSvVFt3vYp4QuP-qK8jYXsZN07SIZw3jSOoc22hFMYORV2Wh_USARgGLKwjqh4EtWiBWpjj', 'RELOADED EXTERNAL MOCKUP');
+      });
+
+      document.querySelectorAll('.compare-thumb').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          showMockup(btn.getAttribute('data-compare-img'), btn.getAttribute('data-compare-cap'));
+        });
+      });
+
+      // Feature on Workbench toggle
+      const featBtn = document.getElementById('btn-feature-workbench');
+      featBtn.addEventListener('click', function () {
+        const active = featBtn.getAttribute('aria-pressed') === 'true';
+        featBtn.setAttribute('aria-pressed', active ? 'false' : 'true');
+        featBtn.textContent = active ? 'Feature on Workbench' : '★ Featured on Workbench';
+        featBtn.classList.toggle('text-burnished-brass', !active);
+        featBtn.classList.toggle('border-burnished-brass', !active);
+        featBtn.classList.toggle('text-sand', active);
+      });
+
+      updateReadiness();
+    })();
+  </script>
+
+
+</body></html>

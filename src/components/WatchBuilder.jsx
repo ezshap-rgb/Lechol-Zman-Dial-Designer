@@ -1,19 +1,16 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import {
-  Sparkles,
   Upload,
   Clipboard,
   Search,
   Download,
   Copy,
-  Clock,
   Watch,
   Trash2,
   X,
   RefreshCw,
   Check,
   AlertCircle,
-  Settings,
   Package,
   Wand2,
   Crosshair,
@@ -35,6 +32,7 @@ import {
   composeWatchWithGeminiApi,
   cloneHandsWithGeminiVision
 } from '../utils/watchComposer.js';
+import { resolveAtelierImage } from '../data/atelierAssets.js';
 
 const STAGE_SIZE = 1024;
 
@@ -72,7 +70,7 @@ const copyTextSafe = async (text) => {
       await navigator.clipboard.writeText(text);
       return true;
     } catch {
-      // fall through to textarea fallback
+      // fall through
     }
   }
   try {
@@ -118,7 +116,7 @@ const triggerDownload = (dataUrl, filename) => {
   document.body.removeChild(link);
 };
 
-// Reusable compact reference slot card
+// Reusable RB Atelier Reference Slot Card
 const ReferenceSlotCard = ({
   title,
   badge,
@@ -146,17 +144,17 @@ const ReferenceSlotCard = ({
   return (
     <div
       onClick={() => onSetPasteTarget?.()}
-      className={`rounded-xl border p-2 transition-all bg-slate-50/70 space-y-1.5 ${
-        activePasteTarget ? 'border-orange-400 ring-1 ring-orange-200 bg-orange-50/20' : 'border-slate-200'
+      className={`rounded-sm border p-3 transition-colors bg-espresso/70 space-y-2.5 ${
+        activePasteTarget ? 'border-burnished-brass' : 'border-outline-variant'
       }`}
     >
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-1.5 min-w-0">
-          <span className="text-[9px] font-black uppercase tracking-wider text-slate-700 truncate">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="font-mono text-[11px] text-parchment truncate uppercase">
             {title}
           </span>
           {badge && (
-            <span className="text-[7px] font-bold uppercase px-1.5 py-px rounded-full bg-slate-200 text-slate-600 shrink-0">
+            <span className="font-mono text-[9px] uppercase px-1.5 py-0.5 rounded-xs bg-walnut border border-outline-variant text-sand shrink-0">
               {badge}
             </span>
           )}
@@ -168,33 +166,33 @@ const ReferenceSlotCard = ({
               e.stopPropagation();
               onClear();
             }}
-            className="text-slate-400 hover:text-red-500 p-0.5 rounded"
+            className="text-sand hover:text-red-300 p-0.5 rounded"
             title="Clear image"
           >
-            <X size={11} />
+            <X size={12} />
           </button>
         )}
       </div>
 
-      <div className="flex items-center gap-2">
-        <div className="w-12 h-12 rounded-lg border border-slate-200 bg-white overflow-hidden flex items-center justify-center shrink-0">
+      <div className="flex items-center gap-3">
+        <div className="w-14 h-14 rounded-sm border border-outline-variant bg-espresso overflow-hidden flex items-center justify-center shrink-0">
           {dataUrl ? (
             <img src={dataUrl} alt={title} className="w-full h-full object-contain" />
           ) : (
-            <Upload size={14} className="text-slate-300" />
+            <Upload size={15} className="text-outline" />
           )}
         </div>
-        <div className="flex-1 min-w-0 space-y-1">
-          <div className="flex flex-wrap gap-1">
+        <div className="flex-1 min-w-0 space-y-1.5">
+          <div className="flex flex-wrap gap-1.5">
             <button
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
                 inputRef.current?.click();
               }}
-              className="flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-white border border-slate-300 hover:bg-slate-100 text-[8px] font-bold text-slate-700"
+              className="flex items-center gap-1 px-2 py-1 rounded-xs bg-walnut border border-outline-variant hover:border-burnished-brass font-mono text-[10px] text-parchment transition-colors"
             >
-              <Upload size={9} /> Upload
+              <Upload size={10} /> Upload
             </button>
             <button
               type="button"
@@ -202,10 +200,10 @@ const ReferenceSlotCard = ({
                 e.stopPropagation();
                 onPaste?.();
               }}
-              className="flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-orange-50 border border-orange-300 hover:bg-orange-100 text-[8px] font-bold text-orange-700"
+              className="flex items-center gap-1 px-2 py-1 rounded-xs bg-walnut border border-burnished-brass/60 hover:border-burnished-brass font-mono text-[10px] text-burnished-brass transition-colors"
               title="Paste image from clipboard (Ctrl+V)"
             >
-              <Clipboard size={9} /> Paste
+              <Clipboard size={10} /> Paste
             </button>
             <button
               type="button"
@@ -213,13 +211,13 @@ const ReferenceSlotCard = ({
                 e.stopPropagation();
                 openGoogleSearch();
               }}
-              className="flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[8px] font-bold text-white"
+              className="flex items-center gap-1 px-2 py-1 rounded-xs bg-espresso border border-outline-variant hover:border-burnished-brass font-mono text-[10px] text-sand hover:text-parchment transition-colors"
               title="Search Google Images in a new tab"
             >
-              <Search size={9} /> <ExternalLink size={8} />
+              <Search size={10} /> <ExternalLink size={9} />
             </button>
           </div>
-          {hint && <p className="text-[7.5px] text-slate-400 leading-tight truncate">{hint}</p>}
+          {hint && <p className="font-body text-[11px] text-sand leading-snug">{hint}</p>}
           {dataUrl && onExtraAction && (
             <button
               type="button"
@@ -228,12 +226,12 @@ const ReferenceSlotCard = ({
                 e.stopPropagation();
                 onExtraAction();
               }}
-              className="flex items-center gap-1 text-[7.5px] font-black uppercase text-orange-600 hover:text-orange-700 disabled:opacity-40"
+              className="flex items-center gap-1 font-mono text-[10px] uppercase text-burnished-brass hover:text-brass-soft disabled:opacity-40"
             >
               {extraActionLoading ? (
-                <RefreshCw size={9} className="animate-spin" />
+                <RefreshCw size={10} className="animate-spin" />
               ) : (
-                <Wand2 size={9} />
+                <Wand2 size={10} />
               )}
               <span>{extraActionLabel}</span>
             </button>
@@ -260,6 +258,9 @@ const ReferenceSlotCard = ({
 };
 
 export const WatchBuilder = ({
+  isVisible = true,
+  activeMode = 'full', // 'full' | 'band-swap'
+  onNavigate,
   layers,
   dialSettings,
   customMarkerImg,
@@ -272,15 +273,32 @@ export const WatchBuilder = ({
   onDeleteRender,
   onOpenAiSettings,
   geminiConfigured = false,
-  onCaptureQuickPreview
+  onCaptureQuickPreview,
+  workbenchBackdropSrc = ''
 }) => {
   // Composer mode & scene state
-  const [builderMode, setBuilderMode] = useState('full'); // 'full' | 'band-swap'
-  const [viewpoint, setViewpoint] = useState('front'); // 'front' | 'angle' | 'wrist'
-  const [backdrop, setBackdrop] = useState('white'); // 'white' | 'dark' | 'wood'
-  const [imageSize, setImageSize] = useState('1K'); // STRICT DEFAULT: '1K' (low API usage)
+  const [builderMode, setBuilderMode] = useState(activeMode);
+  const [buildName, setBuildName] = useState('Midnight Violet — Build 02');
+  const [viewpoint, setViewpoint] = useState(activeMode === 'band-swap' ? 'wrist' : 'front');
+  const [backdrop, setBackdrop] = useState('wood');
+  const [imageSize, setImageSize] = useState('1K');
   const [renderWithoutHands, setRenderWithoutHands] = useState(true);
   const [customNotes, setCustomNotes] = useState('');
+  const [strapGridMode, setStrapGridMode] = useState(false);
+
+  // Active right-panel element tab
+  const [fullTab, setFullTab] = useState('dial'); // 'dial' | 'case' | 'hands' | 'strap'
+  const [strapTab, setStrapTab] = useState('watch'); // 'watch' | 'strap'
+
+  const hasEnteredStrapRef = useRef(false);
+
+  useEffect(() => {
+    setBuilderMode(activeMode);
+    if (activeMode === 'band-swap' && !hasEnteredStrapRef.current) {
+      hasEnteredStrapRef.current = true;
+      setViewpoint('wrist');
+    }
+  }, [activeMode]);
 
   // Reference slot images
   const [useLiveDial, setUseLiveDial] = useState(true);
@@ -294,7 +312,7 @@ export const WatchBuilder = ({
   const [myWatchUrl, setMyWatchUrl] = useState(null);
   const [candidateBandUrl, setCandidateBandUrl] = useState(null);
 
-  // Active paste target ('stage' | 'dial' | 'case' | 'band' | 'hands' | 'myWatch' | 'newBand')
+  // Active paste target
   const [pasteTarget, setPasteTarget] = useState('stage');
 
   // Stage Watch image & Live Hands overlay
@@ -307,7 +325,7 @@ export const WatchBuilder = ({
   const [handStyleId, setHandStyleId] = useState('dauphine');
   const [handFinishId, setHandFinishId] = useState('silver');
   const [secondHandColor, setSecondHandColor] = useState('#D32F2F');
-  const [timeMinutes, setTimeMinutes] = useState(610); // 10:10
+  const [timeMinutes, setTimeMinutes] = useState(610);
   const [liveClock, setLiveClock] = useState(false);
   const [liveTick, setLiveTick] = useState(0);
   const [pinionX, setPinionX] = useState(512);
@@ -380,10 +398,10 @@ export const WatchBuilder = ({
 
   // Live clock ticking interval
   useEffect(() => {
-    if (!showLiveHands || !liveClock) return;
+    if (!isVisible || !showLiveHands || !liveClock) return;
     const timer = setInterval(() => setLiveTick((t) => t + 1), 1000);
     return () => clearInterval(timer);
-  }, [showLiveHands, liveClock]);
+  }, [isVisible, showLiveHands, liveClock]);
 
   // Draw the Watch Stage Canvas (AI/pasted watch image + Live Hands + Crystal Sheen)
   const renderStageToCanvas = useCallback(
@@ -403,7 +421,7 @@ export const WatchBuilder = ({
         const dh = ih * fit;
         ctx.drawImage(stageImg, (STAGE_SIZE - dw) / 2, (STAGE_SIZE - dh) / 2, dw, dh);
       } else {
-        ctx.fillStyle = '#1e293b';
+        ctx.fillStyle = '#161210';
         ctx.fillRect(0, 0, STAGE_SIZE, STAGE_SIZE);
       }
 
@@ -448,7 +466,7 @@ export const WatchBuilder = ({
   useEffect(() => {
     if (!stageCanvasRef.current) return;
     renderStageToCanvas(stageCanvasRef.current, STAGE_SIZE);
-  }, [renderStageToCanvas, liveTick]);
+  }, [renderStageToCanvas, liveTick, strapGridMode, isVisible]);
 
   // Apply an image data URL to whichever slot is targeted
   const applyImageToSlot = useCallback(
@@ -475,15 +493,15 @@ export const WatchBuilder = ({
       } else if (target === 'cloneHands') {
         setClonePhotoUrl(dataUrl);
       } else {
-        // Default: load onto main Watch Stage and save into Comparison Strip
         setStageDataUrl(dataUrl);
+        setStrapGridMode(false);
         const renderLabel =
           label ||
           (builderMode === 'band-swap'
             ? 'Band Try-On'
             : `${dialSettings.diameterMm || 42}mm Watch`);
         setStageLabel(renderLabel);
-        setStatusMessage('Watch image loaded on stage! Drag the center pinion to align Live Hands.');
+        setStatusMessage('Watch image loaded on stage. Drag center pinion to align Live Hands.');
         if (onAddRender) {
           const saved = await onAddRender({ name: renderLabel, dataUrl });
           if (saved?.id) setActiveRenderId(saved.id);
@@ -493,8 +511,9 @@ export const WatchBuilder = ({
     [builderMode, dialSettings.diameterMm, onAddRender]
   );
 
-  // Global Ctrl+V listener while Watch Builder is mounted
+  // Global Ctrl+V listener while Watch Builder / Strap Lab is visible
   useEffect(() => {
+    if (!isVisible) return;
     const handlePaste = async (e) => {
       const items = e.clipboardData?.items;
       if (!items) return;
@@ -513,7 +532,7 @@ export const WatchBuilder = ({
     };
     window.addEventListener('paste', handlePaste);
     return () => window.removeEventListener('paste', handlePaste);
-  }, [applyImageToSlot, pasteTarget, cloneModalOpen]);
+  }, [isVisible, applyImageToSlot, pasteTarget, cloneModalOpen]);
 
   const handleSlotPaste = async (target) => {
     setPasteTarget(target);
@@ -525,7 +544,7 @@ export const WatchBuilder = ({
     }
   };
 
-  // Drag directly on Watch Stage to position the Live Hands center pinion
+  // Drag directly on Watch Stage to position Live Hands center pinion
   const getStageCoords = (e) => {
     const rect = stageCanvasRef.current.getBoundingClientRect();
     const clientX = e.touches ? e.touches[0].clientX : e.clientX;
@@ -556,7 +575,6 @@ export const WatchBuilder = ({
     isDraggingPinionRef.current = false;
   };
 
-  // Assemble current reference slots
   const getActiveSlots = () => ({
     dial: useLiveDial ? liveDialDataUrl : customDialUrl,
     caseImg: caseUrl,
@@ -566,13 +584,12 @@ export const WatchBuilder = ({
     newBand: candidateBandUrl
   });
 
-  // Path 1: Render with Gemini API (default 1K)
   const handleRenderWithApi = async () => {
     setErrorMessage('');
     setStatusMessage('');
 
     if (!geminiConfigured) {
-      setErrorMessage('Add your Google Gemini API key first (or use Build Kit for free).');
+      setErrorMessage('Add your Google Gemini API key first (or prepare external kit for free).');
       onOpenAiSettings?.();
       return;
     }
@@ -580,11 +597,11 @@ export const WatchBuilder = ({
     const slots = getActiveSlots();
     if (builderMode === 'band-swap') {
       if (!slots.myWatch || !slots.newBand) {
-        setErrorMessage('Please provide both a "My Watch" photo and a "Candidate Band" photo.');
+        setErrorMessage('Please provide both a "My Watch" photo and a "Candidate Strap" photo.');
         return;
       }
     } else if (!slots.dial) {
-      setErrorMessage('Please provide a dial image (or toggle "Use Live Dial Designer").');
+      setErrorMessage('Please provide a dial image (or toggle "Use Live Dial Studio").');
       return;
     }
 
@@ -602,6 +619,7 @@ export const WatchBuilder = ({
       });
 
       setStageDataUrl(result.dataUrl);
+      setStrapGridMode(false);
       const label =
         builderMode === 'band-swap'
           ? 'Band Try-On'
@@ -631,14 +649,13 @@ export const WatchBuilder = ({
     }
   };
 
-  // Path 2: Build Kit for Chrome Side-Window Gemini ($0 API cost)
   const handleBuildKit = async () => {
     setErrorMessage('');
     setKitFeedback('');
     const slots = getActiveSlots();
 
     if (builderMode === 'band-swap' && (!slots.myWatch || !slots.newBand)) {
-      setErrorMessage('Add both a "My Watch" photo and a "Candidate Band" photo to build a kit.');
+      setErrorMessage('Add both a "My Watch" photo and a "Candidate Strap" photo to build a kit.');
       return;
     }
 
@@ -666,7 +683,6 @@ export const WatchBuilder = ({
     }
   };
 
-  // AI Vector Hand Cloner (uses Gemini Vision Flash — <$0.001)
   const handleCloneHands = async (sourceDataUrl, requestedName) => {
     if (!sourceDataUrl) return;
     if (!geminiConfigured) {
@@ -683,16 +699,14 @@ export const WatchBuilder = ({
         handName: requestedName || 'Cloned Hands'
       });
       const saved = await onSaveCustomHandSet?.(handDef, sourceDataUrl);
-      if (saved?.id) {
-        setHandStyleId(saved.id);
-      }
+      if (saved?.id) setHandStyleId(saved.id);
       if (handDef.defaultFinish) setHandFinishId(handDef.defaultFinish);
       if (handDef.secondColor) setSecondHandColor(handDef.secondColor);
       setShowLiveHands(true);
       setCloneModalOpen(false);
       setClonePhotoUrl(null);
       setCloneHandName('');
-      setStatusMessage(`Cloned "${handDef.name}" as Live Hands and saved to your library!`);
+      setStatusMessage(`Cloned "${handDef.name}" as Live Hands and saved to your library.`);
     } catch (err) {
       const msg = err.message || 'Could not clone hands from this image.';
       setCloneError(msg);
@@ -702,7 +716,6 @@ export const WatchBuilder = ({
     }
   };
 
-  // Export final watch stage image (AI render + Live Hands + optional Crystal Sheen)
   const handleDownloadFinalWatch = () => {
     if (!stageImg) return;
     const off = document.createElement('canvas');
@@ -721,679 +734,537 @@ export const WatchBuilder = ({
   };
 
   const activeCustomHand = customHandSets.find((h) => h.id === handStyleId);
+  const isBandSwap = builderMode === 'band-swap';
+
+  const dialReady = Boolean(useLiveDial ? liveDialDataUrl : customDialUrl);
+  const caseReady = Boolean(caseUrl);
+  const handsReady = Boolean(renderWithoutHands || handsRefUrl);
+  const strapReady = Boolean(bandUrl);
+  const fullReadyCount = [dialReady, caseReady, handsReady, strapReady].filter(Boolean).length;
+
+  const watchReady = Boolean(myWatchUrl);
+  const candReady = Boolean(candidateBandUrl);
+  const strapReadyCount = [watchReady, candReady].filter(Boolean).length;
 
   return (
-    <div className="flex flex-col lg:flex-row flex-1 overflow-hidden">
-      {/* Left Sidebar: Reference Slots + Scene + Dual Execution Actions */}
-      <aside className="w-full lg:w-[340px] bg-white border-b lg:border-b-0 lg:border-r overflow-y-auto p-3 flex flex-col gap-2.5 scrollbar-thin shrink-0 shadow-xl z-10 max-h-[48vh] lg:max-h-full">
-        {/* Mode Switcher */}
-        <div className="grid grid-cols-2 gap-1 bg-slate-100 p-0.5 rounded-xl border border-slate-200 shrink-0">
-          <button
-            type="button"
-            onClick={() => setBuilderMode('full')}
-            className={`py-1.5 rounded-lg text-[9px] font-black uppercase tracking-wider transition-all ${
-              builderMode === 'full'
-                ? 'bg-white text-orange-600 shadow-sm'
-                : 'text-slate-500 hover:text-slate-700'
-            }`}
-          >
-            Full Watch Builder
-          </button>
-          <button
-            type="button"
-            onClick={() => setBuilderMode('band-swap')}
-            className={`py-1.5 rounded-lg text-[9px] font-black uppercase tracking-wider transition-all ${
-              builderMode === 'band-swap'
-                ? 'bg-white text-orange-600 shadow-sm'
-                : 'text-slate-500 hover:text-slate-700'
-            }`}
-          >
-            Quick Band Try-On
-          </button>
+    <div className={`flex-1 min-h-0 flex flex-col ${isVisible ? '' : 'hidden'}`}>
+      {/* STUDIO SUB-HEADER / ACTION BAR */}
+      <div className="shrink-0 h-11 bg-walnut border-b border-outline-variant/60 px-gutter-md md:px-page-margin flex items-center justify-between gap-gutter-md">
+        <div className="flex items-center gap-gutter-md min-w-0">
+          {!isBandSwap ? (
+            <>
+              <input
+                type="text"
+                value={buildName}
+                onChange={(e) => setBuildName(e.target.value)}
+                aria-label="Watch Build Name"
+                className="bg-transparent border-0 border-b border-transparent hover:border-outline-variant focus:border-burnished-brass focus:ring-0 px-0 py-0.5 font-headline text-title-md text-parchment w-48 sm:w-64 outline-none transition-colors"
+              />
+              <span className="hidden md:inline-block font-mono text-mono-sm text-sand tracking-wider">
+                AI MOCKUP WORKBENCH · 4 ELEMENTS
+              </span>
+            </>
+          ) : (
+            <>
+              <span className="font-headline text-title-md text-parchment truncate">
+                {stageLabel || buildName}
+              </span>
+              <span className="hidden md:inline-block font-mono text-mono-sm text-sand tracking-wider">
+                AI STRAP TRY-ON · 2 ELEMENTS
+              </span>
+            </>
+          )}
         </div>
 
-        {/* Reference Slots */}
-        {builderMode === 'full' ? (
-          <div className="space-y-2">
-            {/* Dial Slot */}
-            <div className="space-y-1">
-              <div className="flex items-center justify-between px-0.5">
-                <span className="text-[8px] font-black uppercase text-slate-400 tracking-wider">
-                  1. Dial Artwork
-                </span>
-                <label className="flex items-center gap-1 text-[8px] font-bold text-orange-600 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={useLiveDial}
-                    onChange={(e) => setUseLiveDial(e.target.checked)}
-                    className="w-3 h-3 accent-orange-600"
-                  />
-                  Use Live Dial Designer
-                </label>
-              </div>
-              {useLiveDial ? (
-                <div className="flex items-center gap-2 rounded-xl border border-orange-200 bg-orange-50/40 p-2">
-                  <div className="w-12 h-12 rounded-full border border-slate-300 bg-white overflow-hidden shrink-0">
-                    {liveDialDataUrl && (
-                      <img src={liveDialDataUrl} alt="Live Dial" className="w-full h-full object-contain" />
-                    )}
-                  </div>
-                  <div className="text-[9px] text-slate-700 leading-tight">
-                    <div className="font-black uppercase text-orange-700">Synced Live Dial</div>
-                    <div className="text-slate-500 font-medium">
-                      {dialSettings.diameterMm || 42} mm • Auto-updates from Dial Designer
-                    </div>
-                  </div>
-                </div>
-              ) : (
-                <ReferenceSlotCard
-                  title="Custom Dial Photo"
-                  dataUrl={customDialUrl}
-                  searchQuery="watch dial face front view"
-                  activePasteTarget={pasteTarget === 'dial'}
-                  onSetPasteTarget={() => setPasteTarget('dial')}
-                  onUpload={(url) => applyImageToSlot('dial', url)}
-                  onPaste={() => handleSlotPaste('dial')}
-                  onClear={() => setCustomDialUrl(null)}
-                />
-              )}
-            </div>
-
-            <ReferenceSlotCard
-              title="2. Case / Bezel"
-              badge="Raw Photo OK"
-              dataUrl={caseUrl}
-              searchQuery="watch case bezel front view"
-              hint="No cropping needed — AI blends lighting & reflections"
-              activePasteTarget={pasteTarget === 'case'}
-              onSetPasteTarget={() => setPasteTarget('case')}
-              onUpload={(url) => applyImageToSlot('case', url)}
-              onPaste={() => handleSlotPaste('case')}
-              onClear={() => setCaseUrl(null)}
-            />
-
-            <ReferenceSlotCard
-              title="3. Band / Strap"
-              badge="Raw Photo OK"
-              dataUrl={bandUrl}
-              searchQuery="watch leather strap bracelet front view"
-              activePasteTarget={pasteTarget === 'band'}
-              onSetPasteTarget={() => setPasteTarget('band')}
-              onUpload={(url) => applyImageToSlot('band', url)}
-              onPaste={() => handleSlotPaste('band')}
-              onClear={() => setBandUrl(null)}
-            />
-
-            {/* Hands Option */}
-            <div className="space-y-1">
-              <div className="flex items-center justify-between px-0.5">
-                <span className="text-[8px] font-black uppercase text-slate-400 tracking-wider">
-                  4. Watch Hands
-                </span>
-                <label className="flex items-center gap-1 text-[8px] font-bold text-slate-700 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={renderWithoutHands}
-                    onChange={(e) => setRenderWithoutHands(e.target.checked)}
-                    className="w-3 h-3 accent-orange-600"
-                  />
-                  Leave clear for Live Hands
-                </label>
-              </div>
-              <ReferenceSlotCard
-                title="Hands Reference (Optional)"
-                badge={renderWithoutHands ? 'For Cloning' : 'In AI Render'}
-                dataUrl={handsRefUrl}
-                searchQuery="watch hands set dauphine sword"
-                hint="Clone into sharp Live Hands (<0.1¢) or bake into render"
-                activePasteTarget={pasteTarget === 'hands'}
-                onSetPasteTarget={() => setPasteTarget('hands')}
-                onUpload={(url) => applyImageToSlot('hands', url)}
-                onPaste={() => handleSlotPaste('hands')}
-                onClear={() => setHandsRefUrl(null)}
-                onExtraAction={() => handleCloneHands(handsRefUrl, 'Cloned Hands')}
-                extraActionLabel="Clone as Live Hands (<0.1¢)"
-                extraActionLoading={cloningHands}
-              />
-            </div>
-          </div>
-        ) : (
-          <div className="space-y-2">
-            {/* Band Try-On: My Watch */}
-            <div className="space-y-1">
-              <div className="flex items-center justify-between px-0.5">
-                <span className="text-[8px] font-black uppercase text-slate-400 tracking-wider">
-                  1. My Watch (Head stays exact)
-                </span>
-              </div>
-              <div className="flex gap-1">
-                {stageDataUrl && (
-                  <button
-                    type="button"
-                    onClick={() => setMyWatchUrl(stageDataUrl)}
-                    className="flex-1 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 text-[8px] font-bold text-slate-700"
-                  >
-                    Use Stage Watch
-                  </button>
-                )}
-                {onCaptureQuickPreview && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const captured = onCaptureQuickPreview();
-                      if (captured) {
-                        setMyWatchUrl(captured);
-                        setStatusMessage('Loaded Dial Designer quick preview into My Watch.');
-                      }
-                    }}
-                    className="flex-1 py-1 rounded-lg bg-orange-50 hover:bg-orange-100 border border-orange-200 text-[8px] font-bold text-orange-700"
-                  >
-                    Use Dial Preview
-                  </button>
-                )}
-              </div>
-              <ReferenceSlotCard
-                title="My Watch Photo"
-                dataUrl={myWatchUrl}
-                searchQuery="wristwatch front view"
-                hint="Paste a photo of a watch you own or use above"
-                activePasteTarget={pasteTarget === 'myWatch'}
-                onSetPasteTarget={() => setPasteTarget('myWatch')}
-                onUpload={(url) => applyImageToSlot('myWatch', url)}
-                onPaste={() => handleSlotPaste('myWatch')}
-                onClear={() => setMyWatchUrl(null)}
-              />
-            </div>
-
-            <ReferenceSlotCard
-              title="2. Candidate Band / Strap"
-              badge="Store Photo OK"
-              dataUrl={candidateBandUrl}
-              searchQuery="watch strap band replacement"
-              hint="Paste straight from a store listing before buying"
-              activePasteTarget={pasteTarget === 'newBand'}
-              onSetPasteTarget={() => setPasteTarget('newBand')}
-              onUpload={(url) => applyImageToSlot('newBand', url)}
-              onPaste={() => handleSlotPaste('newBand')}
-              onClear={() => setCandidateBandUrl(null)}
-            />
-          </div>
-        )}
-
-        {/* Scene & Low-Usage API Controls */}
-        <div className="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-2">
-          <div>
-            <span className="text-[8px] font-black uppercase text-slate-400 block mb-1">
-              Viewpoint
-            </span>
-            <div className="grid grid-cols-3 gap-1">
-              {VIEWPOINT_OPTIONS.map((v) => (
-                <button
-                  key={v.id}
-                  type="button"
-                  onClick={() => setViewpoint(v.id)}
-                  title={v.hint}
-                  className={`py-1 px-1 rounded text-[8px] font-black uppercase border transition-all ${
-                    viewpoint === v.id
-                      ? 'bg-orange-600 border-orange-600 text-white'
-                      : 'bg-white border-slate-200 text-slate-600 hover:border-orange-300'
-                  }`}
-                >
-                  {v.id === 'front' ? 'Front' : v.id === 'angle' ? '3/4 Angle' : 'On-Wrist'}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <span className="text-[8px] font-black uppercase text-slate-400 block mb-1">
-              Studio Backdrop
-            </span>
-            <div className="grid grid-cols-3 gap-1">
-              {BACKDROP_OPTIONS.map((b) => (
-                <button
-                  key={b.id}
-                  type="button"
-                  onClick={() => setBackdrop(b.id)}
-                  className={`py-1 px-1 rounded text-[8px] font-black uppercase border transition-all ${
-                    backdrop === b.id
-                      ? 'bg-slate-800 border-slate-800 text-white'
-                      : 'bg-white border-slate-200 text-slate-600 hover:border-slate-400'
-                  }`}
-                >
-                  {b.id === 'white' ? 'White' : b.id === 'dark' ? 'Dark' : 'Wood'}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <div className="flex items-center justify-between mb-1">
-              <span className="text-[8px] font-black uppercase text-slate-400">
-                API Resolution
-              </span>
-              <span className="text-[7.5px] font-bold text-emerald-700">
-                1K default (lowest cost)
-              </span>
-            </div>
-            <div className="grid grid-cols-2 gap-1">
-              <button
-                type="button"
-                onClick={() => setImageSize('1K')}
-                className={`py-1 rounded text-[8.5px] font-black uppercase border transition-all ${
-                  imageSize === '1K'
-                    ? 'bg-emerald-600 border-emerald-600 text-white shadow-sm'
-                    : 'bg-white border-slate-200 text-slate-600'
-                }`}
-              >
-                1K (~3.5¢)
-              </button>
-              <button
-                type="button"
-                onClick={() => setImageSize('2K')}
-                className={`py-1 rounded text-[8.5px] font-black uppercase border transition-all ${
-                  imageSize === '2K'
-                    ? 'bg-orange-600 border-orange-600 text-white shadow-sm'
-                    : 'bg-white border-slate-200 text-slate-600'
-                }`}
-              >
-                2K HD (~5¢)
-              </button>
-            </div>
-          </div>
-
-          <input
-            type="text"
-            value={customNotes}
-            onChange={(e) => setCustomNotes(e.target.value)}
-            placeholder="Optional notes (e.g., brushed lugs, domed crystal)"
-            className="w-full px-2 py-1 text-[9.5px] border border-slate-300 rounded-lg bg-white outline-none focus:ring-1 focus:ring-orange-500"
-          />
-        </div>
-
-        {/* Dual Action Buttons */}
-        <div className="space-y-1.5">
-          <button
-            type="button"
-            disabled={rendering}
-            onClick={handleRenderWithApi}
-            className="w-full flex items-center justify-center gap-1.5 py-2 rounded-xl bg-gradient-to-r from-orange-600 to-amber-500 hover:from-orange-700 hover:to-amber-600 disabled:opacity-50 text-white text-[10px] font-black uppercase tracking-wider shadow-md transition-all"
-          >
-            {rendering ? (
-              <>
-                <RefreshCw size={13} className="animate-spin" /> Rendering ({imageSize})...
-              </>
-            ) : (
-              <>
-                <Sparkles size={13} /> Render with Gemini API ({imageSize})
-              </>
-            )}
-          </button>
-
-          <button
-            type="button"
-            onClick={handleBuildKit}
-            className="w-full flex items-center justify-center gap-1.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[9.5px] font-black uppercase tracking-wider shadow-sm transition-colors"
-          >
-            <Package size={13} className="text-orange-400" /> Build Kit (Gemini Side Window • $0)
-          </button>
+        <div className="flex items-center gap-gutter-xs sm:gap-gutter-sm shrink-0">
+          {isBandSwap && (
+            <button
+              type="button"
+              onClick={() => setStrapGridMode((g) => !g)}
+              aria-pressed={strapGridMode}
+              className={`px-gutter-sm py-1 rounded-sm font-label text-label-sm border transition-colors whitespace-nowrap ${
+                strapGridMode
+                  ? 'bg-espresso text-burnished-brass border-burnished-brass/60'
+                  : 'text-sand hover:text-parchment hover:bg-surface-container-high/50 border-transparent'
+              }`}
+            >
+              Side-by-Side Previews
+            </button>
+          )}
 
           <button
             type="button"
             onClick={onOpenAiSettings}
-            className="w-full flex items-center justify-center gap-1 text-[8px] font-bold text-slate-500 hover:text-orange-600 py-0.5"
+            className="px-gutter-sm py-1 rounded-sm font-label text-label-sm text-sand hover:text-parchment hover:bg-surface-container-high/50 transition-colors inline-flex items-center gap-1.5 whitespace-nowrap"
+            title={geminiConfigured ? 'Gemini API Key Connected' : 'Configure Gemini API Key'}
           >
-            <Settings size={10} />
-            <span>{geminiConfigured ? 'Gemini API Key Connected' : 'Configure Gemini API Key'}</span>
             <span
-              className={`w-1.5 h-1.5 rounded-full ${
-                geminiConfigured ? 'bg-emerald-500' : 'bg-amber-400'
+              className={`w-2 h-2 rounded-full ${
+                geminiConfigured ? 'bg-emerald-500' : 'bg-outline'
               }`}
             />
+            <span>AI Key</span>
           </button>
+
+          <button
+            type="button"
+            onClick={() => handleSlotPaste('stage')}
+            className="hidden sm:inline-block px-gutter-sm py-1 rounded-sm font-label text-label-sm text-sand hover:text-parchment hover:bg-surface-container-high/50 transition-colors whitespace-nowrap"
+          >
+            Reload External Mockup
+          </button>
+
+          {stageImg && (
+            <button
+              type="button"
+              onClick={handleDownloadFinalWatch}
+              className="hidden md:inline-block px-gutter-sm py-1 rounded-sm font-label text-label-sm text-sand hover:text-parchment hover:bg-surface-container-high/50 transition-colors whitespace-nowrap"
+            >
+              Export Image
+            </button>
+          )}
+
+          {!isBandSwap && onNavigate && (
+            <button
+              type="button"
+              onClick={() => onNavigate('strap-lab')}
+              className="ml-gutter-xs px-gutter-md py-1.5 rounded-sm bg-burnished-brass text-on-burnished-brass font-label text-label-sm hover:bg-brass-soft transition-colors whitespace-nowrap"
+            >
+              Send to Strap Lab →
+            </button>
+          )}
         </div>
+      </div>
 
-        {statusMessage && (
-          <div className="text-[9px] text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg p-2 leading-snug">
-            {statusMessage}
-          </div>
-        )}
-        {errorMessage && (
-          <div className="text-[9px] text-red-700 bg-red-50 border border-red-200 rounded-lg p-2 flex items-start gap-1.5 leading-snug">
-            <AlertCircle size={12} className="shrink-0 mt-0.5 text-red-500" />
-            <span>{errorMessage}</span>
-          </div>
-        )}
-      </aside>
+      {/* MAIN WORKSPACE: TWO-COLUMN BENCH SPLIT */}
+      <main className="flex-1 min-h-0 flex flex-col lg:flex-row">
+        {/* LEFT COLUMN (~66%): AI MOCKUP STAGE */}
+        <section
+          aria-label={isBandSwap ? 'Strap AI Mockup Stage' : 'Photorealistic Watch Stage'}
+          className="relative w-full lg:w-[66%] flex-1 min-h-0 bg-espresso flex flex-col justify-between overflow-hidden"
+        >
+          {/* Full-Clarity Studio Bench Backdrop */}
+          <img
+            src={workbenchBackdropSrc || resolveAtelierImage('asset:bench-backdrop')}
+            alt=""
+            aria-hidden="true"
+            className="absolute inset-0 w-full h-full object-cover object-center opacity-100 pointer-events-none select-none"
+          />
+          <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_50%_48%,rgba(22,18,16,0.08)_0%,rgba(22,18,16,0.42)_100%)]" />
 
-      {/* Center Stage: Rendered Watch + Live Hands Controls + Comparison Strip */}
-      <div className="flex-1 flex flex-col overflow-hidden wood-grain">
-        {/* Top Live Hands & Download Bar */}
-        <div className="bg-slate-900/90 backdrop-blur-md border-b border-white/10 px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 text-white shrink-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <label className="flex items-center gap-1 text-[9px] font-black uppercase cursor-pointer text-orange-400">
-              <input
-                type="checkbox"
-                checked={showLiveHands}
-                onChange={(e) => setShowLiveHands(e.target.checked)}
-                className="w-3.5 h-3.5 accent-orange-500"
-              />
-              <Clock size={11} /> Live Hands
-            </label>
+          {/* Top Stage Bar */}
+          <div className="relative z-20 shrink-0 px-gutter-md py-gutter-sm bg-espresso/85 backdrop-blur-md border-b border-outline-variant/50 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
+            {!isBandSwap ? (
+              <div className="flex items-center gap-1.5 flex-nowrap shrink-0">
+                <label className="inline-flex items-center gap-1.5 cursor-pointer font-mono text-[11px] text-burnished-brass">
+                  <input
+                    type="checkbox"
+                    checked={showLiveHands}
+                    onChange={(e) => setShowLiveHands(e.target.checked)}
+                    className="w-3.5 h-3.5 accent-[#C89B3C]"
+                  />
+                  <span>LIVE HANDS</span>
+                </label>
 
-            {showLiveHands && (
-              <>
-                <select
-                  value={handStyleId}
-                  onChange={(e) => setHandStyleId(e.target.value)}
-                  className="bg-slate-800 border border-slate-600 rounded px-1.5 py-0.5 text-[9px] font-bold text-white outline-none"
-                  title="Hand Style"
-                >
-                  <optgroup label="Built-in Classics">
-                    {BUILTIN_HAND_STYLES.map((s) => (
-                      <option key={s.id} value={s.id}>
-                        {s.name}
-                      </option>
-                    ))}
-                  </optgroup>
-                  {customHandSets.length > 0 && (
-                    <optgroup label="My Cloned Hands">
-                      {customHandSets.map((h) => (
-                        <option key={h.id} value={h.id}>
-                          {h.name}
-                        </option>
+                {showLiveHands && (
+                  <>
+                    <select
+                      value={handStyleId}
+                      onChange={(e) => setHandStyleId(e.target.value)}
+                      className="bg-espresso border border-outline-variant rounded-xs px-1.5 py-0.5 font-mono text-[10px] text-parchment outline-none focus:border-burnished-brass max-w-[132px]"
+                      title="Hand Style"
+                    >
+                      <optgroup label="Built-in Classics">
+                        {BUILTIN_HAND_STYLES.map((s) => (
+                          <option key={s.id} value={s.id}>{s.name}</option>
+                        ))}
+                      </optgroup>
+                      {customHandSets.length > 0 && (
+                        <optgroup label="My Cloned Hands">
+                          {customHandSets.map((h) => (
+                            <option key={h.id} value={h.id}>{h.name}</option>
+                          ))}
+                        </optgroup>
+                      )}
+                    </select>
+
+                    {activeCustomHand && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onDeleteCustomHandSet?.(activeCustomHand.id);
+                          setHandStyleId('dauphine');
+                        }}
+                        className="p-0.5 rounded text-red-300 hover:bg-red-950/60"
+                        title="Delete cloned hand set"
+                      >
+                        <Trash2 size={12} />
+                      </button>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCloneError('');
+                        setCloneModalOpen(true);
+                      }}
+                      className="flex items-center gap-0.5 px-1.5 py-0.5 rounded-xs bg-walnut border border-outline-variant hover:border-burnished-brass font-mono text-[10px] text-burnished-brass"
+                      title="Clone live vector hands from any photo"
+                    >
+                      <Plus size={10} /> Clone
+                    </button>
+
+                    <select
+                      value={handFinishId}
+                      onChange={(e) => setHandFinishId(e.target.value)}
+                      className="bg-espresso border border-outline-variant rounded-xs px-1.5 py-0.5 font-mono text-[11px] text-parchment outline-none focus:border-burnished-brass"
+                    >
+                      {HAND_FINISHES.map((f) => (
+                        <option key={f.id} value={f.id}>{f.name}</option>
                       ))}
-                    </optgroup>
-                  )}
-                </select>
+                    </select>
 
-                {activeCustomHand && (
+                    <select
+                      value={secondHandColor}
+                      onChange={(e) => setSecondHandColor(e.target.value)}
+                      className="bg-espresso border border-outline-variant rounded-xs px-1.5 py-0.5 font-mono text-[11px] text-parchment outline-none focus:border-burnished-brass"
+                    >
+                      <option value="#D32F2F">Red Sec</option>
+                      <option value="#1D4ED8">Blue Sec</option>
+                      <option value="#C89B3C">Brass Sec</option>
+                      <option value="#FFFFFF">White Sec</option>
+                      <option value="#000000">Black Sec</option>
+                      <option value="none">No Sec</option>
+                    </select>
+
+                    <label className="inline-flex items-center gap-1 font-mono text-[10px] text-sand cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={liveClock}
+                        onChange={(e) => setLiveClock(e.target.checked)}
+                        className="w-3 h-3 accent-[#C89B3C]"
+                      />
+                      Ticking
+                    </label>
+
+                    {!liveClock && (
+                      <div className="hidden xl:flex items-center gap-1.5 shrink-0">
+                        <span className="font-mono text-[10px] text-sand w-8 text-right shrink-0">
+                          {Math.floor((timeMinutes / 60) % 12 || 12)}:
+                          {String(Math.floor(timeMinutes % 60)).padStart(2, '0')}
+                        </span>
+                        <input
+                          type="range"
+                          min="0"
+                          max="720"
+                          value={timeMinutes}
+                          onChange={(e) => setTimeMinutes(parseInt(e.target.value, 10))}
+                          className="atelier-slider shrink-0"
+                          style={{ width: '56px' }}
+                        />
+                      </div>
+                    )}
+
+                    <div className="hidden xl:flex items-center gap-1 shrink-0" title="Hand length radius">
+                      <Crosshair size={11} className="text-sand shrink-0" />
+                      <input
+                        type="range"
+                        min="80"
+                        max="420"
+                        value={handRadius}
+                        onChange={(e) => setHandRadius(parseInt(e.target.value, 10))}
+                        className="atelier-slider shrink-0"
+                        style={{ width: '52px' }}
+                      />
+                    </div>
+
+                    <label className="hidden sm:inline-flex items-center gap-1 font-mono text-[10px] text-sand cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={showCrystalSheen}
+                        onChange={(e) => setShowCrystalSheen(e.target.checked)}
+                        className="w-3 h-3 accent-[#C89B3C]"
+                      />
+                      Sheen
+                    </label>
+                  </>
+                )}
+              </div>
+            ) : (
+              <div className="flex items-center gap-gutter-xs flex-wrap">
+                <button
+                  type="button"
+                  onClick={() => setStrapGridMode(false)}
+                  className={`px-gutter-sm py-1 rounded-full font-label text-label-sm border transition-colors ${
+                    !strapGridMode
+                      ? 'bg-walnut border-burnished-brass/70 text-burnished-brass'
+                      : 'bg-espresso/70 border-outline-variant text-sand hover:text-parchment'
+                  }`}
+                >
+                  Single Stage
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setStrapGridMode(true)}
+                  className={`px-gutter-sm py-1 rounded-full font-label text-label-sm border transition-colors ${
+                    strapGridMode
+                      ? 'bg-walnut border-burnished-brass/70 text-burnished-brass'
+                      : 'bg-espresso/70 border-outline-variant text-sand hover:text-parchment'
+                  }`}
+                >
+                  Many Side-by-Side ({renderGallery.length})
+                </button>
+              </div>
+            )}
+
+            <div className="flex items-center gap-1.5 ml-auto shrink-0">
+              <button
+                type="button"
+                onClick={() => handleSlotPaste('stage')}
+                title="Paste watch image from clipboard (Ctrl+V)"
+                className="px-gutter-sm py-1 rounded-full bg-walnut/80 border border-outline-variant/70 hover:border-burnished-brass font-mono text-[11px] text-sand hover:text-parchment transition-colors whitespace-nowrap shrink-0"
+              >
+                Paste Result
+              </button>
+              <button
+                type="button"
+                onClick={() => resultUploadRef.current?.click()}
+                className="p-1.5 rounded-full bg-walnut/80 border border-outline-variant/70 hover:border-burnished-brass text-sand hover:text-parchment transition-colors shrink-0"
+                title="Upload watch render"
+              >
+                <Upload size={12} />
+              </button>
+              <input
+                ref={resultUploadRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={async (e) => {
+                  const file = e.target.files?.[0];
+                  if (file) {
+                    const url = await fileToDataUrl(file);
+                    await applyImageToSlot('stage', url, file.name.replace(/\.[^.]+$/, '').slice(0, 20));
+                  }
+                  e.target.value = '';
+                }}
+              />
+              {stageImg && (
+                <div className="flex items-center gap-1">
+                  <select
+                    value={exportFormat}
+                    onChange={(e) => setExportFormat(e.target.value)}
+                    className="bg-espresso border border-outline-variant rounded-xs px-1 py-0.5 font-mono text-[10px] text-parchment outline-none"
+                  >
+                    <option value="png">PNG</option>
+                    <option value="jpg">JPG</option>
+                  </select>
                   <button
                     type="button"
-                    onClick={() => {
-                      onDeleteCustomHandSet?.(activeCustomHand.id);
-                      setHandStyleId('dauphine');
-                    }}
-                    className="p-0.5 rounded bg-red-900/60 hover:bg-red-700 text-red-200"
-                    title="Delete selected cloned hand set"
+                    onClick={handleDownloadFinalWatch}
+                    className="flex items-center gap-1 px-2 py-1 rounded-xs bg-burnished-brass text-on-burnished-brass hover:bg-brass-soft font-mono text-[10px] transition-colors"
                   >
-                    <Trash2 size={11} />
+                    <Download size={11} /> Save
                   </button>
-                )}
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setCloneError('');
-                    setCloneModalOpen(true);
-                  }}
-                  className="flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-white/10 hover:bg-white/20 text-[8.5px] font-bold text-orange-300 border border-white/15"
-                  title="Clone live vector hands from any photo with Gemini Vision"
-                >
-                  <Plus size={10} /> Clone
-                </button>
-
-                <select
-                  value={handFinishId}
-                  onChange={(e) => setHandFinishId(e.target.value)}
-                  className="bg-slate-800 border border-slate-600 rounded px-1.5 py-0.5 text-[9px] font-bold text-white outline-none"
-                  title="Metal Finish"
-                >
-                  {HAND_FINISHES.map((f) => (
-                    <option key={f.id} value={f.id}>
-                      {f.name}
-                    </option>
-                  ))}
-                </select>
-
-                <select
-                  value={secondHandColor}
-                  onChange={(e) => setSecondHandColor(e.target.value)}
-                  className="bg-slate-800 border border-slate-600 rounded px-1.5 py-0.5 text-[9px] font-bold text-white outline-none"
-                  title="Second Hand Color"
-                >
-                  <option value="#D32F2F">Red Sec</option>
-                  <option value="#1D4ED8">Blue Sec</option>
-                  <option value="#D4AF37">Gold Sec</option>
-                  <option value="#FFFFFF">White Sec</option>
-                  <option value="#000000">Black Sec</option>
-                  <option value="none">No Sec</option>
-                </select>
-
-                <label className="flex items-center gap-1 text-[8.5px] font-bold text-slate-200 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={liveClock}
-                    onChange={(e) => setLiveClock(e.target.checked)}
-                    className="w-3 h-3 accent-orange-500"
-                  />
-                  Ticking
-                </label>
-
-                {!liveClock && (
-                  <div className="flex items-center gap-1">
-                    <span className="text-[8px] font-mono text-slate-300 w-8 text-right">
-                      {Math.floor((timeMinutes / 60) % 12 || 12)}:
-                      {String(Math.floor(timeMinutes % 60)).padStart(2, '0')}
-                    </span>
-                    <input
-                      type="range"
-                      min="0"
-                      max="720"
-                      value={timeMinutes}
-                      onChange={(e) => setTimeMinutes(parseInt(e.target.value, 10))}
-                      className="w-16 h-1"
-                    />
-                  </div>
-                )}
-
-                <div className="flex items-center gap-1" title="Hand length radius">
-                  <Crosshair size={10} className="text-slate-400" />
-                  <input
-                    type="range"
-                    min="80"
-                    max="420"
-                    value={handRadius}
-                    onChange={(e) => setHandRadius(parseInt(e.target.value, 10))}
-                    className="w-16 h-1"
-                  />
-                </div>
-
-                <label className="flex items-center gap-1 text-[8.5px] font-bold text-slate-200 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={showCrystalSheen}
-                    onChange={(e) => setShowCrystalSheen(e.target.checked)}
-                    className="w-3 h-3 accent-orange-500"
-                  />
-                  Sheen
-                </label>
-              </>
-            )}
-          </div>
-
-          {/* Stage Download + Paste Result */}
-          <div className="flex items-center gap-1.5 ml-auto">
-            <button
-              type="button"
-              onClick={() => handleSlotPaste('stage')}
-              className="flex items-center gap-1 px-2 py-1 rounded bg-white/10 hover:bg-white/20 text-white text-[8.5px] font-bold border border-white/15"
-              title="Paste Gemini rendered watch from clipboard (Ctrl+V)"
-            >
-              <Clipboard size={11} /> Paste Result
-            </button>
-            <button
-              type="button"
-              onClick={() => resultUploadRef.current?.click()}
-              className="flex items-center gap-1 px-2 py-1 rounded bg-white/10 hover:bg-white/20 text-white text-[8.5px] font-bold border border-white/15"
-              title="Upload a watch render image onto stage"
-            >
-              <Upload size={11} />
-            </button>
-            <input
-              ref={resultUploadRef}
-              type="file"
-              accept="image/*"
-              className="hidden"
-              onChange={async (e) => {
-                const file = e.target.files?.[0];
-                if (file) {
-                  const url = await fileToDataUrl(file);
-                  await applyImageToSlot('stage', url, file.name.replace(/\.[^.]+$/, '').slice(0, 20));
-                }
-                e.target.value = '';
-              }}
-            />
-
-            {stageImg && (
-              <>
-                <select
-                  value={exportFormat}
-                  onChange={(e) => setExportFormat(e.target.value)}
-                  className="bg-slate-800 border border-slate-600 rounded px-1 py-0.5 text-[8.5px] font-bold text-white"
-                >
-                  <option value="png">PNG</option>
-                  <option value="jpg">JPG</option>
-                </select>
-                <button
-                  type="button"
-                  onClick={handleDownloadFinalWatch}
-                  className="flex items-center gap-1 px-2.5 py-1 rounded bg-orange-600 hover:bg-orange-500 text-white text-[9px] font-black uppercase shadow"
-                  title="Download final watch image with Live Hands"
-                >
-                  <Download size={11} /> Download
-                </button>
-              </>
-            )}
-          </div>
-        </div>
-
-        {/* Interactive Canvas Stage */}
-        <div className="flex-1 relative flex items-center justify-center p-3 overflow-hidden min-h-[260px]">
-          {stageImg ? (
-            <div className="relative bg-white/10 p-2 rounded-[26px] watch-preview-shadow border-2 border-white/20 flex items-center justify-center max-h-full max-w-full">
-              <canvas
-                ref={stageCanvasRef}
-                width={STAGE_SIZE}
-                height={STAGE_SIZE}
-                onPointerDown={handleStagePointerDown}
-                onPointerMove={handleStagePointerMove}
-                onPointerUp={handleStagePointerUp}
-                onPointerLeave={handleStagePointerUp}
-                className={`rounded-[18px] shadow-2xl touch-none max-h-[calc(100vh-235px)] w-auto max-w-full ${
-                  showLiveHands ? 'cursor-crosshair' : 'cursor-default'
-                }`}
-              />
-              {showLiveHands && (
-                <div className="absolute bottom-3 left-1/2 -translate-x-1/2 bg-black/65 backdrop-blur-md text-white/90 text-[8.5px] font-bold px-2.5 py-0.5 rounded-full pointer-events-none whitespace-nowrap">
-                  Click / drag on dial center to align Live Hands pinion
                 </div>
               )}
             </div>
-          ) : (
-            <div className="max-w-md w-full bg-slate-900/75 backdrop-blur-md border border-white/15 rounded-2xl p-6 text-center text-white shadow-2xl space-y-3">
-              <div className="w-12 h-12 rounded-2xl bg-orange-600/20 border border-orange-500/40 flex items-center justify-center mx-auto text-orange-400">
-                <Watch size={26} />
-              </div>
-              <h3 className="text-sm font-black uppercase tracking-wider">
-                Photorealistic Watch Stage
-              </h3>
-              <p className="text-[11px] text-slate-300 leading-relaxed">
-                Drop raw case, band, or watch photos on the left — then click{' '}
-                <strong className="text-orange-400">Render with Gemini API (1K)</strong> or use{' '}
-                <strong className="text-white">Build Kit</strong> for your free Chrome side window.
-                Press <strong className="text-white">Ctrl+V</strong> anytime to paste a finished watch right here!
-              </p>
-              <div className="flex items-center justify-center gap-2 pt-1">
-                <button
-                  type="button"
-                  onClick={() => handleSlotPaste('stage')}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-bold border border-white/20"
-                >
-                  <Clipboard size={12} /> Paste Watch Image
-                </button>
-                <button
-                  type="button"
-                  onClick={() => resultUploadRef.current?.click()}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-bold border border-white/20"
-                >
-                  <Upload size={12} /> Upload Watch Image
-                </button>
-              </div>
-            </div>
-          )}
-
-          {rendering && (
-            <div className="absolute inset-0 bg-slate-950/70 backdrop-blur-sm flex flex-col items-center justify-center text-white gap-2 z-20">
-              <RefreshCw size={32} className="animate-spin text-orange-400" />
-              <p className="text-xs font-black uppercase tracking-wider">
-                Building photorealistic watch ({imageSize})...
-              </p>
-              <p className="text-[10px] text-slate-300">
-                Matching metal reflections, lugs, shadows &amp; dial details
-              </p>
-            </div>
-          )}
-        </div>
-
-        {/* Bottom Comparison Strip */}
-        <div className="bg-slate-900/90 border-t border-white/10 px-3 py-2 shrink-0">
-          <div className="flex items-center justify-between mb-1">
-            <span className="text-[8px] font-black uppercase tracking-widest text-slate-400">
-              Comparison Strip ({renderGallery.length})
-            </span>
-            <span className="text-[7.5px] text-slate-500">
-              Click any render to compare • saved offline in browser
-            </span>
           </div>
-          {renderGallery.length === 0 ? (
-            <div className="text-[9px] text-slate-500 italic py-2">
-              Your generated and pasted watch renders will appear here for easy side-by-side comparison.
-            </div>
-          ) : (
-            <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-thin">
-              {renderGallery.map((item) => (
-                <div
-                  key={item.id}
-                  className={`relative group rounded-lg overflow-hidden border-2 shrink-0 w-20 bg-slate-800 transition-all ${
-                    activeRenderId === item.id
-                      ? 'border-orange-500 ring-1 ring-orange-400'
-                      : 'border-slate-700 hover:border-slate-400'
+
+          {/* Center Stage Area */}
+          <div className="relative z-10 flex-1 min-h-0 flex items-center justify-center p-gutter-lg overflow-hidden">
+            {isBandSwap && strapGridMode ? (
+              renderGallery.length > 0 ? (
+                <div className="w-full h-full grid grid-cols-2 gap-gutter-md overflow-y-auto atelier-scroll">
+                  {renderGallery.slice(0, 4).map((item) => (
+                    <article
+                      key={item.id}
+                      onClick={() => {
+                        setStageDataUrl(item.dataUrl);
+                        setStageLabel(item.name);
+                        setActiveRenderId(item.id);
+                        setStrapGridMode(false);
+                      }}
+                      className={`relative rounded-md overflow-hidden border bg-walnut flex flex-col cursor-pointer transition-colors ${
+                        activeRenderId === item.id
+                          ? 'border-burnished-brass'
+                          : 'border-outline-variant hover:border-burnished-brass/70'
+                      }`}
+                    >
+                      <div className="relative flex-1 min-h-[140px]">
+                        <img src={item.dataUrl} alt={item.name} className="w-full h-full object-cover" />
+                      </div>
+                      <div className="px-gutter-sm py-1.5 bg-espresso/90 border-t border-outline-variant/60 flex items-center justify-between">
+                        <span className="font-label text-label-sm text-parchment truncate">{item.name}</span>
+                        <span className="font-mono text-[10px] text-burnished-brass">Open →</span>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              ) : (
+                <div className="w-full max-w-md bg-walnut/75 backdrop-blur-md border border-burnished-brass/25 rounded p-gutter-xl text-center space-y-2 shadow-2xl">
+                  <h3 className="font-display text-headline-sm text-parchment">No renders to compare yet</h3>
+                  <p className="font-body text-body-sm text-sand">
+                    Generate or paste strap mockups to compare them side by side here.
+                  </p>
+                </div>
+              )
+            ) : stageImg ? (
+              <div className="relative bg-walnut/70 p-2 rounded-md border border-burnished-brass/40 flex items-center justify-center max-h-full max-w-full">
+                <canvas
+                  ref={stageCanvasRef}
+                  width={STAGE_SIZE}
+                  height={STAGE_SIZE}
+                  onPointerDown={handleStagePointerDown}
+                  onPointerMove={handleStagePointerMove}
+                  onPointerUp={handleStagePointerUp}
+                  onPointerLeave={handleStagePointerUp}
+                  className={`rounded-sm touch-none max-h-[calc(100vh-260px)] w-auto max-w-full ${
+                    showLiveHands ? 'cursor-crosshair' : 'cursor-default'
                   }`}
-                >
+                />
+                {showLiveHands && (
+                  <div className="absolute bottom-3 left-1/2 -translate-x-1/2 bg-espresso/85 border border-outline-variant/60 text-parchment font-mono text-[10px] px-3 py-1 rounded-full pointer-events-none whitespace-nowrap">
+                    Drag on dial center to align Live Hands pinion
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="w-full max-w-lg bg-walnut/75 backdrop-blur-md border border-burnished-brass/25 rounded p-gutter-xl flex flex-col items-center text-center gap-gutter-md shadow-2xl">
+                <span className="w-10 h-10 rounded-full border border-burnished-brass/60 bg-espresso/80 flex items-center justify-center text-burnished-brass">
+                  <Watch size={20} />
+                </span>
+
+                <div className="flex flex-col gap-gutter-xs">
+                  <span className="font-mono text-mono-sm text-burnished-brass tracking-wider">
+                    {isBandSwap ? 'PHOTOREALISTIC STRAP STAGE' : 'PHOTOREALISTIC WATCH STAGE'}
+                  </span>
+                  <h2 className="font-display text-headline-sm text-parchment">
+                    {isBandSwap
+                      ? 'Source Watch & Strap to render your AI mockup'
+                      : 'Source all 4 elements to render your AI mockup'}
+                  </h2>
+                  <p className="font-body text-body-sm text-sand max-w-md">
+                    {isBandSwap
+                      ? 'Keep your watch head exact and test any candidate strap—generate via the in-page API or export the package & prompt externally.'
+                      : 'Choose a source in each tab on the right, then generate directly via the in-page API—or export the package & prompt for external rendering and paste the finished watch back here.'}
+                  </p>
+                </div>
+
+                {/* Live Readiness Chips */}
+                {!isBandSwap ? (
+                  <div className="w-full grid grid-cols-4 gap-gutter-xs pt-gutter-xs">
+                    {[
+                      { label: 'Dial', ready: dialReady },
+                      { label: 'Case', ready: caseReady },
+                      { label: 'Hands', ready: handsReady },
+                      { label: 'Strap', ready: strapReady }
+                    ].map((c) => (
+                      <div
+                        key={c.label}
+                        className={`px-gutter-xs py-1.5 rounded-xs font-mono text-[11px] flex items-center justify-center gap-1.5 border ${
+                          c.ready
+                            ? 'bg-espresso/75 border-burnished-brass/70 text-parchment'
+                            : 'bg-espresso/75 border-outline-variant text-sand'
+                        }`}
+                      >
+                        <span
+                          className={`w-1.5 h-1.5 rounded-full ${
+                            c.ready ? 'bg-burnished-brass' : 'border border-outline'
+                          }`}
+                        />
+                        <span>{c.label}</span>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="w-full max-w-xs grid grid-cols-2 gap-gutter-sm pt-gutter-xs">
+                    {[
+                      { label: '1. Watch', ready: watchReady },
+                      { label: '2. Strap', ready: candReady }
+                    ].map((c) => (
+                      <div
+                        key={c.label}
+                        className={`px-gutter-sm py-1.5 rounded-xs font-mono text-mono-sm flex items-center justify-center gap-1.5 border ${
+                          c.ready
+                            ? 'bg-espresso/75 border-burnished-brass/70 text-parchment'
+                            : 'bg-espresso/75 border-outline-variant text-sand'
+                        }`}
+                      >
+                        <span
+                          className={`w-2 h-2 rounded-full ${
+                            c.ready ? 'bg-burnished-brass' : 'border border-outline'
+                          }`}
+                        />
+                        <span>{c.label}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                <div className="flex flex-wrap items-center justify-center gap-gutter-sm pt-gutter-xs">
                   <button
                     type="button"
-                    onClick={() => {
-                      setStageDataUrl(item.dataUrl);
-                      setStageLabel(item.name);
-                      setActiveRenderId(item.id);
-                    }}
-                    className="w-full h-16 block"
-                    title={item.name}
+                    onClick={() => handleSlotPaste('stage')}
+                    className="px-gutter-md py-1.5 rounded-sm bg-espresso/85 border border-outline-variant hover:border-burnished-brass font-label text-label-sm text-parchment transition-colors"
                   >
-                    <img
-                      src={item.dataUrl}
-                      alt={item.name}
-                      className="w-full h-full object-cover"
-                    />
+                    Paste Watch Image (Ctrl+V)
                   </button>
-                  <div className="bg-black/75 text-white text-[7px] font-bold px-1 py-0.5 truncate text-center">
-                    {item.name}
-                  </div>
-                  <div className="absolute top-0.5 right-0.5 hidden group-hover:flex gap-0.5">
+                  <button
+                    type="button"
+                    onClick={() => resultUploadRef.current?.click()}
+                    className="px-gutter-md py-1.5 rounded-sm bg-espresso/85 border border-outline-variant hover:border-burnished-brass font-label text-label-sm text-sand hover:text-parchment transition-colors"
+                  >
+                    Upload External Render
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {rendering && (
+              <div className="absolute inset-0 bg-espresso/80 backdrop-blur-sm flex flex-col items-center justify-center text-parchment gap-2 z-20">
+                <RefreshCw size={28} className="animate-spin text-burnished-brass" />
+                <p className="font-mono text-mono-sm tracking-wider">
+                  BUILDING PHOTOREALISTIC WATCH ({imageSize})...
+                </p>
+                <p className="font-body text-body-sm text-sand">
+                  Matching metal reflections, lugs, shadows &amp; dial details
+                </p>
+              </div>
+            )}
+          </div>
+
+          {/* Bottom Comparison Strip */}
+          <div className="relative z-20 shrink-0 px-gutter-lg py-gutter-sm bg-espresso/85 backdrop-blur-md border-t border-outline-variant/50 flex items-center justify-between gap-gutter-md">
+            <div className="flex items-center gap-gutter-sm overflow-x-auto no-scrollbar min-w-0">
+              <span className="font-mono text-[10px] text-sand tracking-wider shrink-0">
+                COMPARISON ({renderGallery.length})
+              </span>
+              {renderGallery.length === 0 ? (
+                <span className="font-body text-body-sm text-sand/70 truncate">
+                  Saved mockups appear here offline.
+                </span>
+              ) : (
+                renderGallery.map((item) => (
+                  <div
+                    key={item.id}
+                    className={`relative group rounded-xs overflow-hidden border shrink-0 w-10 h-10 bg-walnut transition-colors ${
+                      activeRenderId === item.id
+                        ? 'border-burnished-brass'
+                        : 'border-outline-variant hover:border-burnished-brass/70'
+                    }`}
+                  >
                     <button
                       type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        triggerDownload(
-                          item.dataUrl,
-                          `${(item.name || 'watch').toLowerCase().replace(/[^a-z0-9]+/g, '_')}.png`
-                        );
+                      onClick={() => {
+                        setStageDataUrl(item.dataUrl);
+                        setStageLabel(item.name);
+                        setActiveRenderId(item.id);
+                        setStrapGridMode(false);
                       }}
-                      className="w-4 h-4 rounded bg-orange-600 hover:bg-orange-500 text-white flex items-center justify-center shadow"
-                      title="Download this render"
+                      className="w-full h-full block"
+                      title={item.name}
                     >
-                      <Download size={9} />
+                      <img src={item.dataUrl} alt={item.name} className="w-full h-full object-cover" />
                     </button>
                     <button
                       type="button"
@@ -1402,53 +1273,409 @@ export const WatchBuilder = ({
                         onDeleteRender?.(item.id);
                         if (activeRenderId === item.id) setActiveRenderId(null);
                       }}
-                      className="w-4 h-4 rounded bg-red-600 hover:bg-red-500 text-white flex items-center justify-center shadow"
-                      title="Delete"
+                      className="absolute top-0 right-0 hidden group-hover:flex w-4 h-4 bg-espresso/90 text-parchment items-center justify-center text-[10px]"
+                      title="Delete render"
                     >
-                      <X size={9} />
+                      ×
                     </button>
                   </div>
-                </div>
-              ))}
+                ))
+              )}
+            </div>
+
+            {onNavigate && !isBandSwap && (
+              <span className="hidden sm:inline font-mono text-[10px] text-sand shrink-0">
+                SAVED OFFLINE IN BROWSER
+              </span>
+            )}
+          </div>
+        </section>
+
+        {/* RIGHT COLUMN (~34%): TABBED ELEMENT SOURCE PICKER & PINNED AI FOOTER */}
+        <aside
+          aria-label="Element Sources and AI Mockup Controls"
+          className="w-full lg:w-[34%] bg-walnut border-t lg:border-t-0 lg:border-l border-outline-variant/60 flex flex-col min-h-0 max-h-[46vh] lg:max-h-full"
+        >
+          {/* Element Tabs */}
+          {!isBandSwap ? (
+            <div role="tablist" aria-label="Element Source Tabs" className="shrink-0 grid grid-cols-4 border-b border-outline-variant/60 bg-espresso/40">
+              {[
+                { id: 'dial', label: 'Dial', ready: dialReady },
+                { id: 'case', label: 'Case', ready: caseReady },
+                { id: 'hands', label: 'Hands', ready: handsReady },
+                { id: 'strap', label: 'Strap', ready: strapReady }
+              ].map((t) => {
+                const active = fullTab === t.id;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setFullTab(t.id)}
+                    className={`py-3 font-label text-label-sm border-b-2 inline-flex items-center justify-center gap-1.5 transition-colors ${
+                      active
+                        ? 'text-burnished-brass border-burnished-brass'
+                        : 'text-sand hover:text-parchment border-transparent'
+                    }`}
+                  >
+                    <span
+                      className={`w-2 h-2 rounded-full ${
+                        t.ready ? 'bg-burnished-brass' : 'border border-outline'
+                      }`}
+                    />
+                    <span>{t.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            <div role="tablist" aria-label="Strap Source Tabs" className="shrink-0 grid grid-cols-2 border-b border-outline-variant/60 bg-espresso/40">
+              {[
+                { id: 'watch', label: '1. My Watch', ready: watchReady },
+                { id: 'strap', label: '2. Candidate Strap', ready: candReady }
+              ].map((t) => {
+                const active = strapTab === t.id;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setStrapTab(t.id)}
+                    className={`py-3 font-label text-label-sm border-b-2 inline-flex items-center justify-center gap-1.5 transition-colors ${
+                      active
+                        ? 'text-burnished-brass border-burnished-brass'
+                        : 'text-sand hover:text-parchment border-transparent'
+                    }`}
+                  >
+                    <span
+                      className={`w-2 h-2 rounded-full ${
+                        t.ready ? 'bg-burnished-brass' : 'border border-outline'
+                      }`}
+                    />
+                    <span>{t.label}</span>
+                  </button>
+                );
+              })}
             </div>
           )}
-        </div>
-      </div>
+
+          {/* Scrollable Tab Body */}
+          <div className="flex-1 min-h-0 overflow-y-auto atelier-scroll p-gutter-lg space-y-4">
+            {!isBandSwap ? (
+              <>
+                {fullTab === 'dial' && (
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="font-mono text-mono-sm text-sand">1. DIAL ARTWORK SOURCE</span>
+                      <label className="inline-flex items-center gap-1.5 font-mono text-[11px] text-burnished-brass cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={useLiveDial}
+                          onChange={(e) => setUseLiveDial(e.target.checked)}
+                          className="w-3.5 h-3.5 accent-[#C89B3C]"
+                        />
+                        <span>Use Live Dial Studio</span>
+                      </label>
+                    </div>
+                    {useLiveDial ? (
+                      <div className="p-3 rounded-sm bg-espresso border border-burnished-brass/70 flex items-center gap-3">
+                        <div className="w-14 h-14 rounded-full border border-outline-variant bg-white overflow-hidden shrink-0">
+                          {liveDialDataUrl && (
+                            <img src={liveDialDataUrl} alt="Live Dial" className="w-full h-full object-contain" />
+                          )}
+                        </div>
+                        <div className="min-w-0">
+                          <span className="font-label text-label-sm text-parchment block">Synced Live Dial Studio</span>
+                          <span className="font-mono text-[11px] text-sand block">
+                            {dialSettings.diameterMm || 42}mm · Auto-updates live
+                          </span>
+                        </div>
+                      </div>
+                    ) : (
+                      <ReferenceSlotCard
+                        title="Custom Dial Photo"
+                        dataUrl={customDialUrl}
+                        searchQuery="watch dial face front view"
+                        activePasteTarget={pasteTarget === 'dial'}
+                        onSetPasteTarget={() => setPasteTarget('dial')}
+                        onUpload={(url) => applyImageToSlot('dial', url)}
+                        onPaste={() => handleSlotPaste('dial')}
+                        onClear={() => setCustomDialUrl(null)}
+                      />
+                    )}
+                  </div>
+                )}
+
+                {fullTab === 'case' && (
+                  <div className="space-y-3">
+                    <span className="font-mono text-mono-sm text-sand block">2. CASE &amp; BEZEL SOURCE</span>
+                    <ReferenceSlotCard
+                      title="Case / Bezel"
+                      badge="Raw Photo OK"
+                      dataUrl={caseUrl}
+                      searchQuery="watch case bezel front view"
+                      hint="No cropping needed — AI blends case lighting and crystal reflections automatically."
+                      activePasteTarget={pasteTarget === 'case'}
+                      onSetPasteTarget={() => setPasteTarget('case')}
+                      onUpload={(url) => applyImageToSlot('case', url)}
+                      onPaste={() => handleSlotPaste('case')}
+                      onClear={() => setCaseUrl(null)}
+                    />
+                  </div>
+                )}
+
+                {fullTab === 'hands' && (
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-mono-sm text-sand">3. WATCH HANDS SOURCE</span>
+                      <label className="inline-flex items-center gap-1.5 font-mono text-[11px] text-parchment cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={renderWithoutHands}
+                          onChange={(e) => setRenderWithoutHands(e.target.checked)}
+                          className="w-3.5 h-3.5 accent-[#C89B3C]"
+                        />
+                        <span>Leave clear for Live Hands</span>
+                      </label>
+                    </div>
+                    <ReferenceSlotCard
+                      title="Hands Reference (Optional)"
+                      badge={renderWithoutHands ? 'For Cloning' : 'In AI Render'}
+                      dataUrl={handsRefUrl}
+                      searchQuery="watch hands set dauphine sword"
+                      hint="Clone into crisp Live Hands (<0.1¢) or bake into render."
+                      activePasteTarget={pasteTarget === 'hands'}
+                      onSetPasteTarget={() => setPasteTarget('hands')}
+                      onUpload={(url) => applyImageToSlot('hands', url)}
+                      onPaste={() => handleSlotPaste('hands')}
+                      onClear={() => setHandsRefUrl(null)}
+                      onExtraAction={() => handleCloneHands(handsRefUrl, 'Cloned Hands')}
+                      extraActionLabel="Clone as Live Hands (<0.1¢)"
+                      extraActionLoading={cloningHands}
+                    />
+                  </div>
+                )}
+
+                {fullTab === 'strap' && (
+                  <div className="space-y-3">
+                    <span className="font-mono text-mono-sm text-sand block">4. BAND / STRAP SOURCE</span>
+                    <ReferenceSlotCard
+                      title="Band / Strap"
+                      badge="Raw Photo OK"
+                      dataUrl={bandUrl}
+                      searchQuery="watch leather strap bracelet front view"
+                      activePasteTarget={pasteTarget === 'band'}
+                      onSetPasteTarget={() => setPasteTarget('band')}
+                      onUpload={(url) => applyImageToSlot('band', url)}
+                      onPaste={() => handleSlotPaste('band')}
+                      onClear={() => setBandUrl(null)}
+                    />
+                  </div>
+                )}
+              </>
+            ) : (
+              <>
+                {strapTab === 'watch' && (
+                  <div className="space-y-3">
+                    <span className="font-mono text-mono-sm text-sand block">
+                      1. MY WATCH (HEAD STAYS EXACT)
+                    </span>
+                    <div className="grid grid-cols-2 gap-gutter-xs">
+                      {stageDataUrl && (
+                        <button
+                          type="button"
+                          onClick={() => setMyWatchUrl(stageDataUrl)}
+                          className="py-1.5 rounded-sm bg-espresso border border-outline-variant hover:border-burnished-brass font-mono text-[10px] text-parchment transition-colors"
+                        >
+                          Use Stage Watch
+                        </button>
+                      )}
+                      {onCaptureQuickPreview && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const captured = onCaptureQuickPreview();
+                            if (captured) {
+                              setMyWatchUrl(captured);
+                              setStatusMessage('Loaded Dial Studio preview into My Watch.');
+                            }
+                          }}
+                          className="py-1.5 rounded-sm bg-espresso border border-burnished-brass/60 hover:border-burnished-brass font-mono text-[10px] text-burnished-brass transition-colors"
+                        >
+                          Use Dial Preview
+                        </button>
+                      )}
+                    </div>
+                    <ReferenceSlotCard
+                      title="My Watch Photo"
+                      dataUrl={myWatchUrl}
+                      searchQuery="wristwatch front view"
+                      hint="Paste a photo of a watch you own — only the strap and buckle are replaced."
+                      activePasteTarget={pasteTarget === 'myWatch'}
+                      onSetPasteTarget={() => setPasteTarget('myWatch')}
+                      onUpload={(url) => applyImageToSlot('myWatch', url)}
+                      onPaste={() => handleSlotPaste('myWatch')}
+                      onClear={() => setMyWatchUrl(null)}
+                    />
+                  </div>
+                )}
+
+                {strapTab === 'strap' && (
+                  <div className="space-y-3">
+                    <span className="font-mono text-mono-sm text-sand block">
+                      2. CANDIDATE BAND / STRAP
+                    </span>
+                    <ReferenceSlotCard
+                      title="Candidate Band / Strap"
+                      badge="Store Photo OK"
+                      dataUrl={candidateBandUrl}
+                      searchQuery="watch strap band replacement"
+                      hint="Paste straight from a store listing before buying."
+                      activePasteTarget={pasteTarget === 'newBand'}
+                      onSetPasteTarget={() => setPasteTarget('newBand')}
+                      onUpload={(url) => applyImageToSlot('newBand', url)}
+                      onPaste={() => handleSlotPaste('newBand')}
+                      onClear={() => setCandidateBandUrl(null)}
+                    />
+                  </div>
+                )}
+              </>
+            )}
+
+            {statusMessage && (
+              <div className="p-2.5 rounded-sm bg-emerald-950/40 border border-emerald-800/60 font-body text-body-sm text-emerald-200 leading-snug">
+                {statusMessage}
+              </div>
+            )}
+            {errorMessage && (
+              <div className="p-2.5 rounded-sm bg-rose-950/40 border border-rose-800/60 font-body text-body-sm text-rose-200 flex items-start gap-2 leading-snug">
+                <AlertCircle size={14} className="shrink-0 mt-0.5 text-rose-400" />
+                <span>{errorMessage}</span>
+              </div>
+            )}
+          </div>
+
+          {/* Pinned Bottom AI Execution Footer */}
+          <div className="shrink-0 border-t border-outline-variant/60 bg-espresso/60 p-gutter-md flex flex-col gap-gutter-sm">
+            <div className="grid grid-cols-3 gap-gutter-xs">
+              <select
+                value={viewpoint}
+                onChange={(e) => setViewpoint(e.target.value)}
+                aria-label="Viewpoint"
+                className="bg-espresso border border-outline-variant rounded-xs px-1.5 py-1 font-mono text-[10px] text-parchment outline-none focus:border-burnished-brass"
+              >
+                {VIEWPOINT_OPTIONS.map((v) => (
+                  <option key={v.id} value={v.id}>
+                    {v.id === 'front' ? 'Front' : v.id === 'angle' ? '3/4 Angle' : 'On-Wrist'}
+                  </option>
+                ))}
+              </select>
+              <select
+                value={backdrop}
+                onChange={(e) => setBackdrop(e.target.value)}
+                aria-label="Backdrop"
+                className="bg-espresso border border-outline-variant rounded-xs px-1.5 py-1 font-mono text-[10px] text-parchment outline-none focus:border-burnished-brass"
+              >
+                {BACKDROP_OPTIONS.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.id === 'white' ? 'White' : b.id === 'dark' ? 'Dark' : 'Mahogany'}
+                  </option>
+                ))}
+              </select>
+              <select
+                value={imageSize}
+                onChange={(e) => setImageSize(e.target.value)}
+                aria-label="API Resolution"
+                className="bg-espresso border border-outline-variant rounded-xs px-1.5 py-1 font-mono text-[10px] text-parchment outline-none focus:border-burnished-brass"
+              >
+                <option value="1K">1K (~3.5¢)</option>
+                <option value="2K">2K HD (~5¢)</option>
+              </select>
+            </div>
+
+            <input
+              type="text"
+              value={customNotes}
+              onChange={(e) => setCustomNotes(e.target.value)}
+              placeholder={
+                isBandSwap
+                  ? 'Optional notes (e.g., brass buckle, curved spring bars)'
+                  : 'Optional prompt notes (e.g., brushed lugs, domed crystal)'
+              }
+              className="bg-espresso border border-outline-variant rounded-xs px-gutter-sm py-1.5 font-body text-body-sm text-parchment placeholder:text-sand/60 outline-none focus:border-burnished-brass"
+            />
+
+            <div className="flex items-center justify-between font-mono text-[10px]">
+              <span className="text-burnished-brass">
+                {isBandSwap
+                  ? `${strapReadyCount} / 2 ELEMENTS SOURCED`
+                  : `${fullReadyCount} / 4 ELEMENTS SOURCED`}
+              </span>
+              <span className="text-sand">
+                {geminiConfigured ? 'API Key Ready' : 'External Kit Free'}
+              </span>
+            </div>
+
+            <div className="flex flex-col gap-gutter-xs">
+              <button
+                type="button"
+                disabled={rendering}
+                onClick={handleRenderWithApi}
+                className="w-full py-2 rounded-sm bg-burnished-brass hover:bg-brass-soft disabled:opacity-50 text-on-burnished-brass font-label text-label-sm transition-colors flex items-center justify-center gap-1.5"
+              >
+                {rendering ? (
+                  <>
+                    <RefreshCw size={13} className="animate-spin" />
+                    Rendering ({imageSize})...
+                  </>
+                ) : (
+                  <>Generate AI Mockup (In-Page API)</>
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={handleBuildKit}
+                className="w-full py-1.5 rounded-sm bg-espresso border border-outline-variant hover:border-burnished-brass text-parchment font-mono text-[11px] transition-colors flex items-center justify-center gap-1.5"
+              >
+                <Package size={12} className="text-burnished-brass" /> Prepare External Package &amp; Prompt
+              </button>
+            </div>
+          </div>
+        </aside>
+      </main>
 
       {/* Modal 1: Chrome Side-Window Build Kit */}
       {kitOpen && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3">
-          <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-3xl max-h-[92vh] flex flex-col overflow-hidden">
-            <div className="px-4 py-3 border-b bg-slate-50 flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Package size={16} className="text-orange-600" />
+        <div className="fixed inset-0 z-50 bg-espresso/80 backdrop-blur-sm flex items-center justify-center p-3">
+          <div className="bg-walnut rounded-md border border-burnished-brass/30 w-full max-w-3xl max-h-[92vh] flex flex-col overflow-hidden">
+            <div className="px-4 py-3 border-b border-outline-variant/60 bg-espresso/70 flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <Package size={16} className="text-burnished-brass" />
                 <div>
-                  <h3 className="text-xs font-black uppercase tracking-wider text-slate-800">
+                  <h3 className="font-headline text-title-md text-parchment leading-tight">
                     Gemini Side-Window Build Kit ($0 API Cost)
                   </h3>
-                  <p className="text-[10px] text-slate-500">
-                    1) Copy or download the Contact Sheet • 2) Copy the Prompt • 3) Paste both into gemini.google.com • 4) Copy Gemini's watch &amp; press Ctrl+V here!
+                  <p className="font-body text-body-sm text-sand">
+                    Copy Contact Sheet + Master Prompt into gemini.google.com, then Ctrl+V the result back here.
                   </p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setKitOpen(false)}
-                className="p-1 rounded-full text-slate-400 hover:bg-slate-200"
+                className="w-8 h-8 rounded-full flex items-center justify-center text-sand hover:text-parchment hover:bg-walnut"
               >
                 <X size={16} />
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="flex-1 overflow-y-auto atelier-scroll p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <div className="border border-slate-300 rounded-xl overflow-hidden bg-slate-100">
+                <div className="border border-outline-variant rounded-sm overflow-hidden bg-espresso">
                   {kitSheetUrl && (
-                    <img
-                      src={kitSheetUrl}
-                      alt="Reference Contact Sheet"
-                      className="w-full h-auto block"
-                    />
+                    <img src={kitSheetUrl} alt="Reference Contact Sheet" className="w-full h-auto block" />
                   )}
                 </div>
                 <div className="flex gap-1.5">
@@ -1462,7 +1689,7 @@ export const WatchBuilder = ({
                           : 'Clipboard image copy blocked by browser — click Download PNG instead.'
                       );
                     }}
-                    className="flex-1 flex items-center justify-center gap-1 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[10px] font-black uppercase"
+                    className="flex-1 flex items-center justify-center gap-1 py-1.5 rounded-sm bg-espresso border border-outline-variant hover:border-burnished-brass text-parchment font-label text-label-sm"
                   >
                     <Copy size={12} /> Copy Sheet
                   </button>
@@ -1474,7 +1701,7 @@ export const WatchBuilder = ({
                         `watch_build_kit_${builderMode}_${dialSettings.diameterMm || 42}mm.png`
                       )
                     }
-                    className="flex-1 flex items-center justify-center gap-1 py-1.5 rounded-lg bg-orange-600 hover:bg-orange-700 text-white text-[10px] font-black uppercase"
+                    className="flex-1 flex items-center justify-center gap-1 py-1.5 rounded-sm bg-burnished-brass hover:bg-brass-soft text-on-burnished-brass font-label text-label-sm"
                   >
                     <Download size={12} /> Download PNG
                   </button>
@@ -1482,13 +1709,11 @@ export const WatchBuilder = ({
               </div>
 
               <div className="flex flex-col gap-2">
-                <span className="text-[9px] font-black uppercase text-slate-500">
-                  Master Build Prompt
-                </span>
+                <span className="font-mono text-mono-sm text-sand">MASTER BUILD PROMPT</span>
                 <textarea
                   readOnly
                   value={kitPrompt}
-                  className="flex-1 min-h-[200px] p-2.5 text-[10.5px] font-mono bg-slate-50 border border-slate-300 rounded-xl resize-none outline-none"
+                  className="flex-1 min-h-[200px] p-2.5 text-[11px] font-mono bg-espresso border border-outline-variant rounded-sm text-parchment resize-none outline-none"
                 />
                 <button
                   type="button"
@@ -1496,35 +1721,35 @@ export const WatchBuilder = ({
                     const ok = await copyTextSafe(kitPrompt);
                     setKitFeedback(
                       ok
-                        ? 'Master Prompt copied! Paste it into Gemini right under your Contact Sheet.'
+                        ? 'Master Prompt copied! Paste it right under your Contact Sheet.'
                         : 'Select the text above and press Ctrl+C.'
                     );
                   }}
-                  className="w-full flex items-center justify-center gap-1.5 py-2 rounded-lg bg-orange-50 hover:bg-orange-100 border border-orange-300 text-orange-700 text-[10px] font-black uppercase"
+                  className="w-full flex items-center justify-center gap-1.5 py-2 rounded-sm bg-espresso border border-burnished-brass/70 text-burnished-brass hover:bg-burnished-brass/10 font-label text-label-sm"
                 >
                   <Copy size={12} /> Copy Master Prompt
                 </button>
-                <div className="flex gap-1.5 pt-1 border-t border-slate-200">
+                <div className="flex gap-1.5 pt-1 border-t border-outline-variant/60">
                   <button
                     type="button"
                     onClick={async () => {
                       await handleSlotPaste('stage');
                       setKitOpen(false);
                     }}
-                    className="flex-1 flex items-center justify-center gap-1 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-black uppercase"
+                    className="flex-1 flex items-center justify-center gap-1 py-1.5 rounded-sm bg-burnished-brass hover:bg-brass-soft text-on-burnished-brass font-label text-label-sm"
                   >
                     <Clipboard size={12} /> Paste Gemini Result
                   </button>
                   <button
                     type="button"
                     onClick={() => window.open('https://gemini.google.com/app', '_blank', 'noopener,noreferrer')}
-                    className="flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-[10px] font-bold"
+                    className="flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-sm border border-outline-variant bg-espresso hover:border-burnished-brass text-parchment font-label text-label-sm"
                   >
                     Open Gemini <ExternalLink size={10} />
                   </button>
                 </div>
                 {kitFeedback && (
-                  <div className="text-[9.5px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg p-2 flex items-center gap-1">
+                  <div className="text-[11px] font-body text-emerald-200 bg-emerald-950/50 border border-emerald-800/70 rounded-sm p-2 flex items-center gap-1.5">
                     <Check size={12} /> {kitFeedback}
                   </div>
                 )}
@@ -1536,66 +1761,66 @@ export const WatchBuilder = ({
 
       {/* Modal 2: Clone Hands from Any Photo */}
       {cloneModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3">
-          <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden">
-            <div className="px-4 py-3 border-b bg-slate-50 flex items-center justify-between">
+        <div className="fixed inset-0 z-50 bg-espresso/80 backdrop-blur-sm flex items-center justify-center p-3">
+          <div className="bg-walnut rounded-md border border-burnished-brass/30 w-full max-w-md overflow-hidden">
+            <div className="px-4 py-3 border-b border-outline-variant/60 bg-espresso/70 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Wand2 size={15} className="text-orange-600" />
+                <Wand2 size={15} className="text-burnished-brass" />
                 <div>
-                  <h3 className="text-xs font-black uppercase tracking-wider text-slate-800">
+                  <h3 className="font-headline text-title-md text-parchment leading-tight">
                     AI Vector Hand Cloner
                   </h3>
-                  <p className="text-[9.5px] text-slate-500">
-                    Uses Gemini Vision Flash (&lt;0.1¢) to turn any photo into live ticking hands.
+                  <p className="font-body text-body-sm text-sand">
+                    Turns any photo into live ticking hands (&lt;0.1¢).
                   </p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setCloneModalOpen(false)}
-                className="p-1 rounded-full text-slate-400 hover:bg-slate-200"
+                className="w-8 h-8 rounded-full flex items-center justify-center text-sand hover:text-parchment hover:bg-walnut"
               >
                 <X size={16} />
               </button>
             </div>
             <div className="p-4 space-y-3">
               <div>
-                <label className="text-[8.5px] font-black uppercase text-slate-500 block mb-1">
-                  Hand Set Name
+                <label className="font-mono text-mono-sm text-sand block mb-1">
+                  HAND SET NAME
                 </label>
                 <input
                   type="text"
                   value={cloneHandName}
                   onChange={(e) => setCloneHandName(e.target.value)}
                   placeholder="e.g., Snowflake Diver, Breguet Pomme"
-                  className="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg outline-none focus:ring-1 focus:ring-orange-500"
+                  className="w-full px-2.5 py-1.5 text-xs bg-espresso border border-outline-variant rounded-sm text-parchment outline-none focus:border-burnished-brass"
                 />
               </div>
 
-              <div className="border-2 border-dashed border-slate-300 rounded-xl p-3 flex flex-col items-center justify-center gap-2 bg-slate-50 min-h-[150px]">
+              <div className="border border-dashed border-outline rounded-sm p-3 flex flex-col items-center justify-center gap-2 bg-espresso/60 min-h-[150px]">
                 {clonePhotoUrl ? (
                   <img
                     src={clonePhotoUrl}
                     alt="Hands to clone"
-                    className="max-h-36 rounded object-contain"
+                    className="max-h-36 rounded-sm object-contain"
                   />
                 ) : (
-                  <p className="text-[10px] text-slate-500 text-center">
-                    Upload a watch or hands photo, or press <strong>Ctrl+V</strong> to paste.
+                  <p className="font-body text-body-sm text-sand text-center">
+                    Upload a watch or hands photo, or press <strong className="text-parchment">Ctrl+V</strong> to paste.
                   </p>
                 )}
                 <div className="flex gap-1.5">
                   <button
                     type="button"
                     onClick={() => cloneUploadRef.current?.click()}
-                    className="px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-[10px] font-bold text-slate-700"
+                    className="px-2.5 py-1 rounded-sm bg-walnut border border-outline-variant hover:border-burnished-brass font-label text-label-sm text-parchment"
                   >
                     Upload Photo
                   </button>
                   <button
                     type="button"
                     onClick={() => handleSlotPaste('cloneHands')}
-                    className="px-2.5 py-1 rounded-lg bg-orange-50 border border-orange-300 hover:bg-orange-100 text-[10px] font-bold text-orange-700"
+                    className="px-2.5 py-1 rounded-sm bg-walnut border border-burnished-brass/60 font-label text-label-sm text-burnished-brass"
                   >
                     Paste Image
                   </button>
@@ -1617,7 +1842,7 @@ export const WatchBuilder = ({
               </div>
 
               {cloneError && (
-                <div className="text-[9.5px] text-red-700 bg-red-50 border border-red-200 rounded-lg p-2">
+                <div className="text-[11px] text-rose-200 bg-rose-950/50 border border-rose-800/70 rounded-sm p-2">
                   {cloneError}
                 </div>
               )}
@@ -1626,7 +1851,7 @@ export const WatchBuilder = ({
                 <button
                   type="button"
                   onClick={() => setCloneModalOpen(false)}
-                  className="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700"
+                  className="px-3 py-1.5 rounded-sm border border-outline-variant bg-espresso text-sand hover:text-parchment font-label text-label-sm"
                 >
                   Cancel
                 </button>
@@ -1634,7 +1859,7 @@ export const WatchBuilder = ({
                   type="button"
                   disabled={!clonePhotoUrl || cloningHands}
                   onClick={() => handleCloneHands(clonePhotoUrl, cloneHandName.trim() || 'Cloned Hands')}
-                  className="flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-orange-600 hover:bg-orange-700 disabled:opacity-40 text-white text-xs font-bold shadow"
+                  className="flex items-center gap-1.5 px-4 py-1.5 rounded-sm bg-burnished-brass hover:bg-brass-soft disabled:opacity-40 text-on-burnished-brass font-label text-label-sm"
                 >
                   {cloningHands ? (
                     <>
