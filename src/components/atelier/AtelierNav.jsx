@@ -1,4 +1,5 @@
 import React from 'react';
+import { BESIMCHA_LOGO_SRC } from '../../data/atelierAssets.js';
 
 export const AtelierNav = ({
   activeView,
@@ -32,7 +33,7 @@ export const AtelierNav = ({
           isStudioFullWidth ? 'max-w-full' : 'max-w-7xl'
         } mx-auto px-gutter-md md:px-page-margin h-14 flex items-center justify-between gap-gutter-md md:gap-gutter-lg`}
       >
-        {/* Left: Minimalist RB Monogram (double-click opens Site Manager) */}
+        {/* Left: BeSimcha B Logo (double-click opens Site Manager) */}
         <button
           type="button"
           onClick={() => onNavigate('home')}
@@ -40,14 +41,16 @@ export const AtelierNav = ({
             e.preventDefault();
             onOpenSiteManager?.();
           }}
-          aria-label="RB Atelier Home"
-          title="Return to Home Workbench"
+          aria-label="BeSimcha Atelier Home"
+          title="BeSimcha — Return to Home Workbench"
           className="inline-flex items-center gap-gutter-sm group shrink-0"
         >
-          <span className="w-8 h-8 rounded-full border border-burnished-brass/60 flex items-center justify-center bg-walnut/80 group-hover:border-burnished-brass transition-colors duration-state-change">
-            <span className="font-headline text-title-md text-parchment tracking-tight">
-              RB
-            </span>
+          <span className="w-9 h-9 rounded-full border border-burnished-brass/60 flex items-center justify-center bg-walnut/80 p-1 group-hover:border-burnished-brass transition-colors duration-state-change">
+            <img
+              src={BESIMCHA_LOGO_SRC}
+              alt="BeSimcha"
+              className="w-full h-full object-contain select-none pointer-events-none"
+            />
           </span>
         </button>
 

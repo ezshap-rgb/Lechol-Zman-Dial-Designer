@@ -474,7 +474,7 @@ export function App() {
         onNavigate={setActiveView}
       />
 
-      {/* Dynamic Site Manager CMS Modal (Ctrl+Shift+M / double-click RB logo / ?manage=1) */}
+      {/* Dynamic Site Manager CMS Modal (Ctrl+Shift+M / double-click BeSimcha logo / ?manage=1) */}
       <SiteManagerModal
         isOpen={siteManagerOpen}
         content={siteContent}

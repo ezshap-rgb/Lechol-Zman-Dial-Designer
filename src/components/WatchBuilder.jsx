@@ -116,7 +116,7 @@ const triggerDownload = (dataUrl, filename) => {
   document.body.removeChild(link);
 };
 
-// Reusable RB Atelier Reference Slot Card
+// Reusable BeSimcha Atelier Reference Slot Card
 const ReferenceSlotCard = ({
   title,
   badge,

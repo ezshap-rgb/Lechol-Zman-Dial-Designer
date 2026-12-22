@@ -478,7 +478,7 @@ export function exportWatchChartPng({
   if (!ctx) return;
   ctx.scale(scale, scale);
 
-  // Palette matching RB Atelier
+  // Palette matching BeSimcha Atelier
   const BG = '#161210';
   const PANEL = '#211C1A';
   const PARCHMENT = '#F0EAE1';
@@ -507,7 +507,7 @@ export function exportWatchChartPng({
   ctx.font = '500 11px "Red Hat Mono", monospace';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'top';
-  ctx.fillText('RB ATELIER · HOROLOGICAL TAXONOMY', padX + 28, padTop + 22);
+  ctx.fillText('BESIMCHA ATELIER · HOROLOGICAL TAXONOMY', padX + 28, padTop + 22);
 
   ctx.fillStyle = PARCHMENT;
   ctx.font = '500 32px "Cormorant Garamond", Georgia, serif';

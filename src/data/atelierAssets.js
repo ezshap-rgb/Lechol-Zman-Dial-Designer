@@ -13,6 +13,7 @@ import sampleWatchTable from '../../assets/atelier/sample-watch-table.jpg';
 import sampleWatchWrist from '../../assets/atelier/sample-watch-wrist.jpg';
 import anatomyDiagram from '../../assets/atelier/anatomy-diagram.png';
 import toolsDiagram from '../../assets/atelier/tools-diagram.jpg';
+import besimchaLogo from '../../assets/atelier/besimcha-logo.png';
 
 export const ATELIER_ASSETS = {
   'workbench-scene-1': workbenchScene1,
@@ -30,9 +31,11 @@ export const ATELIER_ASSETS = {
   'sample-watch-wrist': sampleWatchWrist,
   'anatomy-diagram': anatomyDiagram,
   'tools-diagram': toolsDiagram,
+  'besimcha-logo': besimchaLogo,
 };
 
 export const BENCH_BACKDROP_SRC = benchBackdrop;
+export const BESIMCHA_LOGO_SRC = besimchaLogo;
 
 export function resolveAtelierImage(src) {
   if (!src) return '';

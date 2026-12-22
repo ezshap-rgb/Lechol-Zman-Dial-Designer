@@ -144,14 +144,19 @@ function mergeWithDefaults(defaults, saved) {
     atelierStory: {
       ...deepClone(defaults.atelierStory),
       ...(saved.atelierStory || {}),
-      paragraphs:
+      paragraphs: (
         Array.isArray(saved.atelierStory?.paragraphs) && saved.atelierStory.paragraphs.length > 0
           ? saved.atelierStory.paragraphs
-          : deepClone(defaults.atelierStory.paragraphs),
-      notes:
+          : deepClone(defaults.atelierStory.paragraphs)
+      ).map((p) => (typeof p === 'string' ? p.replace(/\bRB Atelier\b/g, 'BeSimcha Atelier') : p)),
+      notes: (
         Array.isArray(saved.atelierStory?.notes) && saved.atelierStory.notes.length > 0
           ? saved.atelierStory.notes
-          : deepClone(defaults.atelierStory.notes),
+          : deepClone(defaults.atelierStory.notes)
+      ).map((n) => ({
+        ...n,
+        value: typeof n?.value === 'string' ? n.value.replace(/\bRB Atelier\b/g, 'BeSimcha Atelier') : n?.value,
+      })),
     },
   };
 }

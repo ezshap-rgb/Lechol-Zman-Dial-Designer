@@ -28,7 +28,7 @@ export const AtelierStoryView = ({ atelierStory, onNavigate, onOpenStories }) =>
             {atelierStory?.image && (
               <img
                 src={resolveAtelierImage(atelierStory.image)}
-                alt={atelierStory.title || 'RB Atelier studio bench'}
+                alt={atelierStory.title || 'BeSimcha Atelier studio bench'}
                 className="w-full h-full object-cover object-center"
               />
             )}

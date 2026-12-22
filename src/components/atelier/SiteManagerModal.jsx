@@ -12,7 +12,7 @@ import {
   ShieldCheck,
   Check,
 } from 'lucide-react';
-import { resolveAtelierImage } from '../../data/atelierAssets.js';
+import { resolveAtelierImage, BESIMCHA_LOGO_SRC } from '../../data/atelierAssets.js';
 import { WatchClassChart } from './WatchClassChart.jsx';
 import {
   compressImageToDataUrl,
@@ -451,8 +451,12 @@ export const SiteManagerModal = ({
         {/* Modal Top Header */}
         <header className="shrink-0 px-gutter-lg py-3 bg-espresso/80 border-b border-outline-variant/70 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <span className="w-7 h-7 rounded-full border border-burnished-brass/70 bg-walnut flex items-center justify-center font-headline text-sm text-parchment">
-              RB
+            <span className="w-8 h-8 rounded-full border border-burnished-brass/70 bg-walnut p-1 flex items-center justify-center shrink-0">
+              <img
+                src={BESIMCHA_LOGO_SRC}
+                alt="BeSimcha"
+                className="w-full h-full object-contain select-none"
+              />
             </span>
             <div className="min-w-0">
               <h2 className="font-display text-headline-sm text-parchment leading-tight">
@@ -2341,7 +2345,7 @@ export const SiteManagerModal = ({
         {/* Footer tip */}
         <footer className="shrink-0 px-gutter-lg py-2 bg-espresso/70 border-t border-outline-variant/60 flex flex-wrap items-center justify-between gap-2">
           <span className="font-mono text-[10px] text-sand">
-            Shortcut: Ctrl + Shift + M or double-click the RB monogram to open anytime.
+            Shortcut: Ctrl + Shift + M or double-click the BeSimcha logo to open anytime.
           </span>
           <span className="font-mono text-[10px] text-sand/80">
             To publish permanently: Export atelierContent.json → replace src/data/atelierContent.json → run npm run build.
