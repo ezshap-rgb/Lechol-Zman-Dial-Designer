@@ -53,6 +53,11 @@ const WatchEditorModal = ({ mode, initialWatch, lanes, onSave, onDelete, onClose
     initialWatch?.classScore ?? clampClassScore((initialWatch?.score ?? 50) / 10)
   );
   const [typicalPrice, setTypicalPrice] = useState(initialWatch?.typicalPrice ?? 250);
+  const [priceDisplay, setPriceDisplay] = useState(initialWatch?.priceDisplay || '');
+  const [origin, setOrigin] = useState(initialWatch?.origin || '');
+  const [caseBuild, setCaseBuild] = useState(initialWatch?.caseBuild || '');
+  const [movementsUsed, setMovementsUsed] = useState(initialWatch?.movementsUsed || '');
+  const [crystal, setCrystal] = useState(initialWatch?.crystal || '');
   const [tagsText, setTagsText] = useState((initialWatch?.tags || []).join(', '));
   const [note, setNote] = useState(initialWatch?.note || '');
 
@@ -103,12 +108,18 @@ const WatchEditorModal = ({ mode, initialWatch, lanes, onSave, onDelete, onClose
     const trimmedName = name.trim();
     if (!trimmedName) return;
     onSave({
+      ...(initialWatch || {}),
       id: initialWatch?.id || `watch-${Date.now()}`,
       name: trimmedName,
       laneId: selectedLane?.id || lanes[0]?.id,
       score: numericScore,
       classScore: numericClassScore,
       typicalPrice: numericPrice,
+      priceDisplay: priceDisplay.trim() || undefined,
+      origin: origin.trim() || undefined,
+      caseBuild: caseBuild.trim() || undefined,
+      movementsUsed: movementsUsed.trim() || undefined,
+      crystal: crystal.trim() || undefined,
       tags: parsedTags,
       note: note.trim(),
     });
@@ -333,9 +344,77 @@ const WatchEditorModal = ({ mode, initialWatch, lanes, onSave, onDelete, onClose
             </div>
           </div>
 
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label htmlFor="wc-watch-origin" className={labelCls}>
+                Brand Origin
+              </label>
+              <input
+                id="wc-watch-origin"
+                type="text"
+                value={origin}
+                onChange={(e) => setOrigin(e.target.value)}
+                placeholder="e.g., Switzerland"
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label htmlFor="wc-watch-price-display" className={labelCls}>
+                Price Range Display
+              </label>
+              <input
+                id="wc-watch-price-display"
+                type="text"
+                value={priceDisplay}
+                onChange={(e) => setPriceDisplay(e.target.value)}
+                placeholder="e.g., $1,500–$5,000"
+                className={monoInputCls}
+              />
+            </div>
+            <div>
+              <label htmlFor="wc-watch-case" className={labelCls}>
+                Case Build
+              </label>
+              <input
+                id="wc-watch-case"
+                type="text"
+                value={caseBuild}
+                onChange={(e) => setCaseBuild(e.target.value)}
+                placeholder="e.g., 316L Stainless Steel"
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label htmlFor="wc-watch-crystal" className={labelCls}>
+                Crystal
+              </label>
+              <input
+                id="wc-watch-crystal"
+                type="text"
+                value={crystal}
+                onChange={(e) => setCrystal(e.target.value)}
+                placeholder="e.g., Sapphire"
+                className={inputCls}
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <label htmlFor="wc-watch-movements" className={labelCls}>
+                Movements Used
+              </label>
+              <input
+                id="wc-watch-movements"
+                type="text"
+                value={movementsUsed}
+                onChange={(e) => setMovementsUsed(e.target.value)}
+                placeholder="e.g., Seiko NH35 / Miyota 9015"
+                className={inputCls}
+              />
+            </div>
+          </div>
+
           <div>
             <label htmlFor="wc-watch-note" className={labelCls}>
-              Notes
+              Comments &amp; Consensus
             </label>
             <textarea
               id="wc-watch-note"
@@ -601,6 +680,7 @@ export const WatchClassChart = ({
   const isControlled = chartData !== null && chartData !== undefined;
   const [localState, setLocalState] = useState(() => loadChartState());
   const [searchQuery, setSearchQuery] = useState('');
+  const [laneFilter, setLaneFilter] = useState('all');
   const [activeTag, setActiveTag] = useState(null);
   const [dragState, setDragState] = useState(null);
   const [hoveredWatchId, setHoveredWatchId] = useState(null);
@@ -664,15 +744,33 @@ export const WatchClassChart = ({
   const filteredWatches = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return watches.filter((w) => {
+      if (laneFilter !== 'all' && w.laneId !== laneFilter) return false;
       if (activeTag && !(w.tags || []).includes(activeTag)) return false;
       if (!q) return true;
       return (
         w.name.toLowerCase().includes(q) ||
         (w.note || '').toLowerCase().includes(q) ||
+        (w.origin || '').toLowerCase().includes(q) ||
+        (w.group || '').toLowerCase().includes(q) ||
+        (w.movementsUsed || '').toLowerCase().includes(q) ||
+        (w.caseBuild || '').toLowerCase().includes(q) ||
+        (w.crystal || '').toLowerCase().includes(q) ||
         (w.tags || []).some((t) => t.toLowerCase().includes(q))
       );
     });
-  }, [watches, searchQuery, activeTag]);
+  }, [watches, searchQuery, laneFilter, activeTag]);
+
+  const badgeStripWatches = useMemo(() => {
+    const laneOrder = new Map(displayLanes.map((l, idx) => [l.id, idx]));
+    return [...filteredWatches]
+      .sort((a, b) => {
+        const la = laneOrder.get(a.laneId) ?? 99;
+        const lb = laneOrder.get(b.laneId) ?? 99;
+        if (la !== lb) return la - lb;
+        return b.score - a.score;
+      })
+      .slice(0, 40);
+  }, [filteredWatches, displayLanes]);
 
   // Clear active tag or selected watch if it no longer exists
   useEffect(() => {
@@ -919,6 +1017,20 @@ export const WatchClassChart = ({
             )}
           </div>
 
+          <select
+            value={laneFilter}
+            onChange={(e) => setLaneFilter(e.target.value)}
+            aria-label="Filter by structural class"
+            className="bg-espresso border border-outline-variant rounded-sm px-2 py-1 font-mono text-[10px] text-parchment focus:border-burnished-brass outline-none max-w-[180px]"
+          >
+            <option value="all">All Classes</option>
+            {displayLanes.map((l) => (
+              <option key={l.id} value={l.id}>
+                {l.name}
+              </option>
+            ))}
+          </select>
+
           {allTags.length > 0 && (
             <div className="flex items-center gap-1 overflow-x-auto no-scrollbar max-w-full">
               <button
@@ -1045,7 +1157,7 @@ export const WatchClassChart = ({
           aria-label="Watch value index badges"
           className="shrink-0 flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5"
         >
-          {filteredWatches.map((w) => {
+          {badgeStripWatches.map((w) => {
             const valIdx = computeValueIndex(w.classScore, w.typicalPrice);
             const valLabel = getValueLabel(valIdx);
             const isHighValue = valIdx >= 8.0;
@@ -1157,6 +1269,7 @@ export const WatchClassChart = ({
                 );
 
               const pinOffsets = computeLanePinOffsets(laneWatches);
+              const isDenseLane = laneWatches.length > 6;
 
               return (
                 <div
@@ -1253,7 +1366,12 @@ export const WatchClassChart = ({
                       const isDragging = dragState?.hasDragged && dragState.watchId === w.id;
                       const status = classifyWatchPosition(w.score, lane);
                       const placeAbove = slot <= 0;
-                      const translateY = slot * 11;
+                      const translateY = slot * (isDenseLane ? 9 : 11);
+                      const isActivePin =
+                        isDragging ||
+                        hoveredWatchId === w.id ||
+                        (readOnly && selectedWatchId === w.id);
+                      const showLabel = !isDenseLane || isActivePin;
 
                       const dotCls =
                         status === 'outlier'
@@ -1302,24 +1420,28 @@ export const WatchClassChart = ({
                         >
                           {/* Pin Dot */}
                           <span
-                            className={`block w-3 h-3 rounded-full border-2 border-espresso ring-2 transition-transform group-hover:scale-125 ${dotCls}`}
+                            className={`block rounded-full border border-espresso ring-1 transition-transform group-hover:scale-125 ${
+                              isDenseLane && !isActivePin ? 'w-2.5 h-2.5' : 'w-3 h-3 border-2 ring-2'
+                            } ${dotCls}`}
                           />
 
-                          {/* Compact Pill Label */}
-                          <span
-                            className={`absolute left-1/2 -translate-x-1/2 ${
-                              placeAbove ? 'bottom-full mb-1' : 'top-full mt-1'
-                            } px-1.5 py-0.5 rounded-xs bg-espresso/95 border whitespace-nowrap font-label text-[10px] leading-none shadow-md flex items-center gap-1 ${pillBorderCls}`}
-                          >
-                            {status === 'out-of-range' && (
-                              <span className="text-rose-400 font-mono">!</span>
-                            )}
-                            {status === 'outlier' && (
-                              <span className="text-amber-400 font-mono">✦</span>
-                            )}
-                            <span>{w.name}</span>
-                            <span className="font-mono text-[9px] text-sand">· {w.score}</span>
-                          </span>
+                          {/* Compact Pill Label (always shown for <=6 in lane; on hover/select/drag when dense) */}
+                          {showLabel && (
+                            <span
+                              className={`absolute left-1/2 -translate-x-1/2 ${
+                                placeAbove ? 'bottom-full mb-1' : 'top-full mt-1'
+                              } px-1.5 py-0.5 rounded-xs bg-espresso/95 border whitespace-nowrap font-label text-[10px] leading-none shadow-md flex items-center gap-1 ${pillBorderCls}`}
+                            >
+                              {status === 'out-of-range' && (
+                                <span className="text-rose-400 font-mono">!</span>
+                              )}
+                              {status === 'outlier' && (
+                                <span className="text-amber-400 font-mono">✦</span>
+                              )}
+                              <span>{w.name}</span>
+                              <span className="font-mono text-[9px] text-sand">· {w.score}</span>
+                            </span>
+                          )}
                         </button>
                       );
                     })}
@@ -1440,6 +1562,13 @@ export const WatchClassChart = ({
                 {STATUS_META[status].label}
               </span>
             </div>
+            {(inspectedWatch.origin || inspectedWatch.group || inspectedWatch.qualitativeTier) && (
+              <div className="font-mono text-[9px] text-sand/80">
+                {[inspectedWatch.origin, inspectedWatch.group, inspectedWatch.qualitativeTier]
+                  .filter(Boolean)
+                  .join(' · ')}
+              </div>
+            )}
             {onInspectValue ? (
               <button
                 type="button"
@@ -1464,6 +1593,30 @@ export const WatchClassChart = ({
                 CLASS {Number(inspectedWatch.classScore).toFixed(1)} · {formatUsd(inspectedWatch.typicalPrice)} · VAL{' '}
                 {valIdx.toFixed(1)} ({valLabel})
               </span>
+            )}
+            {(inspectedWatch.priceDisplay || inspectedWatch.caseBuild || inspectedWatch.movementsUsed || inspectedWatch.crystal) && (
+              <div className="pt-1 border-t border-outline-variant/50 flex flex-col gap-0.5 font-mono text-[9.5px] text-sand/90">
+                {inspectedWatch.priceDisplay && (
+                  <span>
+                    <strong className="text-sand/60 font-normal">RANGE:</strong> {inspectedWatch.priceDisplay}
+                  </span>
+                )}
+                {inspectedWatch.caseBuild && (
+                  <span>
+                    <strong className="text-sand/60 font-normal">CASE:</strong> {inspectedWatch.caseBuild}
+                  </span>
+                )}
+                {inspectedWatch.movementsUsed && (
+                  <span>
+                    <strong className="text-sand/60 font-normal">MVMT:</strong> {inspectedWatch.movementsUsed}
+                  </span>
+                )}
+                {inspectedWatch.crystal && (
+                  <span>
+                    <strong className="text-sand/60 font-normal">CRYSTAL:</strong> {inspectedWatch.crystal}
+                  </span>
+                )}
+              </div>
             )}
             {inspectedWatch.note && (
               <p className="font-body text-[12px] text-sand/90 leading-snug">{inspectedWatch.note}</p>

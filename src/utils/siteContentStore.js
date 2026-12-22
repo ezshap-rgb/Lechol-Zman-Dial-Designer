@@ -1,5 +1,9 @@
 import defaultContent from '../data/atelierContent.json';
-import { getDefaultChartState, sanitizeChartState } from './watchClassChartStore.js';
+import {
+  WATCH_CHART_SEED_VERSION,
+  getDefaultChartState,
+  sanitizeChartState,
+} from './watchClassChartStore.js';
 
 const DB_NAME = 'rb_atelier_cms_db';
 const DB_VERSION = 1;
@@ -108,11 +112,18 @@ function mergeWithDefaults(defaults, saved) {
         Array.isArray(saved.collecting?.lenses) && saved.collecting.lenses.length > 0
           ? saved.collecting.lenses
           : deepClone(defaults.collecting.lenses),
-      watchClassChart: sanitizeChartState(
-        saved.collecting?.watchClassChart ||
-          defaults.collecting?.watchClassChart ||
-          getDefaultChartState()
-      ),
+      watchClassChart: (() => {
+        const savedChart = saved.collecting?.watchClassChart;
+        const useSavedChart =
+          savedChart &&
+          Number(savedChart.seedVersion || 0) >= WATCH_CHART_SEED_VERSION &&
+          Array.isArray(savedChart.watches);
+        return sanitizeChartState(
+          useSavedChart
+            ? savedChart
+            : defaults.collecting?.watchClassChart || getDefaultChartState()
+        );
+      })(),
     },
     anatomy: {
       ...deepClone(defaults.anatomy),

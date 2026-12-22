@@ -1,3 +1,11 @@
+import {
+  WATCH_CHART_SEED_VERSION,
+  DEFAULT_LANES,
+  DEFAULT_WATCHES,
+} from '../data/watchClassSeedData.js';
+
+export { WATCH_CHART_SEED_VERSION, DEFAULT_LANES, DEFAULT_WATCHES };
+
 export const CHART_STORAGE_KEY = 'rb_atelier_watch_class_chart_v1';
 
 export const EXECUTION_ZONES = [
@@ -8,144 +16,17 @@ export const EXECUTION_ZONES = [
   { id: 'peak', label: 'Peak', min: 85, max: 100 },
 ];
 
-export const SUGGESTED_TAGS = ['diver', 'dress', 'chrono', 'haq', 'gmt', 'field', 'sport'];
-
-// Stored bottom-to-top logically; rendered top-to-bottom on chart so Haute Horology sits at the top.
-export const DEFAULT_LANES = [
-  {
-    id: 'alloy-mall-quartz',
-    name: 'Alloy / Mall Quartz',
-    subtitle: 'Base metal · quartz',
-    min: 2,
-    max: 24,
-    outlierMax: null,
-    outlierLabel: '',
-    color: '#7D746B',
-  },
-  {
-    id: 'ss-chinese-quartz',
-    name: 'SS – Chinese Quartz',
-    subtitle: 'Stainless steel · quartz',
-    min: 10,
-    max: 35,
-    outlierMax: null,
-    outlierLabel: '',
-    color: '#947E63',
-  },
-  {
-    id: 'ss-japanese-quartz',
-    name: 'SS – Japanese Quartz',
-    subtitle: 'Stainless steel · quartz',
-    min: 18,
-    max: 45,
-    outlierMax: 75,
-    outlierLabel: 'HAQ / Luxury Quartz (e.g., Grand Seiko 9F, Chronomaster)',
-    color: '#64859A',
-  },
-  {
-    id: 'ss-chinese-mechanical',
-    name: 'SS – Chinese Mechanical',
-    subtitle: 'Manual & auto',
-    min: 16,
-    max: 58,
-    outlierMax: null,
-    outlierLabel: '',
-    color: '#A96B54',
-  },
-  {
-    id: 'ss-japanese-mechanical',
-    name: 'SS – Japanese Mechanical',
-    subtitle: 'Manual & auto',
-    min: 30,
-    max: 78,
-    outlierMax: null,
-    outlierLabel: '',
-    color: '#658F73',
-  },
-  {
-    id: 'ss-swiss-mechanical',
-    name: 'SS – Swiss Mechanical',
-    subtitle: 'Manual & auto',
-    min: 48,
-    max: 92,
-    outlierMax: null,
-    outlierLabel: '',
-    color: '#B68A3E',
-  },
-  {
-    id: 'haute-horology',
-    name: 'Haute Horology',
-    subtitle: 'Hand-finished · complex in-house',
-    min: 80,
-    max: 100,
-    outlierMax: null,
-    outlierLabel: '',
-    color: '#D8AD4F',
-  },
-];
-
-// Initial seed data only — chart logic never checks brand names.
-export const DEFAULT_WATCHES = [
-  {
-    id: 'seed-1',
-    name: 'Tomi',
-    laneId: 'alloy-mall-quartz',
-    score: 10,
-    classScore: 1.0,
-    typicalPrice: 20,
-    tags: [],
-    note: 'Entry alloy / mall quartz anchor',
-  },
-  {
-    id: 'seed-2',
-    name: 'Addiesdive (Quartz)',
-    laneId: 'ss-japanese-quartz',
-    score: 32,
-    classScore: 3.2,
-    typicalPrice: 55,
-    tags: ['diver'],
-    note: 'Stainless steel Japanese quartz anchor',
-  },
-  {
-    id: 'seed-3',
-    name: 'San Martin',
-    laneId: 'ss-japanese-mechanical',
-    score: 50,
-    classScore: 5.0,
-    typicalPrice: 220,
-    tags: ['diver'],
-    note: 'High-value NH-series mechanical anchor',
-  },
-  {
-    id: 'seed-4',
-    name: 'Tudor',
-    laneId: 'ss-swiss-mechanical',
-    score: 66,
-    classScore: 6.6,
-    typicalPrice: 4000,
-    tags: ['diver'],
-    note: 'Industrial luxury Swiss mechanical anchor',
-  },
-  {
-    id: 'seed-5',
-    name: 'Rolex',
-    laneId: 'ss-swiss-mechanical',
-    score: 78,
-    classScore: 7.8,
-    typicalPrice: 11000,
-    tags: ['sport'],
-    note: 'Higher execution version of the same Swiss class as Tudor',
-  },
-  {
-    id: 'seed-6',
-    name: 'A. Lange & Söhne',
-    laneId: 'haute-horology',
-    score: 95,
-    classScore: 9.5,
-    typicalPrice: 48000,
-    tags: ['dress'],
-    note: 'Hand-finished complications & in-house movements',
-  },
+export const SUGGESTED_TAGS = [
+  'major',
+  'chinese',
+  'independent',
+  'microbrand',
+  'quartz',
+  'automatic',
+  'manual',
+  'solar',
+  'haq',
+  'outlier',
 ];
 
 function deepClone(obj) {
@@ -189,9 +70,9 @@ export function getValueLabel(valueIndex) {
 export function getExpectedClassForPrice(price) {
   const p = Math.max(Number(price) || 20, 10);
   const minLog = Math.log10(20);
-  const maxLog = Math.log10(50000);
+  const maxLog = Math.log10(500000);
   const t = Math.max(0, Math.min(1, (Math.log10(p) - minLog) / (maxLog - minLog)));
-  return Math.round((1.6 + 7.7 * Math.pow(t, 0.78)) * 10) / 10;
+  return Math.round((1.4 + 8.3 * Math.pow(t, 0.72)) * 10) / 10;
 }
 
 export function formatUsd(price) {
@@ -220,6 +101,7 @@ export function classifyWatchPosition(score, lane) {
 
 export function getDefaultChartState() {
   return {
+    seedVersion: WATCH_CHART_SEED_VERSION,
     lanes: deepClone(DEFAULT_LANES),
     watches: deepClone(DEFAULT_WATCHES),
   };
@@ -322,10 +204,37 @@ export function sanitizeChartState(raw) {
     const typicalPrice = sanitizePrice(w.typicalPrice, fallbackPrice);
     const tags = sanitizeTags(w.tags);
     const note = typeof w.note === 'string' ? w.note.trim() : '';
-    watches.push({ id, name, laneId, score, classScore, typicalPrice, tags, note });
+    const item = {
+      id,
+      name,
+      laneId,
+      score,
+      classScore,
+      typicalPrice,
+      tags,
+      note,
+    };
+    if (Number.isFinite(Number(w.classRank))) item.classRank = Number(w.classRank);
+    if (typeof w.isOutlier === 'boolean') item.isOutlier = w.isOutlier;
+    if (Number.isFinite(Number(w.priceLow)) && Number(w.priceLow) > 0) item.priceLow = Math.round(Number(w.priceLow));
+    if (Number.isFinite(Number(w.priceHigh)) && Number(w.priceHigh) > 0) item.priceHigh = Math.round(Number(w.priceHigh));
+    if (typeof w.priceDisplay === 'string' && w.priceDisplay.trim()) item.priceDisplay = w.priceDisplay.trim();
+    if (typeof w.origin === 'string' && w.origin.trim()) item.origin = w.origin.trim();
+    if (typeof w.group === 'string' && w.group.trim()) item.group = w.group.trim();
+    if (typeof w.qualitativeTier === 'string' && w.qualitativeTier.trim()) item.qualitativeTier = w.qualitativeTier.trim();
+    if (typeof w.caseBuild === 'string' && w.caseBuild.trim()) item.caseBuild = w.caseBuild.trim();
+    if (typeof w.movementType === 'string' && w.movementType.trim()) item.movementType = w.movementType.trim();
+    if (typeof w.movementOrigin === 'string' && w.movementOrigin.trim()) item.movementOrigin = w.movementOrigin.trim();
+    if (typeof w.movementsUsed === 'string' && w.movementsUsed.trim()) item.movementsUsed = w.movementsUsed.trim();
+    if (typeof w.crystal === 'string' && w.crystal.trim()) item.crystal = w.crystal.trim();
+    watches.push(item);
   }
 
-  return { lanes, watches };
+  return {
+    seedVersion: Number(raw.seedVersion) || WATCH_CHART_SEED_VERSION,
+    lanes,
+    watches,
+  };
 }
 
 export function loadChartState() {
@@ -414,17 +323,24 @@ function drawRoundedRect(ctx, x, y, w, h, r) {
 export function computeLanePinOffsets(laneWatches) {
   const sorted = [...laneWatches].sort((a, b) => a.score - b.score || a.name.localeCompare(b.name));
   const offsets = new Map();
+  const slotCycle = [-1, 0, 1];
   let lastScore = -999;
-  let lastSlot = 0;
+  let cycleIdx = 1;
 
   for (const w of sorted) {
     let slot = 0;
-    if (w.score - lastScore < 8) {
-      slot = lastSlot === 0 ? -1 : lastSlot === -1 ? 1 : -1;
+    if (w.score - lastScore < 4) {
+      cycleIdx = (cycleIdx + 1) % slotCycle.length;
+      slot = slotCycle[cycleIdx];
+    } else if (w.score - lastScore < 8) {
+      cycleIdx = cycleIdx === 0 ? 2 : 0;
+      slot = slotCycle[cycleIdx];
+    } else {
+      cycleIdx = 1;
+      slot = 0;
     }
     offsets.set(w.id, slot);
     lastScore = w.score;
-    lastSlot = slot;
   }
   return offsets;
 }
@@ -672,31 +588,38 @@ export function exportWatchChartPng({
     // Watches in this lane
     const laneWatches = watches.filter((w) => w.laneId === lane.id);
     const offsets = computeLanePinOffsets(laneWatches);
+    const isDenseLane = laneWatches.length > 6;
+    const topWatchId = [...laneWatches].sort((a, b) => b.score - a.score)[0]?.id;
 
     laneWatches.forEach((w) => {
       const slot = offsets.get(w.id) || 0;
       const status = classifyWatchPosition(w.score, lane);
       const px = xForScore(w.score);
-      const py = centerY + slot * 14;
+      const py = centerY + slot * (isDenseLane ? 9 : 14);
       const dotColor = status === 'outlier' ? AMBER : status === 'out-of-range' ? ROSE : BRASS;
+      const radius = isDenseLane ? 4.2 : 6;
 
       // Pin dot
       ctx.beginPath();
-      ctx.arc(px, py, 6, 0, Math.PI * 2);
+      ctx.arc(px, py, radius, 0, Math.PI * 2);
       ctx.fillStyle = dotColor;
       ctx.fill();
-      ctx.lineWidth = 2;
+      ctx.lineWidth = isDenseLane ? 1.2 : 2;
       ctx.strokeStyle = BG;
       ctx.stroke();
 
+      // In dense lanes (>6), label only top-ranked and outliers to stay readable
+      const shouldLabel = !isDenseLane || w.id === topWatchId || status === 'outlier';
+      if (!shouldLabel) return;
+
       // Pill label above/below
       const label = `${w.name} · ${w.score}`;
-      ctx.font = '600 11px "Lato", sans-serif';
+      ctx.font = '600 10.5px "Lato", sans-serif';
       const tw = ctx.measureText(label).width;
-      const pillW = tw + 14;
-      const pillH = 20;
+      const pillW = tw + 12;
+      const pillH = 18;
       const placeAbove = slot <= 0;
-      const pillY = placeAbove ? py - 9 - pillH : py + 9;
+      const pillY = placeAbove ? py - (radius + 4) - pillH : py + (radius + 4);
       let pillX = px - pillW / 2;
       pillX = Math.max(plotLeft + 4, Math.min(plotRight - pillW - 4, pillX));
 

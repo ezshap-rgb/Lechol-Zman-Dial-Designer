@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { Search, X } from 'lucide-react';
 import {
   sanitizeChartState,
   computeValueIndex,
@@ -8,13 +9,13 @@ import {
 } from '../../utils/watchClassChartStore.js';
 
 const SVG_W = 760;
-const SVG_H = 440;
-const PAD = { left: 56, right: 32, top: 28, bottom: 48 };
+const SVG_H = 420;
+const PAD = { left: 56, right: 30, top: 24, bottom: 46 };
 const PLOT_W = SVG_W - PAD.left - PAD.right;
 const PLOT_H = SVG_H - PAD.top - PAD.bottom;
 
 const MIN_PRICE_DOMAIN = 15;
-const MAX_PRICE_DOMAIN = 68000;
+const MAX_PRICE_DOMAIN = 1200000;
 const LOG_MIN = Math.log10(MIN_PRICE_DOMAIN);
 const LOG_MAX = Math.log10(MAX_PRICE_DOMAIN);
 
@@ -25,6 +26,7 @@ const X_TICKS = [
   { price: 2000, label: '$2k' },
   { price: 10000, label: '$10k' },
   { price: 50000, label: '$50k' },
+  { price: 500000, label: '$500k' },
 ];
 
 const Y_MAJOR_TICKS = [2, 4, 6, 8, 10];
@@ -49,6 +51,9 @@ export const WatchValueView = ({
   onJumpToClasses = null,
 }) => {
   const { lanes, watches } = useMemo(() => sanitizeChartState(chartData), [chartData]);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [laneFilter, setLaneFilter] = useState('all');
+  const [modeFilter, setModeFilter] = useState('all'); // 'all' | 'above' | 'outliers'
 
   const enrichedWatches = useMemo(() => {
     const laneMap = new Map(lanes.map((l) => [l.id, l]));
@@ -77,6 +82,23 @@ export const WatchValueView = ({
       .sort((a, b) => a.typicalPrice - b.typicalPrice || a.classScore - b.classScore);
   }, [lanes, watches]);
 
+  const filteredWatches = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return enrichedWatches.filter((w) => {
+      if (laneFilter !== 'all' && w.laneId !== laneFilter) return false;
+      if (modeFilter === 'above' && !w.isAboveCurve) return false;
+      if (modeFilter === 'outliers' && !w.isOutlier) return false;
+      if (!q) return true;
+      return (
+        w.name.toLowerCase().includes(q) ||
+        (w.note || '').toLowerCase().includes(q) ||
+        (w.origin || '').toLowerCase().includes(q) ||
+        (w.movementsUsed || '').toLowerCase().includes(q) ||
+        (w.tags || []).some((t) => t.toLowerCase().includes(q))
+      );
+    });
+  }, [enrichedWatches, searchQuery, laneFilter, modeFilter]);
+
   const [activeId, setActiveId] = useState(
     () => highlightedWatchId || enrichedWatches[0]?.id || null
   );
@@ -84,26 +106,32 @@ export const WatchValueView = ({
   useEffect(() => {
     if (highlightedWatchId && enrichedWatches.some((w) => w.id === highlightedWatchId)) {
       setActiveId(highlightedWatchId);
+      setSearchQuery('');
+      setLaneFilter('all');
+      setModeFilter('all');
     }
   }, [highlightedWatchId, enrichedWatches]);
 
   const activeIdx = useMemo(() => {
-    const found = enrichedWatches.findIndex((w) => w.id === activeId);
+    const list = filteredWatches.length ? filteredWatches : enrichedWatches;
+    const found = list.findIndex((w) => w.id === activeId);
     return found >= 0 ? found : 0;
-  }, [enrichedWatches, activeId]);
+  }, [filteredWatches, enrichedWatches, activeId]);
 
-  const activeItem = enrichedWatches[activeIdx] || null;
+  const navList = filteredWatches.length ? filteredWatches : enrichedWatches;
+  const activeItem = navList[activeIdx] || null;
+  const showAllLabels = filteredWatches.length <= 12;
 
   const handleSelect = (id) => {
     setActiveId(id);
     onSelectWatch?.(id);
   };
 
-  // Sample smooth diminishing-returns curve across log-price $20 → $50k
+  // Sample smooth diminishing-returns curve across log-price $20 → $500k
   const { curvePath, areaPath, curveLabelPos } = useMemo(() => {
-    const samples = 48;
+    const samples = 56;
     const minLog = Math.log10(20);
-    const maxLog = Math.log10(50000);
+    const maxLog = Math.log10(500000);
     const pts = [];
     for (let i = 0; i <= samples; i++) {
       const t = i / samples;
@@ -116,19 +144,18 @@ export const WatchValueView = ({
       .join(' ');
     const baselineY = yForClass(1);
     const area = `${line} L ${pts[pts.length - 1].x.toFixed(1)} ${baselineY.toFixed(1)} L ${pts[0].x.toFixed(1)} ${baselineY.toFixed(1)} Z`;
-    const midPt = pts[Math.floor(pts.length * 0.62)];
+    const midPt = pts[Math.floor(pts.length * 0.56)];
     return { curvePath: line, areaPath: area, curveLabelPos: midPt };
   }, []);
 
-  // Simple vertical label collision avoidance
   const labelPlacement = useMemo(() => {
     const map = new Map();
-    for (let i = 0; i < enrichedWatches.length; i++) {
-      const w = enrichedWatches[i];
-      const nearRight = w.x > SVG_W - PAD.right - 125;
-      const prev = i > 0 ? enrichedWatches[i - 1] : null;
-      const closeToPrev = prev && Math.hypot(w.x - prev.x, w.y - prev.y) < 42;
-      const dy = closeToPrev ? 19 : w.y < PAD.top + 30 ? 19 : -13;
+    for (let i = 0; i < filteredWatches.length; i++) {
+      const w = filteredWatches[i];
+      const nearRight = w.x > SVG_W - PAD.right - 135;
+      const prev = i > 0 ? filteredWatches[i - 1] : null;
+      const closeToPrev = showAllLabels && prev && Math.hypot(w.x - prev.x, w.y - prev.y) < 38;
+      const dy = closeToPrev ? 18 : w.y < PAD.top + 28 ? 18 : -13;
       map.set(w.id, {
         anchor: nearRight ? 'end' : 'start',
         dx: nearRight ? -11 : 11,
@@ -136,7 +163,7 @@ export const WatchValueView = ({
       });
     }
     return map;
-  }, [enrichedWatches]);
+  }, [filteredWatches, showAllLabels]);
 
   const buildCurveExplanation = (item) => {
     if (!item) return '';
@@ -167,7 +194,77 @@ export const WatchValueView = ({
       className="flex-1 min-h-0 flex flex-col md:flex-row gap-gutter-xl items-stretch overflow-hidden"
     >
       {/* Left Column (~60%): Interactive Minimal SVG Log-Scale Price-vs.-Class Curve */}
-      <div className="w-full md:w-[60%] bg-espresso border border-outline-variant/60 rounded p-gutter-md flex flex-col justify-between gap-gutter-sm min-h-0">
+      <div className="w-full md:w-[60%] bg-espresso border border-outline-variant/60 rounded p-gutter-md flex flex-col justify-between gap-gutter-xs min-h-0">
+        {/* Compact Filter Strip */}
+        <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-outline-variant/50">
+          <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+            <div className="relative flex items-center w-40 sm:w-44">
+              <Search size={12} className="absolute left-2 text-sand pointer-events-none" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder={`Search ${enrichedWatches.length} brands...`}
+                aria-label="Search value chart"
+                className="w-full bg-walnut/80 border border-outline-variant rounded-sm pl-6 pr-5 py-1 font-body text-[12px] text-parchment placeholder:text-sand/50 focus:border-burnished-brass outline-none"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  aria-label="Clear search"
+                  className="absolute right-1.5 text-sand hover:text-parchment"
+                >
+                  <X size={11} />
+                </button>
+              )}
+            </div>
+
+            <select
+              value={laneFilter}
+              onChange={(e) => setLaneFilter(e.target.value)}
+              aria-label="Filter by structural class"
+              className="bg-walnut/80 border border-outline-variant rounded-sm px-2 py-1 font-mono text-[10px] text-parchment focus:border-burnished-brass outline-none max-w-[165px]"
+            >
+              <option value="all">All Classes</option>
+              {[...lanes].reverse().map((l) => (
+                <option key={l.id} value={l.id}>
+                  {l.name}
+                </option>
+              ))}
+            </select>
+
+            {[
+              { id: 'all', label: 'All' },
+              { id: 'above', label: 'Above Curve' },
+              { id: 'outliers', label: 'Outliers' },
+            ].map((chip) => {
+              const active = modeFilter === chip.id;
+              return (
+                <button
+                  key={chip.id}
+                  type="button"
+                  onClick={() => setModeFilter(chip.id)}
+                  className={`px-2 py-0.5 rounded-xs font-mono text-[10px] border transition-colors whitespace-nowrap ${
+                    active
+                      ? 'bg-burnished-brass/20 border-burnished-brass text-brass-soft'
+                      : 'bg-walnut/50 border-outline-variant text-sand hover:text-parchment'
+                  }`}
+                >
+                  {chip.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <span className="font-mono text-[10px] text-sand/80 whitespace-nowrap">
+            {filteredWatches.length === enrichedWatches.length
+              ? `${enrichedWatches.length} plotted`
+              : `${filteredWatches.length} / ${enrichedWatches.length} shown`}
+          </span>
+        </div>
+
+        {/* SVG Chart */}
         <div className="flex-1 min-h-0 flex items-center justify-center">
           <svg
             viewBox={`0 0 ${SVG_W} ${SVG_H}`}
@@ -194,7 +291,7 @@ export const WatchValueView = ({
                   y1={y}
                   y2={y}
                   stroke="#372F22"
-                  strokeOpacity="0.35"
+                  strokeOpacity="0.32"
                   strokeWidth="1"
                 />
               );
@@ -245,7 +342,7 @@ export const WatchValueView = ({
                     y={SVG_H - PAD.bottom + 20}
                     textAnchor="middle"
                     fill="#B5ABA0"
-                    fontSize="11"
+                    fontSize="10.5"
                     fontFamily="'Red Hat Mono', monospace"
                   >
                     {tick.label}
@@ -312,7 +409,7 @@ export const WatchValueView = ({
                   y1={activeItem.y}
                   y2={SVG_H - PAD.bottom}
                   stroke="#C89B3C"
-                  strokeOpacity="0.4"
+                  strokeOpacity="0.45"
                   strokeWidth="1"
                   strokeDasharray="3 4"
                 />
@@ -322,7 +419,7 @@ export const WatchValueView = ({
                   y1={activeItem.y}
                   y2={activeItem.y}
                   stroke="#C89B3C"
-                  strokeOpacity="0.4"
+                  strokeOpacity="0.45"
                   strokeWidth="1"
                   strokeDasharray="3 4"
                 />
@@ -340,67 +437,109 @@ export const WatchValueView = ({
               strokeWidth="1"
             />
 
-            {/* Interactive watch dots */}
-            {enrichedWatches.map((w) => {
-              const isActive = activeItem?.id === w.id;
-              const lp = labelPlacement.get(w.id) || { anchor: 'start', dx: 11, dy: -10 };
-              return (
-                <g
-                  key={w.id}
-                  role="button"
-                  tabIndex={0}
-                  aria-label={`${w.name}: class ${w.classScore.toFixed(1)}, cost ${formatUsd(w.typicalPrice)}, value ${w.valueIndex.toFixed(1)}`}
-                  onMouseEnter={() => handleSelect(w.id)}
-                  onClick={() => handleSelect(w.id)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      handleSelect(w.id);
-                    }
-                  }}
-                  className="cursor-pointer focus:outline-none"
-                >
-                  {/* Larger hit target */}
-                  <circle cx={w.x} cy={w.y} r="18" fill="transparent" />
-
-                  {/* Soft brass ring for dots above the curve or active */}
-                  {(w.isAboveCurve || isActive) && (
+            {/* Inactive watch dots first */}
+            {filteredWatches
+              .filter((w) => w.id !== activeItem?.id)
+              .map((w) => {
+                const lp = labelPlacement.get(w.id) || { anchor: 'start', dx: 11, dy: -10 };
+                return (
+                  <g
+                    key={w.id}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`${w.name}: class ${w.classScore.toFixed(1)}, cost ${formatUsd(w.typicalPrice)}, value ${w.valueIndex.toFixed(1)}`}
+                    onMouseEnter={() => handleSelect(w.id)}
+                    onClick={() => handleSelect(w.id)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        handleSelect(w.id);
+                      }
+                    }}
+                    className="cursor-pointer focus:outline-none"
+                  >
+                    <circle cx={w.x} cy={w.y} r="9" fill="transparent" />
+                    {w.isAboveCurve && (
+                      <circle
+                        cx={w.x}
+                        cy={w.y}
+                        r={showAllLabels ? 9 : 6.5}
+                        fill="rgba(200,155,60,0.12)"
+                        stroke="#C89B3C"
+                        strokeOpacity="0.42"
+                        strokeWidth="1"
+                      />
+                    )}
                     <circle
                       cx={w.x}
                       cy={w.y}
-                      r={isActive ? 13 : 10}
-                      fill={isActive ? 'rgba(200,155,60,0.22)' : 'rgba(200,155,60,0.14)'}
-                      stroke="#C89B3C"
-                      strokeOpacity={isActive ? 0.9 : 0.45}
-                      strokeWidth={isActive ? 1.5 : 1}
+                      r={showAllLabels ? 4.2 : 3.2}
+                      fill={w.isAboveCurve ? '#C89B3C' : w.lane?.color || '#B5ABA0'}
+                      fillOpacity={showAllLabels ? 0.95 : 0.78}
+                      stroke="#161210"
+                      strokeWidth="1"
                     />
-                  )}
+                    {showAllLabels && (
+                      <text
+                        x={w.x + lp.dx}
+                        y={w.y + lp.dy}
+                        textAnchor={lp.anchor}
+                        fill="#B5ABA0"
+                        fontSize="10.5"
+                        fontFamily="'Lato', sans-serif"
+                      >
+                        {w.name}
+                      </text>
+                    )}
+                  </g>
+                );
+              })}
 
-                  {/* Core dot */}
+            {/* Active watch dot on top with crisp halo & label */}
+            {activeItem && filteredWatches.some((w) => w.id === activeItem.id) && (() => {
+              const w = activeItem;
+              const lp = labelPlacement.get(w.id) || { anchor: 'start', dx: 11, dy: -12 };
+              return (
+                <g
+                  key={`active-${w.id}`}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`${w.name} (selected)`}
+                  onClick={() => handleSelect(w.id)}
+                  className="cursor-pointer focus:outline-none"
+                >
                   <circle
                     cx={w.x}
                     cy={w.y}
-                    r={isActive ? 6 : 4.5}
-                    fill={isActive || w.isAboveCurve ? '#C89B3C' : '#B5ABA0'}
+                    r="13"
+                    fill="rgba(200,155,60,0.22)"
+                    stroke="#C89B3C"
+                    strokeOpacity="0.92"
+                    strokeWidth="1.5"
+                  />
+                  <circle
+                    cx={w.x}
+                    cy={w.y}
+                    r="5.5"
+                    fill="#C89B3C"
                     stroke="#161210"
                     strokeWidth="1.5"
                   />
-
-                  {/* Quiet label */}
                   <text
                     x={w.x + lp.dx}
                     y={w.y + lp.dy}
                     textAnchor={lp.anchor}
-                    fill={isActive ? '#F0EAE1' : '#B5ABA0'}
-                    fontSize={isActive ? '12' : '11'}
-                    fontWeight={isActive ? '500' : '400'}
+                    fill="#F0EAE1"
+                    fontSize="12"
+                    fontWeight="600"
                     fontFamily="'Lato', sans-serif"
+                    style={{ paintOrder: 'stroke', stroke: '#161210', strokeWidth: 4 }}
                   >
                     {w.name}
                   </text>
                 </g>
               );
-            })}
+            })()}
           </svg>
         </div>
 
@@ -418,7 +557,7 @@ export const WatchValueView = ({
               DIMINISHING RETURNS
             </span>
           </div>
-          <span>LOG₁₀ USD SCALE · CLICK OR HOVER ANY DOT</span>
+          <span>LOG₁₀ USD · HOVER OR CLICK ANY DOT</span>
         </div>
       </div>
 
@@ -428,27 +567,27 @@ export const WatchValueView = ({
           role="region"
           aria-live="polite"
           aria-label={`Value breakdown for ${activeItem.name}`}
-          className="w-full md:w-[40%] bg-walnut border-t border-burnished-brass/60 p-gutter-xl flex flex-col justify-between gap-gutter-md overflow-y-auto atelier-scroll"
+          className="w-full md:w-[40%] bg-walnut border-t border-burnished-brass/60 p-gutter-lg lg:p-gutter-xl flex flex-col justify-between gap-gutter-sm overflow-y-auto atelier-scroll"
         >
-          <div className="flex flex-col gap-gutter-md">
-            <div className="flex flex-col gap-gutter-xs">
-              <span className="font-mono text-mono-sm text-burnished-brass tracking-wider uppercase">
+          <div className="flex flex-col gap-gutter-sm">
+            <div className="flex flex-col gap-0.5">
+              <span className="font-mono text-[11px] text-burnished-brass tracking-wider uppercase">
                 {getEyebrowText(activeItem)}
               </span>
-              <h2 className="font-display text-headline-lg text-parchment leading-tight">
+              <h2 className="font-display text-headline-lg-mobile lg:text-headline-lg text-parchment leading-tight">
                 {activeItem.name}
               </h2>
-              {activeItem.lane?.name && (
-                <span className="font-mono text-[11px] text-sand tracking-wider">
-                  {activeItem.lane.name}
-                </span>
-              )}
+              <span className="font-mono text-[11px] text-sand tracking-wider">
+                {activeItem.lane?.name}
+                {activeItem.origin ? ` · ${activeItem.origin}` : ''}
+                {activeItem.group ? ` · ${activeItem.group}` : ''}
+              </span>
             </div>
 
             <div className="border-t border-outline-variant/60" />
 
             {/* Compact 3-Stat Readout Row */}
-            <div className="grid grid-cols-3 gap-gutter-sm">
+            <div className="grid grid-cols-3 gap-gutter-xs">
               <div className="bg-espresso/80 border border-outline-variant/60 rounded-sm px-2.5 py-2 flex flex-col gap-0.5">
                 <span className="font-mono text-[10px] text-sand/80 tracking-wider">CLASS</span>
                 <span className="font-mono text-mono-sm text-parchment">
@@ -479,28 +618,58 @@ export const WatchValueView = ({
               </div>
             </div>
 
+            {/* Bench Specs Micro-Block */}
+            {(activeItem.priceDisplay || activeItem.caseBuild || activeItem.movementsUsed || activeItem.crystal) && (
+              <div className="bg-espresso/50 border border-outline-variant/60 rounded-sm px-3 py-2 grid grid-cols-2 gap-x-3 gap-y-1.5 font-mono text-[10px]">
+                {activeItem.priceDisplay && (
+                  <div>
+                    <span className="text-sand/65 block">PRICE RANGE</span>
+                    <span className="text-parchment">{activeItem.priceDisplay}</span>
+                  </div>
+                )}
+                {activeItem.crystal && (
+                  <div>
+                    <span className="text-sand/65 block">CRYSTAL</span>
+                    <span className="text-parchment">{activeItem.crystal}</span>
+                  </div>
+                )}
+                {activeItem.caseBuild && (
+                  <div className="col-span-2">
+                    <span className="text-sand/65 block">CASE BUILD</span>
+                    <span className="text-parchment">{activeItem.caseBuild}</span>
+                  </div>
+                )}
+                {activeItem.movementsUsed && (
+                  <div className="col-span-2">
+                    <span className="text-sand/65 block">MOVEMENTS</span>
+                    <span className="text-parchment">{activeItem.movementsUsed}</span>
+                  </div>
+                )}
+              </div>
+            )}
+
             {/* Editorial Explanation */}
-            <div className="flex flex-col gap-gutter-sm">
+            <div className="flex flex-col gap-2">
               {activeItem.note && (
-                <p className="font-body text-body-md text-parchment leading-relaxed">
+                <p className="font-body text-body-sm text-parchment leading-relaxed">
                   {activeItem.note}
                 </p>
               )}
-              <p className="font-body text-body-md text-sand leading-relaxed">
+              <p className="font-body text-body-sm text-sand leading-relaxed">
                 {buildCurveExplanation(activeItem)}
               </p>
             </div>
 
             {/* Equal-Validity Note */}
-            <div className="bg-espresso/60 border border-outline-variant/60 rounded-sm p-gutter-md">
-              <p className="font-body text-body-sm text-sand leading-relaxed">
+            <div className="bg-espresso/60 border border-outline-variant/60 rounded-sm px-3 py-2">
+              <p className="font-body text-[12px] text-sand leading-relaxed">
                 Both high-value studio experiments and heritage pieces are equally valid—this curve maps economics and diminishing returns, never personal joy or meaning.
               </p>
             </div>
           </div>
 
           {/* Card Footer Actions */}
-          <div className="border-t border-outline-variant/60 pt-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+          <div className="border-t border-outline-variant/60 pt-gutter-sm flex flex-wrap items-center justify-between gap-gutter-md">
             <button
               type="button"
               onClick={() => onJumpToClasses?.()}
@@ -509,14 +678,13 @@ export const WatchValueView = ({
               View on Classes →
             </button>
 
-            {enrichedWatches.length > 1 && (
+            {navList.length > 1 && (
               <div className="flex items-center gap-gutter-md">
                 <button
                   type="button"
                   onClick={() => {
-                    const nextIdx =
-                      (activeIdx - 1 + enrichedWatches.length) % enrichedWatches.length;
-                    handleSelect(enrichedWatches[nextIdx].id);
+                    const nextIdx = (activeIdx - 1 + navList.length) % navList.length;
+                    handleSelect(navList[nextIdx].id);
                   }}
                   className="font-label text-label-sm text-sand hover:text-parchment transition-colors duration-state-change"
                 >
@@ -528,8 +696,8 @@ export const WatchValueView = ({
                 <button
                   type="button"
                   onClick={() => {
-                    const nextIdx = (activeIdx + 1) % enrichedWatches.length;
-                    handleSelect(enrichedWatches[nextIdx].id);
+                    const nextIdx = (activeIdx + 1) % navList.length;
+                    handleSelect(navList[nextIdx].id);
                   }}
                   className="font-label text-label-sm text-sand hover:text-parchment transition-colors duration-state-change"
                 >
