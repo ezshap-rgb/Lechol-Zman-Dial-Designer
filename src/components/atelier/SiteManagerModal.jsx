@@ -13,6 +13,7 @@ import {
   Check,
 } from 'lucide-react';
 import { resolveAtelierImage } from '../../data/atelierAssets.js';
+import { WatchClassChart } from './WatchClassChart.jsx';
 import {
   compressImageToDataUrl,
   exportSiteContentJson,
@@ -38,7 +39,9 @@ const TABS = [
   { id: 'collection', label: 'Collector Box' },
   { id: 'stories', label: 'Watch Stories' },
   { id: 'anatomy', label: 'Anatomy' },
+  { id: 'tools', label: 'Tools' },
   { id: 'collecting', label: 'Collecting' },
+  { id: 'watch-classes', label: 'Watch Classes' },
   { id: 'atelier', label: 'The Atelier' },
   { id: 'ai-api', label: 'AI & API Key' },
 ];
@@ -133,6 +136,7 @@ export const SiteManagerModal = ({
   const [selectedBoxIdx, setSelectedBoxIdx] = useState(0);
   const [selectedStoryIdx, setSelectedStoryIdx] = useState(0);
   const [selectedAnatIdx, setSelectedAnatIdx] = useState(0);
+  const [selectedToolIdx, setSelectedToolIdx] = useState(0);
   const [selectedLensIdx, setSelectedLensIdx] = useState(0);
   const [pasteTarget, setPasteTarget] = useState(null);
   const [notice, setNotice] = useState('');
@@ -422,6 +426,10 @@ export const SiteManagerModal = ({
   const anatEls = content.anatomy.elements || [];
   const safeAnatIdx = Math.min(selectedAnatIdx, Math.max(0, anatEls.length - 1));
   const currentAnatEl = anatEls[safeAnatIdx];
+
+  const toolItems = content.tools?.items || [];
+  const safeToolIdx = Math.min(selectedToolIdx, Math.max(0, toolItems.length - 1));
+  const currentTool = toolItems[safeToolIdx];
 
   const lenses = content.collecting.lenses || [];
   const safeLensIdx = Math.min(selectedLensIdx, Math.max(0, lenses.length - 1));
@@ -1568,6 +1576,309 @@ export const SiteManagerModal = ({
             </div>
           )}
 
+          {/* TAB 4B: TOOLS */}
+          {activeTab === 'tools' && (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+              <div className="lg:col-span-5 flex flex-col gap-3">
+                <div>
+                  <label className={labelCls}>Page Intro</label>
+                  <input
+                    className={inputCls}
+                    value={content.tools?.intro || ''}
+                    onChange={(e) =>
+                      patch((d) => {
+                        if (!d.tools) d.tools = { items: [] };
+                        d.tools.intro = e.target.value;
+                      })
+                    }
+                  />
+                </div>
+                <ImageUploader
+                  label="Tools Flat-Lay Diagram"
+                  value={content.tools?.diagramImage || ''}
+                  isPasteTarget={pasteTarget?.key === 'tools-img'}
+                  onPasteRequest={() =>
+                    setPasteTarget({
+                      key: 'tools-img',
+                      apply: (url) =>
+                        patch((d) => {
+                          if (!d.tools) d.tools = { items: [] };
+                          d.tools.diagramImage = url;
+                        }),
+                    })
+                  }
+                  onChange={(url) =>
+                    patch((d) => {
+                      if (!d.tools) d.tools = { items: [] };
+                      d.tools.diagramImage = url;
+                    })
+                  }
+                />
+
+                <span className="font-mono text-[10px] text-burnished-brass pt-1">
+                  CLICK DIAGRAM TO POSITION: {currentTool?.heading || '—'}
+                </span>
+                <div
+                  onClick={(e) => {
+                    if (!currentTool) return;
+                    const pos = getClickPercent(e);
+                    patch((d) => {
+                      d.tools.items[safeToolIdx].left = pos.left;
+                      d.tools.items[safeToolIdx].top = pos.top;
+                    });
+                  }}
+                  className="relative aspect-square w-full max-w-[340px] mx-auto rounded-sm border border-outline-variant bg-espresso overflow-hidden cursor-crosshair select-none"
+                >
+                  {content.tools?.diagramImage && (
+                    <img
+                      src={resolveAtelierImage(content.tools.diagramImage)}
+                      alt="Tools flat-lay diagram"
+                      className="w-full h-full object-contain pointer-events-none"
+                    />
+                  )}
+                  {toolItems.map((el, idx) => (
+                    <span
+                      key={el.id || idx}
+                      style={{ left: el.left || '50%', top: el.top || '50%' }}
+                      className={`absolute -translate-x-1/2 -translate-y-1/2 w-5 h-5 rounded-full flex items-center justify-center font-mono text-[10px] pointer-events-none ${
+                        idx === safeToolIdx
+                          ? 'bg-burnished-brass text-on-burnished-brass ring-4 ring-burnished-brass/30'
+                          : 'bg-espresso/85 text-parchment border border-burnished-brass/70'
+                      }`}
+                    >
+                      {idx + 1}
+                    </span>
+                  ))}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {toolItems.map((el, idx) => (
+                    <button
+                      key={el.id || idx}
+                      type="button"
+                      onClick={() => setSelectedToolIdx(idx)}
+                      className={`px-2.5 py-1 rounded-sm font-label text-label-sm border ${
+                        idx === safeToolIdx
+                          ? 'bg-burnished-brass text-on-burnished-brass border-burnished-brass'
+                          : 'bg-espresso border-outline-variant text-sand'
+                      }`}
+                    >
+                      {el.shortLabel || el.heading}
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const nextNum = toolItems.length + 1;
+                      const padded = String(nextNum).padStart(2, '0');
+                      patch((d) => {
+                        if (!d.tools) d.tools = { items: [] };
+                        d.tools.items.push({
+                          id: `tool-${Date.now()}`,
+                          shortLabel: `Tool ${nextNum}`,
+                          dotLabel: `${padded} · New Tool`,
+                          eyebrow: `TOOL ${padded} · BENCH`,
+                          heading: 'New Tool',
+                          p1: 'Describe what this tool does and why it belongs on the bench.',
+                          p2: 'Bench tip: Add a practical note for beginners.',
+                          starterName: 'Starter Option · ~$15',
+                          starterUrl: '',
+                          atelierName: 'Atelier Grade · ~$60',
+                          atelierUrl: '',
+                          ctaText: 'Open Watch Builder →',
+                          ctaView: 'watch-builder',
+                          left: '50%',
+                          top: '50%',
+                          labelSide: 'right',
+                        });
+                      });
+                      setSelectedToolIdx(toolItems.length);
+                    }}
+                    className="px-2.5 py-1 rounded-sm border border-dashed border-burnished-brass/60 text-burnished-brass hover:text-brass-soft font-mono text-[11px]"
+                  >
+                    + Add Tool
+                  </button>
+                </div>
+              </div>
+
+              <div className="lg:col-span-7">
+                {currentTool && (
+                  <div className="p-gutter-md rounded-sm bg-espresso/60 border border-outline-variant/70 flex flex-col gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className={labelCls}>Eyebrow</label>
+                        <input
+                          className={monoInputCls}
+                          value={currentTool.eyebrow || ''}
+                          onChange={(e) =>
+                            patch((d) => { d.tools.items[safeToolIdx].eyebrow = e.target.value; })
+                          }
+                        />
+                      </div>
+                      <div>
+                        <label className={labelCls}>Heading</label>
+                        <input
+                          className={inputCls}
+                          value={currentTool.heading || ''}
+                          onChange={(e) =>
+                            patch((d) => { d.tools.items[safeToolIdx].heading = e.target.value; })
+                          }
+                        />
+                      </div>
+                      <div>
+                        <label className={labelCls}>Pill Label</label>
+                        <input
+                          className={inputCls}
+                          value={currentTool.shortLabel || ''}
+                          onChange={(e) =>
+                            patch((d) => { d.tools.items[safeToolIdx].shortLabel = e.target.value; })
+                          }
+                        />
+                      </div>
+                      <div>
+                        <label className={labelCls}>Dot Label</label>
+                        <input
+                          className={monoInputCls}
+                          value={currentTool.dotLabel || ''}
+                          onChange={(e) =>
+                            patch((d) => { d.tools.items[safeToolIdx].dotLabel = e.target.value; })
+                          }
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className={labelCls}>Paragraph 1 (Description)</label>
+                      <textarea
+                        rows={3}
+                        className={textareaCls}
+                        value={currentTool.p1 || ''}
+                        onChange={(e) =>
+                          patch((d) => { d.tools.items[safeToolIdx].p1 = e.target.value; })
+                        }
+                      />
+                    </div>
+                    <div>
+                      <label className={labelCls}>Paragraph 2 (Bench Tip)</label>
+                      <textarea
+                        rows={2}
+                        className={textareaCls}
+                        value={currentTool.p2 || ''}
+                        onChange={(e) =>
+                          patch((d) => { d.tools.items[safeToolIdx].p2 = e.target.value; })
+                        }
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 border-t border-outline-variant/50">
+                      <div>
+                        <label className={labelCls}>Starter Pick</label>
+                        <input
+                          className={inputCls}
+                          value={currentTool.starterName || ''}
+                          onChange={(e) =>
+                            patch((d) => { d.tools.items[safeToolIdx].starterName = e.target.value; })
+                          }
+                        />
+                      </div>
+                      <div>
+                        <label className={labelCls}>Starter Source URL (optional)</label>
+                        <input
+                          className={monoInputCls}
+                          placeholder="https://..."
+                          value={currentTool.starterUrl || ''}
+                          onChange={(e) =>
+                            patch((d) => { d.tools.items[safeToolIdx].starterUrl = e.target.value; })
+                          }
+                        />
+                      </div>
+                      <div>
+                        <label className={labelCls}>Atelier Grade</label>
+                        <input
+                          className={inputCls}
+                          value={currentTool.atelierName || ''}
+                          onChange={(e) =>
+                            patch((d) => { d.tools.items[safeToolIdx].atelierName = e.target.value; })
+                          }
+                        />
+                      </div>
+                      <div>
+                        <label className={labelCls}>Atelier Source URL (optional)</label>
+                        <input
+                          className={monoInputCls}
+                          placeholder="https://..."
+                          value={currentTool.atelierUrl || ''}
+                          onChange={(e) =>
+                            patch((d) => { d.tools.items[safeToolIdx].atelierUrl = e.target.value; })
+                          }
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1 border-t border-outline-variant/50">
+                      <div>
+                        <label className={labelCls}>CTA Label</label>
+                        <input
+                          className={inputCls}
+                          value={currentTool.ctaText || ''}
+                          onChange={(e) =>
+                            patch((d) => { d.tools.items[safeToolIdx].ctaText = e.target.value; })
+                          }
+                        />
+                      </div>
+                      <div>
+                        <label className={labelCls}>CTA Destination</label>
+                        <select
+                          className={inputCls}
+                          value={currentTool.ctaView || 'watch-builder'}
+                          onChange={(e) =>
+                            patch((d) => { d.tools.items[safeToolIdx].ctaView = e.target.value; })
+                          }
+                        >
+                          <option value="dial-studio">Dial Studio</option>
+                          <option value="watch-builder">Watch Builder</option>
+                          <option value="strap-lab">Strap Lab</option>
+                          <option value="anatomy">Anatomy</option>
+                          <option value="collecting">Collecting</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className={labelCls}>Callout Label Side</label>
+                        <select
+                          className={inputCls}
+                          value={currentTool.labelSide || 'right'}
+                          onChange={(e) =>
+                            patch((d) => { d.tools.items[safeToolIdx].labelSide = e.target.value; })
+                          }
+                        >
+                          <option value="left">Left</option>
+                          <option value="right">Right</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div className="flex justify-end pt-1">
+                      <button
+                        type="button"
+                        disabled={toolItems.length <= 1}
+                        onClick={() => {
+                          if (toolItems.length <= 1) return;
+                          patch((d) => {
+                            d.tools.items.splice(safeToolIdx, 1);
+                          });
+                          setSelectedToolIdx(Math.max(0, safeToolIdx - 1));
+                        }}
+                        className="px-3 py-1.5 rounded-sm border border-red-900/70 bg-red-950/40 text-red-200 hover:bg-red-900/50 disabled:opacity-40 font-label text-label-sm"
+                      >
+                        Delete Tool
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
           {/* TAB 5: COLLECTING */}
           {activeTab === 'collecting' && (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
@@ -1691,6 +2002,21 @@ export const SiteManagerModal = ({
                   </div>
                 )}
               </div>
+            </div>
+          )}
+
+          {/* TAB 5B: WATCH CLASSES CHART (Manager-editable, published via atelierContent.json) */}
+          {activeTab === 'watch-classes' && (
+            <div className="h-full min-h-[520px] flex flex-col">
+              <WatchClassChart
+                chartData={content.collecting?.watchClassChart}
+                onChange={(nextChart) =>
+                  patch((d) => {
+                    if (!d.collecting) d.collecting = {};
+                    d.collecting.watchClassChart = nextChart;
+                  })
+                }
+              />
             </div>
           )}
 

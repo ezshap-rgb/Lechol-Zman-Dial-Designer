@@ -398,7 +398,131 @@
         "poleRight": "Long-Term Store of Value",
         "dotPos": "28%"
       }
-    ]
+    ],
+    "watchClassChart": {
+      "lanes": [
+        {
+          "id": "alloy-mall-quartz",
+          "name": "Alloy / Mall Quartz",
+          "subtitle": "Base metal · quartz",
+          "min": 2,
+          "max": 24,
+          "outlierMax": null,
+          "outlierLabel": "",
+          "color": "#7D746B"
+        },
+        {
+          "id": "ss-chinese-quartz",
+          "name": "SS – Chinese Quartz",
+          "subtitle": "Stainless steel · quartz",
+          "min": 10,
+          "max": 35,
+          "outlierMax": null,
+          "outlierLabel": "",
+          "color": "#947E63"
+        },
+        {
+          "id": "ss-japanese-quartz",
+          "name": "SS – Japanese Quartz",
+          "subtitle": "Stainless steel · quartz",
+          "min": 18,
+          "max": 45,
+          "outlierMax": 75,
+          "outlierLabel": "HAQ / Luxury Quartz (e.g., Grand Seiko 9F, Chronomaster)",
+          "color": "#64859A"
+        },
+        {
+          "id": "ss-chinese-mechanical",
+          "name": "SS – Chinese Mechanical",
+          "subtitle": "Manual & auto",
+          "min": 16,
+          "max": 58,
+          "outlierMax": null,
+          "outlierLabel": "",
+          "color": "#A96B54"
+        },
+        {
+          "id": "ss-japanese-mechanical",
+          "name": "SS – Japanese Mechanical",
+          "subtitle": "Manual & auto",
+          "min": 30,
+          "max": 78,
+          "outlierMax": null,
+          "outlierLabel": "",
+          "color": "#658F73"
+        },
+        {
+          "id": "ss-swiss-mechanical",
+          "name": "SS – Swiss Mechanical",
+          "subtitle": "Manual & auto",
+          "min": 48,
+          "max": 92,
+          "outlierMax": null,
+          "outlierLabel": "",
+          "color": "#B68A3E"
+        },
+        {
+          "id": "haute-horology",
+          "name": "Haute Horology",
+          "subtitle": "Hand-finished · complex in-house",
+          "min": 80,
+          "max": 100,
+          "outlierMax": null,
+          "outlierLabel": "",
+          "color": "#D8AD4F"
+        }
+      ],
+      "watches": [
+        {
+          "id": "seed-1",
+          "name": "Tomi",
+          "laneId": "alloy-mall-quartz",
+          "score": 10,
+          "tags": [],
+          "note": "Entry alloy / mall quartz anchor"
+        },
+        {
+          "id": "seed-2",
+          "name": "Addiesdive (Quartz)",
+          "laneId": "ss-japanese-quartz",
+          "score": 32,
+          "tags": ["diver"],
+          "note": "Stainless steel Japanese quartz anchor"
+        },
+        {
+          "id": "seed-3",
+          "name": "San Martin",
+          "laneId": "ss-japanese-mechanical",
+          "score": 50,
+          "tags": ["diver"],
+          "note": "High-value NH-series mechanical anchor"
+        },
+        {
+          "id": "seed-4",
+          "name": "Tudor",
+          "laneId": "ss-swiss-mechanical",
+          "score": 66,
+          "tags": ["diver"],
+          "note": "Industrial luxury Swiss mechanical anchor"
+        },
+        {
+          "id": "seed-5",
+          "name": "Rolex",
+          "laneId": "ss-swiss-mechanical",
+          "score": 78,
+          "tags": ["sport"],
+          "note": "Higher execution version of the same Swiss class as Tudor"
+        },
+        {
+          "id": "seed-6",
+          "name": "A. Lange & Söhne",
+          "laneId": "haute-horology",
+          "score": 95,
+          "tags": ["dress"],
+          "note": "Hand-finished complications & in-house movements"
+        }
+      ]
+    }
   },
   "anatomy": {
     "eyebrow": "THE LIBRARY · ELEMENTS OF A WATCH",
@@ -489,6 +613,122 @@
         "ctaView": "watch-builder",
         "left": "71%",
         "top": "61%",
+        "labelSide": "left"
+      }
+    ]
+  },
+  "tools": {
+    "eyebrow": "THE LIBRARY · ON THE BENCH",
+    "title": "Tools",
+    "intro": "The instruments that turn raw brass, resin, and steel into a finished watch.",
+    "diagramImage": "asset:tools-diagram",
+    "items": [
+      {
+        "id": "tool-spring-bar",
+        "shortLabel": "Straps",
+        "dotLabel": "01 · Spring Bar Tool",
+        "eyebrow": "TOOL 01 OF 06 · ESSENTIAL",
+        "heading": "Spring Bar Tool",
+        "p1": "A double-ended precision driver with a fine 1mm fork on one side and a slender 0.8mm pin pusher on the other. It compresses the spring-loaded bars tucked inside your watch lugs so you can swap between leather, suede, NATO, and steel bracelets in under a minute.",
+        "p2": "Bench tip: Use a brass or taped fork to protect polished lugs from scratches, and always seat the lower lug end first before guiding the upper shoulder into its hole.",
+        "starterName": "Basic Steel Fork · ~$10",
+        "starterUrl": "",
+        "atelierName": "Bergeon 6767-F · ~$35",
+        "atelierUrl": "",
+        "ctaText": "Open Strap Lab →",
+        "ctaView": "strap-lab",
+        "left": "21%",
+        "top": "31%",
+        "labelSide": "right"
+      },
+      {
+        "id": "tool-case-back-opener",
+        "shortLabel": "Case",
+        "dotLabel": "02 · Case Back Opener",
+        "eyebrow": "TOOL 02 OF 06 · CASEWORK",
+        "heading": "Case Back Opener",
+        "p1": "An adjustable two- or three-jaw wrench engineered to engage the notched recesses of a screw-down case back. Keeping the jaws locked squarely across the diameter lets you break factory torque cleanly without slipping across brushed steel.",
+        "p2": "Bench tip: Place a thin piece of polythene film over the case back before tightening the wrench—it cushions the notches and leaves zero hairline tool marks.",
+        "starterName": "Adjustable 2-Pin Wrench · ~$14",
+        "starterUrl": "",
+        "atelierName": "Horotec / Bergeon Jaxa · ~$65",
+        "atelierUrl": "",
+        "ctaText": "Open Watch Builder →",
+        "ctaView": "watch-builder",
+        "left": "50%",
+        "top": "29%",
+        "labelSide": "right"
+      },
+      {
+        "id": "tool-hand-press",
+        "shortLabel": "Hands",
+        "dotLabel": "03 · Hand Press & Levers",
+        "eyebrow": "TOOL 03 OF 06 · HAND SETTING",
+        "heading": "Hand Press & Levers",
+        "p1": "Color-coded nylon-tipped pushers paired with dual-pry removal levers. Pressing hour, minute, and seconds hands onto the movement cannon pinion requires straight, vertical pressure so the hands sit parallel to the dial without dragging.",
+        "p2": "Bench tip: Always slip a protective dial guard under your levers before lifting old hands, and align all three hands at 12:00 before pressing.",
+        "starterName": "3-Pusher Nylon Set · ~$16",
+        "starterUrl": "",
+        "atelierName": "Bergeon 7404 / Presto · ~$85",
+        "atelierUrl": "",
+        "ctaText": "Open Watch Builder →",
+        "ctaView": "watch-builder",
+        "left": "77%",
+        "top": "31%",
+        "labelSide": "left"
+      },
+      {
+        "id": "tool-loupe-tweezers",
+        "shortLabel": "Precision",
+        "dotLabel": "04 · Loupe & Tweezers",
+        "eyebrow": "TOOL 04 OF 06 · PRECISION",
+        "heading": "Loupe & Tweezers",
+        "p1": "A 10x brass-mounted triplet loupe paired with non-magnetic brass or Dumoxel tweezers. Together they let you inspect applied indices, clear microscopic dust specks from the dial face, and seat delicate seconds hands without magnetizing the hairspring.",
+        "p2": "Bench tip: Dress the tips of brass tweezers lightly on a fine Arkansas stone so they grip tiny screws and hands without flinging them across the bench.",
+        "starterName": "10x Loupe & Brass Set · ~$18",
+        "starterUrl": "",
+        "atelierName": "Dumont #3 + Zeiss 10x · ~$95",
+        "atelierUrl": "",
+        "ctaText": "Open Dial Studio →",
+        "ctaView": "dial-studio",
+        "left": "22%",
+        "top": "71%",
+        "labelSide": "right"
+      },
+      {
+        "id": "tool-movement-holder",
+        "shortLabel": "Bench",
+        "dotLabel": "05 · Movement Holder",
+        "eyebrow": "TOOL 05 OF 06 · BENCH STABILITY",
+        "heading": "Movement Holder",
+        "p1": "A machined steel reversible clamp that cradles calibers like the NH35 or Miyota 9015 while you work. Locking the movement ring firmly prevents rocking when pressing hands or seating a custom dial.",
+        "p2": "Bench tip: Double-check that the winding stem is released and removed before clamping down, and keep a soft cushion pad underneath for casing up.",
+        "starterName": "Universal Steel Clamp · ~$12",
+        "starterUrl": "",
+        "atelierName": "Bergeon 4040 Brass · ~$48",
+        "atelierUrl": "",
+        "ctaText": "Open Watch Builder →",
+        "ctaView": "watch-builder",
+        "left": "50%",
+        "top": "71%",
+        "labelSide": "right"
+      },
+      {
+        "id": "tool-dial-resin-kit",
+        "shortLabel": "Dial Craft",
+        "dotLabel": "06 · Dial & Resin Kit",
+        "eyebrow": "TOOL 06 OF 06 · DIAL CRAFT",
+        "heading": "Dial & Resin Kit",
+        "p1": "Micro-pipettes, UV-cured lacquer, mineral pigments, and fine masking film for building custom watch dials from scratch. Whether pouring deep midnight gradients or sealing hand-painted indices, clean metering keeps the dial under 0.4mm total thickness.",
+        "p2": "Bench tip: Degas mixed resin under a warm bench lamp for two minutes before pouring onto brass blanks so micro-bubbles vanish before curing.",
+        "starterName": "Pipette & UV Resin Kit · ~$24",
+        "starterUrl": "",
+        "atelierName": "Atelier Pigment & Foil Set · ~$70",
+        "atelierUrl": "",
+        "ctaText": "Open Dial Studio →",
+        "ctaView": "dial-studio",
+        "left": "78%",
+        "top": "71%",
         "labelSide": "left"
       }
     ]

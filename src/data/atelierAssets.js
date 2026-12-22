@@ -12,6 +12,7 @@ import storyZayde from '../../assets/atelier/story-zayde.jpg';
 import sampleWatchTable from '../../assets/atelier/sample-watch-table.jpg';
 import sampleWatchWrist from '../../assets/atelier/sample-watch-wrist.jpg';
 import anatomyDiagram from '../../assets/atelier/anatomy-diagram.png';
+import toolsDiagram from '../../assets/atelier/tools-diagram.jpg';
 
 export const ATELIER_ASSETS = {
   'workbench-scene-1': workbenchScene1,
@@ -28,6 +29,7 @@ export const ATELIER_ASSETS = {
   'sample-watch-table': sampleWatchTable,
   'sample-watch-wrist': sampleWatchWrist,
   'anatomy-diagram': anatomyDiagram,
+  'tools-diagram': toolsDiagram,
 };
 
 export const BENCH_BACKDROP_SRC = benchBackdrop;

@@ -1,0 +1,437 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RB Atelier — Tools</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'espresso': '#161210',
+        'walnut': '#211C1A',
+        'parchment': '#F0EAE1',
+        'sand': '#B5ABA0',
+        'burnished-brass': '#C89B3C',
+        'on-burnished-brass': '#161210',
+        'brass-soft': '#DEC394',
+        'primary': '#C89B3C',
+        'on-primary': '#161210',
+        'surface': '#161210',
+        'surface-container': '#211C1A',
+        'surface-container-high': '#342F2D',
+        'on-surface': '#F0EAE1',
+        'on-surface-variant': '#B5ABA0',
+        'outline': '#675D4D',
+        'outline-variant': '#372F22',
+      },
+      borderRadius: {
+        'none': '0px',
+        'xs': '2px',
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '48px',
+      },
+      fontFamily: {
+        'display': ['"Cormorant Garamond"', 'sans-serif'],
+        'headline': ['"Cormorant Garamond"', 'sans-serif'],
+        'title': ['"Cormorant Garamond"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Lato"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.15px', fontWeight: '500' }],
+        'headline-sm': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '500' }],
+        'title-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0.15px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.4px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.6px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '180ms',
+        'surface-enter': '320ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@400&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-burnished-brass/30 selection:text-parchment">
+  <div class="min-h-[1024px] lg:h-[1024px] lg:overflow-hidden flex flex-col bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen|||lg:h-[1024px]===lg:h-[100vh]">
+
+    <!-- Floating Translucent Espresso Top Navigation -->
+    <header class="fixed top-0 inset-x-0 z-40 bg-espresso/85 backdrop-blur-md border-b border-outline-variant/60">
+      <div class="max-w-7xl mx-auto px-gutter-lg md:px-page-margin h-14 flex items-center justify-between gap-gutter-lg">
+        <!-- Left: Minimalist RB Monogram -->
+        <a href="../mahogany-workbench/TheMahoganyWorkbench.html" aria-label="RB Atelier Home" class="inline-flex items-center gap-gutter-sm group">
+          <span class="w-8 h-8 rounded-full border border-burnished-brass/60 flex items-center justify-center bg-walnut/80 group-hover:border-burnished-brass transition-colors duration-state-change">
+            <span data-design-text-token="title-md" class="font-headline text-title-md text-parchment tracking-tight">RB</span>
+          </span>
+        </a>
+
+        <!-- Center: Primary Workbench Links -->
+        <nav aria-label="Primary Workbench" class="hidden md:flex items-center gap-gutter-lg">
+          <a href="../dial-studio/DialStudio.html" class="font-label text-label-lg text-parchment hover:text-brass-soft transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Dial Studio</span>
+          </a>
+          <span class="text-outline select-none" aria-hidden="true">·</span>
+          <a href="../watch-builder/WatchBuilder.html" class="font-label text-label-lg text-parchment hover:text-brass-soft transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Watch Builder</span>
+          </a>
+          <span class="text-outline select-none" aria-hidden="true">·</span>
+          <a href="../strap-lab/StrapLab.html" class="font-label text-label-lg text-parchment hover:text-brass-soft transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Strap Lab</span>
+          </a>
+        </nav>
+
+        <!-- Right: Secondary Library Links -->
+        <nav aria-label="Atelier Library" class="flex items-center gap-gutter-sm md:gap-gutter-md">
+          <a href="../mahogany-workbench/TheMahoganyWorkbench.html#the-atelier" class="font-label text-label-sm text-sand hover:text-parchment transition-colors duration-state-change">
+            <span data-design-text-token="label-sm">The Atelier</span>
+          </a>
+          <span class="text-outline-variant select-none" aria-hidden="true">·</span>
+          <a href="../watch-story-modal/WatchStoryModal.html" class="font-label text-label-sm text-sand hover:text-parchment transition-colors duration-state-change">
+            <span data-design-text-token="label-sm">On Watches</span>
+          </a>
+          <span class="text-outline-variant select-none" aria-hidden="true">·</span>
+          <a href="../collecting/Collecting.html" class="font-label text-label-sm text-sand hover:text-parchment transition-colors duration-state-change">
+            <span data-design-text-token="label-sm">Collecting</span>
+          </a>
+          <span class="text-outline-variant select-none" aria-hidden="true">·</span>
+          <a href="../anatomy/Anatomy.html" class="font-label text-label-sm text-sand hover:text-parchment transition-colors duration-state-change">
+            <span data-design-text-token="label-sm">Anatomy</span>
+          </a>
+          <span class="text-outline-variant select-none" aria-hidden="true">·</span>
+          <a href="#tools" aria-current="page" class="font-label text-label-sm text-burnished-brass border-b border-burnished-brass pb-0.5 transition-colors duration-state-change">
+            <span data-design-text-token="label-sm">Tools</span>
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT: INTERACTIVE WORKBENCH TOOLS GUIDE -->
+    <main class="flex-1 min-h-0 flex flex-col justify-between max-w-7xl w-full mx-auto px-gutter-lg md:px-page-margin pt-20 pb-gutter-lg gap-gutter-md">
+
+      <!-- Quiet Header Block -->
+      <header class="shrink-0 flex flex-col gap-gutter-xs">
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-sand tracking-wider">THE LIBRARY · ON THE BENCH</span>
+        <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-parchment">Tools</h1>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-sand max-w-2xl">
+          The instruments that turn raw brass, resin, and steel into a finished watch.
+        </p>
+      </header>
+
+      <!-- TWO-COLUMN INTERACTIVE SPLIT -->
+      <section aria-label="Essential Watchmaking and Modding Tools" class="flex-1 min-h-0 flex flex-col md:flex-row gap-gutter-xl items-stretch">
+
+        <!-- Left Column (~50%): Overhead Flat-Lay Visual with 6 Callout Dots + 6-Pill Strip -->
+        <div class="w-full md:w-1/2 flex flex-col justify-between gap-gutter-md min-h-0">
+
+          <!-- Studio Flat-Lay Canvas -->
+          <div class="relative flex-1 min-h-0 bg-espresso border border-outline-variant/50 rounded flex items-center justify-center overflow-hidden">
+            <!-- Soft radial bench-lamp glow -->
+            <div class="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_50%_46%,rgba(200,155,60,0.08),transparent_65%)]"></div>
+
+            <!-- Aspect-square inner stage so callout coordinates stay pinned to the flat-lay -->
+            <div class="relative h-full max-h-[540px] aspect-square max-w-full flex items-center justify-center">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAWt5sEmQ39CaNiPKWHjoaTLdrI3aThXBx95IOsnNZ7HZQTl8RIcWW1YR7yvqgbzBcN4BdXumz1xaopFI9Kx230U1St9apMgzlmLkKeivf2toLhdiYFuqq_9ynDZIsKWklb4ThN0n9UPBXayCHzA4e8ZZOMxZBaxgIVk6anBi558_eKccuDx1bJuMXkpz9kgkwzvisNhHhl8t94f4EIa755OmBhjNxBsPLtiw_w_WfyT__X_ed93m6MUiCxDoVj" alt="Overhead studio flat-lay of six watchmaking and modding tools on a dark leather bench mat: spring bar tool, case back opener, hand press and levers, loupe and tweezers, movement holder, and dial-craft resin kit" class="w-full h-full object-contain select-none">
+
+              <!-- Callout 1: 01 · Spring Bar Tool -->
+              <button type="button" data-tool-index="0" aria-label="01 · Spring Bar Tool" title="01 · Spring Bar Tool" style="left: 17%; top: 38%;" class="tool-dot group z-20 absolute -translate-x-1/2 -translate-y-1/2 w-6 h-6 rounded-full flex items-center justify-center bg-burnished-brass text-on-burnished-brass ring-4 ring-burnished-brass/25 border border-burnished-brass transition-colors duration-state-change focus-visible:outline focus-visible:outline-1 focus-visible:outline-parchment">
+                <span class="w-2 h-2 rounded-full bg-current" aria-hidden="true"></span>
+                <span class="pointer-events-none absolute top-7 left-0 whitespace-nowrap px-gutter-sm py-0.5 rounded-sm bg-espresso/95 border border-outline-variant/70 font-mono text-mono-sm text-parchment opacity-100 transition-opacity duration-state-change">01 · Spring Bar Tool</span>
+              </button>
+
+              <!-- Callout 2: 02 · Case Back Opener -->
+              <button type="button" data-tool-index="1" aria-label="02 · Case Back Opener" title="02 · Case Back Opener" style="left: 49%; top: 38%;" class="tool-dot group absolute -translate-x-1/2 -translate-y-1/2 w-5 h-5 rounded-full flex items-center justify-center bg-espresso/85 text-burnished-brass border border-burnished-brass/70 hover:border-burnished-brass hover:bg-walnut transition-colors duration-state-change focus-visible:outline focus-visible:outline-1 focus-visible:outline-parchment">
+                <span class="w-1.5 h-1.5 rounded-full bg-current" aria-hidden="true"></span>
+                <span class="pointer-events-none absolute left-6 whitespace-nowrap px-gutter-sm py-0.5 rounded-sm bg-espresso/90 border border-outline-variant/70 font-mono text-mono-sm text-sand opacity-0 group-hover:opacity-100 transition-opacity duration-state-change">02 · Case Back Opener</span>
+              </button>
+
+              <!-- Callout 3: 03 · Hand Press & Levers -->
+              <button type="button" data-tool-index="2" aria-label="03 · Hand Press &amp; Levers" title="03 · Hand Press &amp; Levers" style="left: 72%; top: 36%;" class="tool-dot group absolute -translate-x-1/2 -translate-y-1/2 w-5 h-5 rounded-full flex items-center justify-center bg-espresso/85 text-burnished-brass border border-burnished-brass/70 hover:border-burnished-brass hover:bg-walnut transition-colors duration-state-change focus-visible:outline focus-visible:outline-1 focus-visible:outline-parchment">
+                <span class="w-1.5 h-1.5 rounded-full bg-current" aria-hidden="true"></span>
+                <span class="pointer-events-none absolute right-6 whitespace-nowrap px-gutter-sm py-0.5 rounded-sm bg-espresso/90 border border-outline-variant/70 font-mono text-mono-sm text-sand opacity-0 group-hover:opacity-100 transition-opacity duration-state-change">03 · Hand Press &amp; Levers</span>
+              </button>
+
+              <!-- Callout 4: 04 · Loupe & Tweezers -->
+              <button type="button" data-tool-index="3" aria-label="04 · Loupe &amp; Tweezers" title="04 · Loupe &amp; Tweezers" style="left: 22%; top: 67%;" class="tool-dot group absolute -translate-x-1/2 -translate-y-1/2 w-5 h-5 rounded-full flex items-center justify-center bg-espresso/85 text-burnished-brass border border-burnished-brass/70 hover:border-burnished-brass hover:bg-walnut transition-colors duration-state-change focus-visible:outline focus-visible:outline-1 focus-visible:outline-parchment">
+                <span class="w-1.5 h-1.5 rounded-full bg-current" aria-hidden="true"></span>
+                <span class="pointer-events-none absolute left-6 whitespace-nowrap px-gutter-sm py-0.5 rounded-sm bg-espresso/90 border border-outline-variant/70 font-mono text-mono-sm text-sand opacity-0 group-hover:opacity-100 transition-opacity duration-state-change">04 · Loupe &amp; Tweezers</span>
+              </button>
+
+              <!-- Callout 5: 05 · Movement Holder -->
+              <button type="button" data-tool-index="4" aria-label="05 · Movement Holder" title="05 · Movement Holder" style="left: 50%; top: 68%;" class="tool-dot group absolute -translate-x-1/2 -translate-y-1/2 w-5 h-5 rounded-full flex items-center justify-center bg-espresso/85 text-burnished-brass border border-burnished-brass/70 hover:border-burnished-brass hover:bg-walnut transition-colors duration-state-change focus-visible:outline focus-visible:outline-1 focus-visible:outline-parchment">
+                <span class="w-1.5 h-1.5 rounded-full bg-current" aria-hidden="true"></span>
+                <span class="pointer-events-none absolute left-6 whitespace-nowrap px-gutter-sm py-0.5 rounded-sm bg-espresso/90 border border-outline-variant/70 font-mono text-mono-sm text-sand opacity-0 group-hover:opacity-100 transition-opacity duration-state-change">05 · Movement Holder</span>
+              </button>
+
+              <!-- Callout 6: 06 · Dial & Resin Kit -->
+              <button type="button" data-tool-index="5" aria-label="06 · Dial &amp; Resin Kit" title="06 · Dial &amp; Resin Kit" style="left: 78%; top: 68%;" class="tool-dot group absolute -translate-x-1/2 -translate-y-1/2 w-5 h-5 rounded-full flex items-center justify-center bg-espresso/85 text-burnished-brass border border-burnished-brass/70 hover:border-burnished-brass hover:bg-walnut transition-colors duration-state-change focus-visible:outline focus-visible:outline-1 focus-visible:outline-parchment">
+                <span class="w-1.5 h-1.5 rounded-full bg-current" aria-hidden="true"></span>
+                <span class="pointer-events-none absolute right-6 whitespace-nowrap px-gutter-sm py-0.5 rounded-sm bg-espresso/90 border border-outline-variant/70 font-mono text-mono-sm text-sand opacity-0 group-hover:opacity-100 transition-opacity duration-state-change">06 · Dial &amp; Resin Kit</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Compact Horizontal 6-Pill Category Strip -->
+          <div role="tablist" aria-label="Select Bench Tool" class="shrink-0 grid grid-cols-3 sm:grid-cols-6 gap-gutter-xs">
+            <button type="button" role="tab" aria-selected="true" data-tool-index="0" class="tool-pill px-gutter-xs py-1.5 rounded-sm bg-walnut border border-burnished-brass font-label text-label-sm text-burnished-brass transition-colors duration-state-change truncate">Straps</button>
+            <button type="button" role="tab" aria-selected="false" data-tool-index="1" class="tool-pill px-gutter-xs py-1.5 rounded-sm bg-espresso border border-outline-variant hover:border-outline font-label text-label-sm text-sand hover:text-parchment transition-colors duration-state-change truncate">Case</button>
+            <button type="button" role="tab" aria-selected="false" data-tool-index="2" class="tool-pill px-gutter-xs py-1.5 rounded-sm bg-espresso border border-outline-variant hover:border-outline font-label text-label-sm text-sand hover:text-parchment transition-colors duration-state-change truncate">Hands</button>
+            <button type="button" role="tab" aria-selected="false" data-tool-index="3" class="tool-pill px-gutter-xs py-1.5 rounded-sm bg-espresso border border-outline-variant hover:border-outline font-label text-label-sm text-sand hover:text-parchment transition-colors duration-state-change truncate">Precision</button>
+            <button type="button" role="tab" aria-selected="false" data-tool-index="4" class="tool-pill px-gutter-xs py-1.5 rounded-sm bg-espresso border border-outline-variant hover:border-outline font-label text-label-sm text-sand hover:text-parchment transition-colors duration-state-change truncate">Bench</button>
+            <button type="button" role="tab" aria-selected="false" data-tool-index="5" class="tool-pill px-gutter-xs py-1.5 rounded-sm bg-espresso border border-outline-variant hover:border-outline font-label text-label-sm text-sand hover:text-parchment transition-colors duration-state-change truncate">Dial Craft</button>
+          </div>
+        </div>
+
+        <!-- Right Column (~50%): Calm Walnut Reading Card -->
+        <div class="w-full md:w-1/2 flex flex-col min-h-0">
+          <article class="flex-1 min-h-0 bg-walnut border-t border-burnished-brass/70 border-x border-b border-outline-variant/60 rounded p-gutter-xl flex flex-col justify-between gap-gutter-md">
+            <!-- Top Content: Eyebrow, Heading, Two Concise Paragraphs -->
+            <div class="flex flex-col gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <span id="tool-eyebrow" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-burnished-brass tracking-wider">TOOL 01 OF 06 · ESSENTIAL</span>
+                <h2 id="tool-heading" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-parchment">Spring Bar Tool</h2>
+              </div>
+
+              <div class="flex flex-col gap-gutter-sm max-w-prose">
+                <p id="tool-p1" data-design-text-token="body-md" class="font-body text-body-md text-parchment">
+                  A double-ended precision driver with a fine 1mm fork on one side and a slender 0.8mm pin pusher on the other. It compresses the spring-loaded bars tucked inside your watch lugs so you can swap between leather, suede, NATO, and steel bracelets in under a minute.
+                </p>
+                <p id="tool-p2" data-design-text-token="body-md" class="font-body text-body-md text-sand">
+                  Bench tip: Use a brass or taped fork to protect polished lugs from scratches, and always seat the lower lug end first before guiding the upper shoulder into its hole.
+                </p>
+              </div>
+            </div>
+
+            <!-- Middle: Compact 2-Item Bench Tiers Row -->
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-sand tracking-wider">BENCH TIERS</span>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+                <div class="bg-espresso border border-outline-variant/70 rounded-sm p-gutter-md flex flex-col justify-between gap-gutter-xs">
+                  <div>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-sand block">STARTER PICK</span>
+                    <span id="tier-starter-name" data-design-text-token="body-sm" class="font-body text-body-sm text-parchment">Basic Steel Fork · ~$10</span>
+                  </div>
+                  <a id="tier-starter-link" href="#starter-source" class="font-label text-label-sm text-burnished-brass hover:text-brass-soft transition-colors duration-state-change">View Source →</a>
+                </div>
+
+                <div class="bg-espresso border border-burnished-brass/50 rounded-sm p-gutter-md flex flex-col justify-between gap-gutter-xs">
+                  <div>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-burnished-brass block">ATELIER GRADE</span>
+                    <span id="tier-atelier-name" data-design-text-token="body-sm" class="font-body text-body-sm text-parchment">Bergeon 6767-F · ~$35</span>
+                  </div>
+                  <a id="tier-atelier-link" href="#atelier-source" class="font-label text-label-sm text-burnished-brass hover:text-brass-soft transition-colors duration-state-change">View Source →</a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bottom: Contextual Studio Action + Previous / Next -->
+            <div class="shrink-0 pt-gutter-md border-t border-outline-variant/60 flex flex-wrap items-center justify-between gap-gutter-md">
+              <a id="tool-studio-link" href="../strap-lab/StrapLab.html" class="font-label text-label-lg text-burnished-brass hover:text-brass-soft transition-colors duration-state-change">
+                Open Strap Lab →
+              </a>
+
+              <div class="flex items-center gap-gutter-md">
+                <button id="btn-prev-tool" type="button" class="font-label text-label-sm text-sand hover:text-parchment transition-colors duration-state-change">← Previous</button>
+                <span class="text-outline-variant select-none" aria-hidden="true">·</span>
+                <button id="btn-next-tool" type="button" class="font-label text-label-sm text-sand hover:text-parchment transition-colors duration-state-change">Next Tool →</button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Quiet Bottom Navigation Strip -->
+      <footer class="shrink-0 pt-gutter-xs border-t border-outline-variant/40 flex flex-wrap items-center justify-between gap-gutter-md">
+        <a href="../anatomy/Anatomy.html" class="font-label text-label-sm text-sand hover:text-parchment transition-colors duration-state-change">
+          ← Anatomy
+        </a>
+
+        <div class="flex items-center gap-gutter-md">
+          <a href="../dial-studio/DialStudio.html" class="font-label text-label-sm text-sand hover:text-parchment transition-colors duration-state-change">Dial Studio →</a>
+          <span class="text-outline-variant select-none" aria-hidden="true">·</span>
+          <a href="../watch-builder/WatchBuilder.html" class="font-label text-label-sm text-sand hover:text-parchment transition-colors duration-state-change">Watch Builder →</a>
+          <span class="text-outline-variant select-none" aria-hidden="true">·</span>
+          <a href="../strap-lab/StrapLab.html" class="font-label text-label-sm text-sand hover:text-parchment transition-colors duration-state-change">Strap Lab →</a>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const TOOLS = [
+        {
+          eyebrow: "TOOL 01 OF 06 · ESSENTIAL",
+          heading: "Spring Bar Tool",
+          p1: "A double-ended precision driver with a fine 1mm fork on one side and a slender 0.8mm pin pusher on the other. It compresses the spring-loaded bars tucked inside your watch lugs so you can swap between leather, suede, NATO, and steel bracelets in under a minute.",
+          p2: "Bench tip: Use a brass or taped fork to protect polished lugs from scratches, and always seat the lower lug end first before guiding the upper shoulder into its hole.",
+          starter: "Basic Steel Fork · ~$10",
+          atelier: "Bergeon 6767-F · ~$35",
+          studioLabel: "Open Strap Lab →",
+          studioHref: "../strap-lab/StrapLab.html"
+        },
+        {
+          eyebrow: "TOOL 02 OF 06 · CASEWORK",
+          heading: "Case Back Opener",
+          p1: "An adjustable two- or three-jaw wrench engineered to engage the notched recesses of a screw-down case back. Keeping the jaws locked squarely across the diameter lets you break factory torque cleanly without slipping across brushed steel.",
+          p2: "Bench tip: Place a thin piece of polythene film over the case back before tightening the wrench—it cushions the notches and leaves zero hairline tool marks.",
+          starter: "Adjustable 2-Pin Wrench · ~$14",
+          atelier: "Horotec / Bergeon Jaxa · ~$65",
+          studioLabel: "Open Watch Builder →",
+          studioHref: "../watch-builder/WatchBuilder.html"
+        },
+        {
+          eyebrow: "TOOL 03 OF 06 · HAND SETTING",
+          heading: "Hand Press & Levers",
+          p1: "Color-coded nylon-tipped pushers paired with dual-pry removal levers. Pressing hour, minute, and seconds hands onto the movement cannon pinion requires straight, vertical pressure so the hands sit parallel to the dial without dragging.",
+          p2: "Bench tip: Always slip a protective dial guard under your levers before lifting old hands, and align all three hands at 12:00 before pressing.",
+          starter: "3-Pusher Nylon Set · ~$16",
+          atelier: "Bergeon 7404 / Presto · ~$85",
+          studioLabel: "Open Watch Builder →",
+          studioHref: "../watch-builder/WatchBuilder.html"
+        },
+        {
+          eyebrow: "TOOL 04 OF 06 · PRECISION",
+          heading: "Loupe & Tweezers",
+          p1: "A 10x brass-mounted triplet loupe paired with non-magnetic brass or Dumoxel tweezers. Together they let you inspect applied indices, clear microscopic dust specks from the dial face, and seat delicate seconds hands without magnetizing the hairspring.",
+          p2: "Bench tip: Dress the tips of brass tweezers lightly on a fine Arkansas stone so they grip tiny screws and hands without flinging them across the bench.",
+          starter: "10x Loupe & Brass Set · ~$18",
+          atelier: "Dumont #3 + Zeiss 10x · ~$95",
+          studioLabel: "Open Dial Studio →",
+          studioHref: "../dial-studio/DialStudio.html"
+        },
+        {
+          eyebrow: "TOOL 05 OF 06 · BENCH STABILITY",
+          heading: "Movement Holder",
+          p1: "A machined steel reversible clamp that cradles calibers like the NH35 or Miyota 9015 while you work. Locking the movement ring firmly prevents rocking when pressing hands or seating a custom dial.",
+          p2: "Bench tip: Double-check that the winding stem is released and removed before clamping down, and keep a soft cushion pad underneath for casing up.",
+          starter: "Universal Steel Clamp · ~$12",
+          atelier: "Bergeon 4040 Brass · ~$48",
+          studioLabel: "Open Watch Builder →",
+          studioHref: "../watch-builder/WatchBuilder.html"
+        },
+        {
+          eyebrow: "TOOL 06 OF 06 · DIAL CRAFT",
+          heading: "Dial & Resin Kit",
+          p1: "Micro-pipettes, UV-cured lacquer, mineral pigments, and fine masking film for building custom watch dials from scratch. Whether pouring deep midnight gradients or sealing hand-painted indices, clean metering keeps the dial under 0.4mm total thickness.",
+          p2: "Bench tip: Degas mixed resin under a warm bench lamp for two minutes before pouring onto brass blanks so micro-bubbles vanish before curing.",
+          starter: "Pipette & UV Resin Kit · ~$24",
+          atelier: "Atelier Pigment & Foil Set · ~$70",
+          studioLabel: "Open Dial Studio →",
+          studioHref: "../dial-studio/DialStudio.html"
+        }
+      ];
+
+      let activeIndex = 0;
+
+      const eyebrowEl = document.getElementById("tool-eyebrow");
+      const headingEl = document.getElementById("tool-heading");
+      const p1El = document.getElementById("tool-p1");
+      const p2El = document.getElementById("tool-p2");
+      const starterEl = document.getElementById("tier-starter-name");
+      const atelierEl = document.getElementById("tier-atelier-name");
+      const studioLinkEl = document.getElementById("tool-studio-link");
+      const dots = document.querySelectorAll(".tool-dot");
+      const pills = document.querySelectorAll(".tool-pill");
+
+      function selectTool(idx) {
+        activeIndex = (idx + TOOLS.length) % TOOLS.length;
+        const t = TOOLS[activeIndex];
+
+        eyebrowEl.textContent = t.eyebrow;
+        headingEl.textContent = t.heading;
+        p1El.textContent = t.p1;
+        p2El.textContent = t.p2;
+        starterEl.textContent = t.starter;
+        atelierEl.textContent = t.atelier;
+        studioLinkEl.textContent = t.studioLabel;
+        studioLinkEl.setAttribute("href", t.studioHref);
+
+        dots.forEach((d, i) => {
+          const isActive = i === activeIndex;
+          const dotInner = d.querySelector("span:first-child");
+          const label = d.querySelector("span:last-child");
+          if (isActive) {
+            d.className = "tool-dot group absolute -translate-x-1/2 -translate-y-1/2 w-6 h-6 rounded-full flex items-center justify-center bg-burnished-brass text-on-burnished-brass ring-4 ring-burnished-brass/25 border border-burnished-brass transition-colors duration-state-change focus-visible:outline focus-visible:outline-1 focus-visible:outline-parchment";
+            dotInner.className = "w-2 h-2 rounded-full bg-current";
+            label.classList.remove("opacity-0", "text-sand");
+            label.classList.add("opacity-100", "text-parchment");
+          } else {
+            d.className = "tool-dot group absolute -translate-x-1/2 -translate-y-1/2 w-5 h-5 rounded-full flex items-center justify-center bg-espresso/85 text-burnished-brass border border-burnished-brass/70 hover:border-burnished-brass hover:bg-walnut transition-colors duration-state-change focus-visible:outline focus-visible:outline-1 focus-visible:outline-parchment";
+            dotInner.className = "w-1.5 h-1.5 rounded-full bg-current";
+            label.classList.remove("opacity-100", "text-parchment");
+            label.classList.add("opacity-0", "text-sand");
+          }
+        });
+
+        pills.forEach((p, i) => {
+          const isActive = i === activeIndex;
+          p.setAttribute("aria-selected", isActive ? "true" : "false");
+          p.className = isActive
+            ? "tool-pill px-gutter-xs py-1.5 rounded-sm bg-walnut border border-burnished-brass font-label text-label-sm text-burnished-brass transition-colors duration-state-change truncate"
+            : "tool-pill px-gutter-xs py-1.5 rounded-sm bg-espresso border border-outline-variant hover:border-outline font-label text-label-sm text-sand hover:text-parchment transition-colors duration-state-change truncate";
+        });
+      }
+
+      dots.forEach((d) => {
+        d.addEventListener("click", () => selectTool(parseInt(d.getAttribute("data-tool-index"), 10)));
+      });
+      pills.forEach((p) => {
+        p.addEventListener("click", () => selectTool(parseInt(p.getAttribute("data-tool-index"), 10)));
+      });
+
+      document.getElementById("btn-prev-tool").addEventListener("click", () => selectTool(activeIndex - 1));
+      document.getElementById("btn-next-tool").addEventListener("click", () => selectTool(activeIndex + 1));
+    })();
+  </script>
+
+
+</body></html>

@@ -17,6 +17,7 @@ export const AtelierNav = ({
     { id: 'on-watches', label: 'On Watches', isModal: true },
     { id: 'collecting', label: 'Collecting' },
     { id: 'anatomy', label: 'Anatomy' },
+    { id: 'tools', label: 'Tools' },
   ];
 
   const isStudioFullWidth =

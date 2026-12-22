@@ -92,7 +92,7 @@ export const CollectingView = ({ collecting, onNavigate, onOpenStories }) => {
       </header>
 
       {isChart ? (
-        <WatchClassChart />
+        <WatchClassChart chartData={collecting?.watchClassChart} readOnly />
       ) : (
         /* TWO-COLUMN INTERACTIVE SPLIT */
         <section
@@ -209,7 +209,7 @@ export const CollectingView = ({ collecting, onNavigate, onOpenStories }) => {
 
         <span className="font-body text-body-sm text-sand hidden sm:inline">
           {isChart
-            ? 'Structural class (Y) vs. overall execution & refinement (X) · Saved locally'
+            ? 'Structural class (Y) vs. overall execution & refinement (X)'
             : 'Ready to test what catches your eye?'}
         </span>
 

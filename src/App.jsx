@@ -4,6 +4,7 @@ import { HomeWorkbench } from './components/atelier/HomeWorkbench.jsx';
 import { WatchStoryModal } from './components/atelier/WatchStoryModal.jsx';
 import { CollectingView } from './components/atelier/CollectingView.jsx';
 import { AnatomyView } from './components/atelier/AnatomyView.jsx';
+import { ToolsView } from './components/atelier/ToolsView.jsx';
 import { AtelierStoryView } from './components/atelier/AtelierStoryView.jsx';
 import { DialStudioView } from './components/atelier/DialStudioView.jsx';
 import { SiteManagerModal } from './components/atelier/SiteManagerModal.jsx';
@@ -382,6 +383,13 @@ export function App() {
       {activeView === 'anatomy' && (
         <AnatomyView
           anatomy={siteContent.anatomy}
+          onNavigate={setActiveView}
+        />
+      )}
+
+      {activeView === 'tools' && (
+        <ToolsView
+          tools={siteContent.tools}
           onNavigate={setActiveView}
         />
       )}

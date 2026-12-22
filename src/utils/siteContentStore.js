@@ -1,4 +1,5 @@
 import defaultContent from '../data/atelierContent.json';
+import { getDefaultChartState, sanitizeChartState } from './watchClassChartStore.js';
 
 const DB_NAME = 'rb_atelier_cms_db';
 const DB_VERSION = 1;
@@ -107,6 +108,11 @@ function mergeWithDefaults(defaults, saved) {
         Array.isArray(saved.collecting?.lenses) && saved.collecting.lenses.length > 0
           ? saved.collecting.lenses
           : deepClone(defaults.collecting.lenses),
+      watchClassChart: sanitizeChartState(
+        saved.collecting?.watchClassChart ||
+          defaults.collecting?.watchClassChart ||
+          getDefaultChartState()
+      ),
     },
     anatomy: {
       ...deepClone(defaults.anatomy),
@@ -115,6 +121,14 @@ function mergeWithDefaults(defaults, saved) {
         Array.isArray(saved.anatomy?.elements) && saved.anatomy.elements.length > 0
           ? saved.anatomy.elements
           : deepClone(defaults.anatomy.elements),
+    },
+    tools: {
+      ...deepClone(defaults.tools),
+      ...(saved.tools || {}),
+      items:
+        Array.isArray(saved.tools?.items) && saved.tools.items.length > 0
+          ? saved.tools.items
+          : deepClone(defaults.tools.items),
     },
     atelierStory: {
       ...deepClone(defaults.atelierStory),
@@ -150,7 +164,13 @@ function openCmsDb() {
 }
 
 export function getDefaultSiteContent() {
-  return deepClone(defaultContent);
+  const cloned = deepClone(defaultContent);
+  if (cloned.collecting) {
+    cloned.collecting.watchClassChart = sanitizeChartState(
+      cloned.collecting.watchClassChart || getDefaultChartState()
+    );
+  }
+  return cloned;
 }
 
 export async function loadSiteContent() {

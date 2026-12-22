@@ -194,6 +194,16 @@ export const AnatomyView = ({ anatomy, onNavigate }) => {
         <div className="flex items-center gap-gutter-md">
           <button
             type="button"
+            onClick={() => onNavigate('tools')}
+            className="font-label text-label-sm text-burnished-brass hover:text-brass-soft transition-colors duration-state-change"
+          >
+            Tools →
+          </button>
+          <span className="text-outline-variant select-none" aria-hidden="true">
+            ·
+          </span>
+          <button
+            type="button"
             onClick={() => onNavigate('dial-studio')}
             className="font-label text-label-sm text-sand hover:text-parchment transition-colors duration-state-change"
           >

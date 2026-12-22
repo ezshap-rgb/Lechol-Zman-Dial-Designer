@@ -17,6 +17,7 @@ import {
   getZoneForScore,
   classifyWatchPosition,
   getDefaultChartState,
+  sanitizeChartState,
   loadChartState,
   saveChartState,
   exportChartJson,
@@ -48,10 +49,14 @@ const WatchEditorModal = ({ mode, initialWatch, lanes, onSave, onDelete, onClose
 
   useEffect(() => {
     const onKeyDown = (e) => {
-      if (e.key === 'Escape') onClose?.();
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        onClose?.();
+      }
     };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    window.addEventListener('keydown', onKeyDown, true);
+    return () => window.removeEventListener('keydown', onKeyDown, true);
   }, [onClose]);
 
   const parsedTags = useMemo(() => {
@@ -95,7 +100,7 @@ const WatchEditorModal = ({ mode, initialWatch, lanes, onSave, onDelete, onClose
 
   return (
     <div
-      className="fixed inset-0 z-[70] bg-espresso/85 backdrop-blur-sm flex items-center justify-center p-gutter-md"
+      className="fixed inset-0 z-[80] bg-espresso/85 backdrop-blur-sm flex items-center justify-center p-gutter-md"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose?.();
       }}
@@ -292,10 +297,14 @@ const CustomizeLanesModal = ({ lanes, onSave, onResetLanes, onClose }) => {
 
   useEffect(() => {
     const onKeyDown = (e) => {
-      if (e.key === 'Escape') onClose?.();
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        onClose?.();
+      }
     };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    window.addEventListener('keydown', onKeyDown, true);
+    return () => window.removeEventListener('keydown', onKeyDown, true);
   }, [onClose]);
 
   const updateField = (idx, field, value) => {
@@ -345,7 +354,7 @@ const CustomizeLanesModal = ({ lanes, onSave, onResetLanes, onClose }) => {
 
   return (
     <div
-      className="fixed inset-0 z-[70] bg-espresso/85 backdrop-blur-sm flex items-center justify-center p-gutter-md"
+      className="fixed inset-0 z-[80] bg-espresso/85 backdrop-blur-sm flex items-center justify-center p-gutter-md"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose?.();
       }}
@@ -491,12 +500,14 @@ const CustomizeLanesModal = ({ lanes, onSave, onResetLanes, onClose }) => {
   );
 };
 
-export const WatchClassChart = () => {
-  const [chartState, setChartState] = useState(() => loadChartState());
+export const WatchClassChart = ({ chartData = null, onChange = null, readOnly = false }) => {
+  const isControlled = chartData !== null && chartData !== undefined;
+  const [localState, setLocalState] = useState(() => loadChartState());
   const [searchQuery, setSearchQuery] = useState('');
   const [activeTag, setActiveTag] = useState(null);
   const [dragState, setDragState] = useState(null);
   const [hoveredWatchId, setHoveredWatchId] = useState(null);
+  const [selectedWatchId, setSelectedWatchId] = useState(null);
   const [watchModal, setWatchModal] = useState(null);
   const [lanesModalOpen, setLanesModalOpen] = useState(false);
   const [notice, setNotice] = useState('');
@@ -505,6 +516,24 @@ export const WatchClassChart = () => {
   const laneRowRefs = useRef({});
   const importInputRef = useRef(null);
   const noticeTimerRef = useRef(null);
+
+  const chartState = useMemo(
+    () => (isControlled ? sanitizeChartState(chartData) : localState),
+    [isControlled, chartData, localState]
+  );
+
+  const commitChartState = useCallback(
+    (updater) => {
+      if (readOnly) return;
+      const next = typeof updater === 'function' ? updater(chartState) : updater;
+      if (onChange) {
+        onChange(next);
+      } else {
+        setLocalState(next);
+      }
+    },
+    [readOnly, chartState, onChange]
+  );
 
   const showNotice = useCallback((msg) => {
     setNotice(msg);
@@ -518,10 +547,12 @@ export const WatchClassChart = () => {
     };
   }, []);
 
-  // Auto-save to localStorage
+  // Auto-save to localStorage only when running uncontrolled (standalone)
   useEffect(() => {
-    saveChartState(chartState);
-  }, [chartState]);
+    if (!isControlled && !readOnly) {
+      saveChartState(localState);
+    }
+  }, [isControlled, readOnly, localState]);
 
   const { lanes, watches } = chartState;
   // Render top-to-bottom so Haute Horology sits at the top
@@ -546,12 +577,18 @@ export const WatchClassChart = () => {
     });
   }, [watches, searchQuery, activeTag]);
 
-  // Clear active tag if it no longer exists on any watch
+  // Clear active tag or selected watch if it no longer exists
   useEffect(() => {
     if (activeTag && !allTags.includes(activeTag)) {
       setActiveTag(null);
     }
   }, [activeTag, allTags]);
+
+  useEffect(() => {
+    if (selectedWatchId && !filteredWatches.some((w) => w.id === selectedWatchId)) {
+      setSelectedWatchId(null);
+    }
+  }, [selectedWatchId, filteredWatches]);
 
   // Resolve lane + score from client pointer coords
   const resolvePointerTarget = useCallback(
@@ -588,9 +625,9 @@ export const WatchClassChart = () => {
     [lanes]
   );
 
-  // Global pointer drag handling (mouse + touch)
+  // Global pointer drag handling (mouse + touch, editable mode only)
   useEffect(() => {
-    if (!dragState) return;
+    if (!dragState || readOnly) return;
 
     const handleMove = (e) => {
       const dx = e.clientX - dragState.startX;
@@ -622,7 +659,7 @@ export const WatchClassChart = () => {
         setWatchModal({ mode: 'edit', watchId: current.watchId });
         return;
       }
-      setChartState((prev) => ({
+      commitChartState((prev) => ({
         ...prev,
         watches: prev.watches.map((w) =>
           w.id === current.watchId ? { ...w, laneId: current.laneId, score: current.score } : w
@@ -647,9 +684,10 @@ export const WatchClassChart = () => {
       window.removeEventListener('pointerup', handleUp);
       window.removeEventListener('pointercancel', handleUp);
     };
-  }, [dragState, lanes, resolvePointerTarget, showNotice]);
+  }, [dragState, readOnly, lanes, resolvePointerTarget, showNotice, commitChartState]);
 
   const handlePinPointerDown = (e, watch) => {
+    if (readOnly) return;
     if (e.button !== undefined && e.button !== 0) return;
     e.preventDefault();
     e.stopPropagation();
@@ -666,8 +704,14 @@ export const WatchClassChart = () => {
     });
   };
 
+  const handlePinClick = (e, watch) => {
+    if (!readOnly) return;
+    e.stopPropagation();
+    setSelectedWatchId((cur) => (cur === watch.id ? null : watch.id));
+  };
+
   const handleSaveWatch = (savedWatch) => {
-    setChartState((prev) => {
+    commitChartState((prev) => {
       const exists = prev.watches.some((w) => w.id === savedWatch.id);
       return {
         ...prev,
@@ -681,7 +725,7 @@ export const WatchClassChart = () => {
   };
 
   const handleDeleteWatch = (watchId) => {
-    setChartState((prev) => ({
+    commitChartState((prev) => ({
       ...prev,
       watches: prev.watches.filter((w) => w.id !== watchId),
     }));
@@ -690,7 +734,7 @@ export const WatchClassChart = () => {
   };
 
   const handleSaveLanes = (nextLanes) => {
-    setChartState((prev) => ({ ...prev, lanes: nextLanes }));
+    commitChartState((prev) => ({ ...prev, lanes: nextLanes }));
     setLanesModalOpen(false);
     showNotice('Swimlanes updated.');
   };
@@ -701,7 +745,7 @@ export const WatchClassChart = () => {
         'Reset all watch pins and custom class ranges back to the built-in defaults?'
       )
     ) {
-      setChartState(getDefaultChartState());
+      commitChartState(getDefaultChartState());
       setSearchQuery('');
       setActiveTag(null);
       showNotice('Chart reset to defaults.');
@@ -713,7 +757,7 @@ export const WatchClassChart = () => {
     if (!file) return;
     try {
       const next = await parseImportedChartJson(file);
-      setChartState(next);
+      commitChartState(next);
       showNotice(`Imported ${next.watches.length} watches & ${next.lanes.length} lanes.`);
     } catch (err) {
       showNotice(err.message || 'Could not import JSON.');
@@ -727,7 +771,7 @@ export const WatchClassChart = () => {
   };
 
   const editingWatch =
-    watchModal?.mode === 'edit'
+    !readOnly && watchModal?.mode === 'edit'
       ? watches.find((w) => w.id === watchModal.watchId) || null
       : null;
 
@@ -736,10 +780,12 @@ export const WatchClassChart = () => {
   const draggedStatus =
     dragState && draggedLane ? classifyWatchPosition(dragState.score, draggedLane) : 'normal';
 
-  const hoveredWatch =
-    hoveredWatchId && !dragState?.hasDragged
-      ? watches.find((w) => w.id === hoveredWatchId) || null
+  const inspectedWatchId = readOnly ? selectedWatchId || hoveredWatchId : hoveredWatchId;
+  const inspectedWatch =
+    inspectedWatchId && !dragState?.hasDragged
+      ? watches.find((w) => w.id === inspectedWatchId) || null
       : null;
+  const isPinnedInspect = Boolean(readOnly && selectedWatchId && inspectedWatch?.id === selectedWatchId);
 
   return (
     <div className="flex-1 min-h-0 flex flex-col gap-gutter-sm overflow-hidden">
@@ -813,52 +859,56 @@ export const WatchClassChart = () => {
 
         {/* Right: Actions */}
         <div className="flex flex-wrap items-center gap-1.5 shrink-0">
-          <button
-            type="button"
-            onClick={() => setWatchModal({ mode: 'add' })}
-            className="px-3 py-1 rounded-sm bg-burnished-brass hover:bg-brass-soft text-on-burnished-brass font-label text-label-sm transition-colors inline-flex items-center gap-1 whitespace-nowrap"
-          >
-            <Plus size={14} />
-            <span>Add Watch</span>
-          </button>
+          {!readOnly && (
+            <>
+              <button
+                type="button"
+                onClick={() => setWatchModal({ mode: 'add' })}
+                className="px-3 py-1 rounded-sm bg-burnished-brass hover:bg-brass-soft text-on-burnished-brass font-label text-label-sm transition-colors inline-flex items-center gap-1 whitespace-nowrap"
+              >
+                <Plus size={14} />
+                <span>Add Watch</span>
+              </button>
 
-          <button
-            type="button"
-            onClick={() => setLanesModalOpen(true)}
-            className={toolbarBtnCls}
-          >
-            <SlidersHorizontal size={13} />
-            <span>Customize Lanes</span>
-          </button>
+              <button
+                type="button"
+                onClick={() => setLanesModalOpen(true)}
+                className={toolbarBtnCls}
+              >
+                <SlidersHorizontal size={13} />
+                <span>Customize Lanes</span>
+              </button>
 
-          <button
-            type="button"
-            onClick={() => exportChartJson(chartState)}
-            className={toolbarBtnCls}
-            title="Export chart data as JSON"
-          >
-            <Download size={13} />
-            <span className="hidden xl:inline">Export JSON</span>
-            <span className="xl:hidden">JSON</span>
-          </button>
+              <button
+                type="button"
+                onClick={() => exportChartJson(chartState)}
+                className={toolbarBtnCls}
+                title="Export chart data as JSON"
+              >
+                <Download size={13} />
+                <span className="hidden xl:inline">Export JSON</span>
+                <span className="xl:hidden">JSON</span>
+              </button>
 
-          <button
-            type="button"
-            onClick={() => importInputRef.current?.click()}
-            className={toolbarBtnCls}
-            title="Import chart JSON"
-          >
-            <Upload size={13} />
-            <span className="hidden xl:inline">Import JSON</span>
-            <span className="xl:hidden">Import</span>
-          </button>
-          <input
-            ref={importInputRef}
-            type="file"
-            accept=".json,application/json"
-            className="hidden"
-            onChange={handleImportJson}
-          />
+              <button
+                type="button"
+                onClick={() => importInputRef.current?.click()}
+                className={toolbarBtnCls}
+                title="Import chart JSON"
+              >
+                <Upload size={13} />
+                <span className="hidden xl:inline">Import JSON</span>
+                <span className="xl:hidden">Import</span>
+              </button>
+              <input
+                ref={importInputRef}
+                type="file"
+                accept=".json,application/json"
+                className="hidden"
+                onChange={handleImportJson}
+              />
+            </>
+          )}
 
           <button
             type="button"
@@ -871,15 +921,17 @@ export const WatchClassChart = () => {
             <span className="xl:hidden">PNG</span>
           </button>
 
-          <button
-            type="button"
-            onClick={handleResetAll}
-            className={toolbarBtnCls}
-            title="Reset watches and lanes to defaults"
-          >
-            <RotateCcw size={13} />
-            <span className="hidden xl:inline">Reset</span>
-          </button>
+          {!readOnly && (
+            <button
+              type="button"
+              onClick={handleResetAll}
+              className={toolbarBtnCls}
+              title="Reset watches and lanes to defaults"
+            >
+              <RotateCcw size={13} />
+              <span className="hidden xl:inline">Reset</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -985,6 +1037,9 @@ export const WatchClassChart = () => {
                   {/* X-Axis Swimlane Plot Track */}
                   <div
                     ref={lane.id === displayLanes[0]?.id ? plotAreaRef : undefined}
+                    onClick={() => {
+                      if (readOnly && selectedWatchId) setSelectedWatchId(null);
+                    }}
                     className="flex-1 relative select-none"
                   >
                     {/* Zone background bands */}
@@ -1059,6 +1114,7 @@ export const WatchClassChart = () => {
                           key={w.id}
                           type="button"
                           onPointerDown={(e) => handlePinPointerDown(e, w)}
+                          onClick={(e) => handlePinClick(e, w)}
                           onMouseEnter={() => {
                             if (!dragState) setHoveredWatchId(w.id);
                           }}
@@ -1070,12 +1126,18 @@ export const WatchClassChart = () => {
                             top: `calc(50% + ${translateY}px)`,
                           }}
                           aria-label={`${w.name}, ${lane.name}, score ${w.score}`}
-                          className={`group absolute -translate-x-1/2 -translate-y-1/2 touch-none focus:outline-none ${
-                            isDragging
-                              ? 'z-40 cursor-grabbing scale-105'
+                          className={`group absolute -translate-x-1/2 -translate-y-1/2 focus:outline-none ${
+                            readOnly
+                              ? selectedWatchId === w.id
+                                ? 'z-30 cursor-pointer scale-105'
+                                : hoveredWatchId === w.id
+                                ? 'z-30 cursor-pointer'
+                                : 'z-20 cursor-pointer'
+                              : isDragging
+                              ? 'z-40 touch-none cursor-grabbing scale-105'
                               : hoveredWatchId === w.id
-                              ? 'z-30 cursor-grab'
-                              : 'z-20 cursor-grab'
+                              ? 'z-30 touch-none cursor-grab'
+                              : 'z-20 touch-none cursor-grab'
                           }`}
                         >
                           {/* Pin Dot */}
@@ -1134,7 +1196,9 @@ export const WatchClassChart = () => {
                 ))}
               </div>
               <div className="px-2 pb-1 text-center font-body text-[11px] text-sand/75 truncate">
-                Drag pins horizontally for execution score or vertically between classes · Click any pin to edit
+                {readOnly
+                  ? 'Overall Execution & Refinement — Hover or click any watch pin to inspect details'
+                  : 'Drag pins horizontally for execution score or vertically between classes · Click any pin to edit'}
               </div>
             </div>
           </div>
@@ -1142,7 +1206,7 @@ export const WatchClassChart = () => {
       </div>
 
       {/* Live Drag Readout Tooltip */}
-      {dragState?.hasDragged && draggedWatch && draggedLane && (
+      {!readOnly && dragState?.hasDragged && draggedWatch && draggedLane && (
         <div
           style={{
             left: Math.min(
@@ -1151,7 +1215,7 @@ export const WatchClassChart = () => {
             ),
             top: Math.max(12, dragState.currentY - 56),
           }}
-          className="fixed z-50 pointer-events-none px-3 py-2 rounded-sm bg-espresso/95 border border-burnished-brass shadow-xl flex flex-col gap-0.5 min-w-[180px]"
+          className="fixed z-[85] pointer-events-none px-3 py-2 rounded-sm bg-espresso/95 border border-burnished-brass shadow-xl flex flex-col gap-0.5 min-w-[180px]"
         >
           <span className="font-label text-[12px] font-medium text-parchment">
             {draggedWatch.name}
@@ -1174,20 +1238,36 @@ export const WatchClassChart = () => {
         </div>
       )}
 
-      {/* Compact Hover Info Card (fixed bottom-right corner above footer when hovering a pin) */}
-      {hoveredWatch && (() => {
-        const lane = lanes.find((l) => l.id === hoveredWatch.laneId);
-        const status = classifyWatchPosition(hoveredWatch.score, lane);
-        const zone = getZoneForScore(hoveredWatch.score);
+      {/* Compact Hover / Inspect Info Card */}
+      {inspectedWatch && (() => {
+        const lane = lanes.find((l) => l.id === inspectedWatch.laneId);
+        const status = classifyWatchPosition(inspectedWatch.score, lane);
+        const zone = getZoneForScore(inspectedWatch.score);
         return (
-          <div className="fixed bottom-12 right-6 z-40 pointer-events-none max-w-xs px-3.5 py-2.5 rounded-sm bg-espresso/95 border border-burnished-brass/60 shadow-xl flex flex-col gap-1">
+          <div
+            className={`fixed bottom-12 right-6 z-[75] max-w-xs px-3.5 py-2.5 rounded-sm bg-espresso/95 border border-burnished-brass/60 shadow-xl flex flex-col gap-1 ${
+              isPinnedInspect ? 'pointer-events-auto' : 'pointer-events-none'
+            }`}
+          >
             <div className="flex items-center justify-between gap-3">
               <span className="font-label text-[13px] font-semibold text-parchment">
-                {hoveredWatch.name}
+                {inspectedWatch.name}
               </span>
-              <span className="font-mono text-[11px] text-burnished-brass">
-                {hoveredWatch.score} / 100
-              </span>
+              <div className="flex items-center gap-2">
+                <span className="font-mono text-[11px] text-burnished-brass">
+                  {inspectedWatch.score} / 100
+                </span>
+                {isPinnedInspect && (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedWatchId(null)}
+                    aria-label="Close watch details"
+                    className="text-sand hover:text-parchment transition-colors"
+                  >
+                    <X size={13} />
+                  </button>
+                )}
+              </div>
             </div>
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="font-mono text-[10px] text-sand">
@@ -1197,12 +1277,12 @@ export const WatchClassChart = () => {
                 {STATUS_META[status].label}
               </span>
             </div>
-            {hoveredWatch.note && (
-              <p className="font-body text-[12px] text-sand/90 leading-snug">{hoveredWatch.note}</p>
+            {inspectedWatch.note && (
+              <p className="font-body text-[12px] text-sand/90 leading-snug">{inspectedWatch.note}</p>
             )}
-            {(hoveredWatch.tags || []).length > 0 && (
+            {(inspectedWatch.tags || []).length > 0 && (
               <div className="flex flex-wrap gap-1 pt-0.5">
-                {hoveredWatch.tags.map((t) => (
+                {inspectedWatch.tags.map((t) => (
                   <span
                     key={t}
                     className="font-mono text-[9px] text-brass-soft bg-walnut px-1.5 py-0.5 rounded-xs border border-outline-variant/60"
@@ -1216,8 +1296,8 @@ export const WatchClassChart = () => {
         );
       })()}
 
-      {/* Add / Edit Watch Modal */}
-      {watchModal && (
+      {/* Add / Edit Watch Modal (Manager only) */}
+      {!readOnly && watchModal && (
         <WatchEditorModal
           mode={watchModal.mode}
           initialWatch={editingWatch}
@@ -1228,8 +1308,8 @@ export const WatchClassChart = () => {
         />
       )}
 
-      {/* Customize Lanes Modal */}
-      {lanesModalOpen && (
+      {/* Customize Lanes Modal (Manager only) */}
+      {!readOnly && lanesModalOpen && (
         <CustomizeLanesModal
           lanes={lanes}
           onSave={handleSaveLanes}

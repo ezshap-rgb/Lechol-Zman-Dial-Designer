@@ -385,6 +385,16 @@ export const HomeWorkbench = ({
             </span>
             <button
               type="button"
+              onClick={() => onNavigate('tools')}
+              className="font-label text-label-sm text-sand hover:text-parchment transition-colors duration-state-change"
+            >
+              Tools
+            </button>
+            <span className="text-outline-variant select-none" aria-hidden="true">
+              ·
+            </span>
+            <button
+              type="button"
               onClick={() => onNavigate('atelier')}
               className="font-label text-label-sm text-sand hover:text-parchment transition-colors duration-state-change"
             >
