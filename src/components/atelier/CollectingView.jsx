@@ -1,6 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { WatchClassChart } from './WatchClassChart.jsx';
 import { WatchValueView } from './WatchValueView.jsx';
+import {
+  loadUserSpecificWatches,
+  saveUserSpecificWatches,
+} from '../../utils/watchEngine.js';
 
 export const CollectingView = ({ collecting, onNavigate, onOpenStories }) => {
   const lenses = collecting?.lenses || [];
@@ -8,6 +12,22 @@ export const CollectingView = ({ collecting, onNavigate, onOpenStories }) => {
   const [highlightedWatchId, setHighlightedWatchId] = useState(null);
   const [selectedIdx, setSelectedIdx] = useState(0);
   const [customDotPos, setCustomDotPos] = useState(null);
+  const [userWatches, setUserWatches] = useState(() => loadUserSpecificWatches());
+
+  useEffect(() => {
+    saveUserSpecificWatches(userWatches);
+  }, [userWatches]);
+
+  const handleSaveUserWatch = useCallback((entry) => {
+    setUserWatches((prev) => {
+      const exists = prev.some((w) => w.id === entry.id);
+      return exists ? prev.map((w) => (w.id === entry.id ? entry : w)) : [...prev, entry];
+    });
+  }, []);
+
+  const handleDeleteUserWatch = useCallback((watchId) => {
+    setUserWatches((prev) => prev.filter((w) => w.id !== watchId));
+  }, []);
 
   const safeIdx = Math.min(selectedIdx, Math.max(0, lenses.length - 1));
   const lens = lenses[safeIdx];
@@ -35,22 +55,20 @@ export const CollectingView = ({ collecting, onNavigate, onOpenStories }) => {
   const eyebrow = isClasses
     ? 'THE LIBRARY · EXECUTION CHART'
     : isValue
-    ? 'THE LIBRARY · VALUE INDEX'
+    ? 'THE LIBRARY · VALUE ENGINE & CALCULATOR'
     : collecting?.eyebrow || 'THE LIBRARY · ON TASTE';
 
   const title = isClasses
     ? 'Watch Class & Execution Range Chart'
     : isValue
-    ? 'Price vs. Class Curve'
+    ? 'Value Curve & Watch Calculator'
     : collecting?.title || 'Collecting';
 
   return (
     <main
       className={`flex-1 min-h-0 flex flex-col justify-between w-full mx-auto px-gutter-lg md:px-page-margin overflow-hidden ${
-        isClasses
-          ? 'max-w-[1440px] py-gutter-md gap-gutter-sm'
-          : isValue
-          ? 'max-w-7xl py-gutter-md gap-gutter-md'
+        isClasses || isValue
+          ? 'max-w-[1480px] py-gutter-sm gap-gutter-xs'
           : 'max-w-7xl py-gutter-lg gap-gutter-lg'
       }`}
     >
@@ -127,6 +145,7 @@ export const CollectingView = ({ collecting, onNavigate, onOpenStories }) => {
       {isClasses && (
         <WatchClassChart
           chartData={collecting?.watchClassChart}
+          extraWatches={userWatches}
           readOnly
           onInspectValue={handleInspectValue}
         />
@@ -135,9 +154,12 @@ export const CollectingView = ({ collecting, onNavigate, onOpenStories }) => {
       {isValue && (
         <WatchValueView
           chartData={collecting?.watchClassChart}
+          userWatches={userWatches}
           highlightedWatchId={highlightedWatchId}
           onSelectWatch={setHighlightedWatchId}
           onJumpToClasses={() => setActiveSection('classes')}
+          onSaveUserWatch={handleSaveUserWatch}
+          onDeleteUserWatch={handleDeleteUserWatch}
         />
       )}
 
@@ -236,7 +258,7 @@ export const CollectingView = ({ collecting, onNavigate, onOpenStories }) => {
       )}
 
       {/* Quiet Bottom Action Strip */}
-      <footer className="shrink-0 border-t border-outline-variant/60 pt-gutter-sm flex flex-wrap items-center justify-between gap-gutter-md">
+      <footer className="shrink-0 border-t border-outline-variant/60 pt-gutter-xs flex flex-wrap items-center justify-between gap-gutter-md">
         {isPreferences ? (
           <button
             type="button"
@@ -257,9 +279,9 @@ export const CollectingView = ({ collecting, onNavigate, onOpenStories }) => {
 
         <span className="font-body text-body-sm text-sand hidden sm:inline">
           {isClasses
-            ? 'Structural class (Y) vs. overall execution & refinement (X)'
+            ? 'Structural class (Y) vs. execution score (X) · ◆ Outlier · ■ Specific Watch'
             : isValue
-            ? 'Log-scale typical price vs. class score — click any badge or dot to compare'
+            ? 'Calibrated v3 log-price execution curve · Click any point to calculate'
             : 'Ready to test what catches your eye?'}
         </span>
 

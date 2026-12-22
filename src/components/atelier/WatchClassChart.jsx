@@ -9,6 +9,8 @@ import {
   RotateCcw,
   Image as ImageIcon,
   Trash2,
+  Sparkles,
+  FileSpreadsheet,
 } from 'lucide-react';
 import {
   EXECUTION_ZONES,
@@ -16,9 +18,6 @@ import {
   clampScore,
   clampClassScore,
   sanitizePrice,
-  computeValueIndex,
-  getValueLabel,
-  formatUsd,
   getZoneForScore,
   classifyWatchPosition,
   getDefaultChartState,
@@ -29,7 +28,17 @@ import {
   parseImportedChartJson,
   exportWatchChartPng,
   computeLanePinOffsets,
+  enrichWatchesWithEngine,
+  evaluateWatchValue,
+  getCurveParams,
+  parseCsvFileToWatches,
+  exportWatchesToCsv,
+  formatPriceApprox,
+  laneIdToClassId,
+  getStructuralClassName,
+  WATCH_CHART_SEED_VERSION,
 } from '../../utils/watchClassChartStore.js';
+import { AiResearchHelperModal } from './AiResearchHelperModal.jsx';
 
 const inputCls =
   'w-full bg-espresso border border-outline-variant rounded-sm px-2.5 py-1.5 font-body text-body-sm text-parchment placeholder:text-sand/50 focus:border-burnished-brass focus:ring-0 outline-none';
@@ -46,20 +55,26 @@ const STATUS_META = {
 };
 
 const WatchEditorModal = ({ mode, initialWatch, lanes, onSave, onDelete, onClose }) => {
-  const [name, setName] = useState(initialWatch?.name || '');
+  const [name, setName] = useState(initialWatch?.brandLine || initialWatch?.name || '');
   const [laneId, setLaneId] = useState(initialWatch?.laneId || lanes[0]?.id || '');
-  const [score, setScore] = useState(initialWatch?.score ?? 50);
+  const [score, setScore] = useState(initialWatch?.executionScore ?? initialWatch?.score ?? 50);
   const [classScore, setClassScore] = useState(
-    initialWatch?.classScore ?? clampClassScore((initialWatch?.score ?? 50) / 10)
+    initialWatch?.classScore ?? clampClassScore((initialWatch?.executionScore ?? initialWatch?.score ?? 50) / 10)
   );
   const [typicalPrice, setTypicalPrice] = useState(initialWatch?.typicalPrice ?? 250);
+  const [priceLow, setPriceLow] = useState(initialWatch?.priceLow ?? initialWatch?.typicalPrice ?? 250);
+  const [priceHigh, setPriceHigh] = useState(initialWatch?.priceHigh ?? initialWatch?.typicalPrice ?? 250);
+  const [outlier, setOutlier] = useState(Boolean(initialWatch?.outlier ?? initialWatch?.isOutlier));
+  const [entryType, setEntryType] = useState(
+    initialWatch?.entryType === 'specific_watch' ? 'specific_watch' : 'brand_line'
+  );
   const [priceDisplay, setPriceDisplay] = useState(initialWatch?.priceDisplay || '');
-  const [origin, setOrigin] = useState(initialWatch?.origin || '');
+  const [origin, setOrigin] = useState(initialWatch?.brandOrigin || initialWatch?.origin || '');
   const [caseBuild, setCaseBuild] = useState(initialWatch?.caseBuild || '');
   const [movementsUsed, setMovementsUsed] = useState(initialWatch?.movementsUsed || '');
   const [crystal, setCrystal] = useState(initialWatch?.crystal || '');
   const [tagsText, setTagsText] = useState((initialWatch?.tags || []).join(', '));
-  const [note, setNote] = useState(initialWatch?.note || '');
+  const [note, setNote] = useState(initialWatch?.comments || initialWatch?.note || '');
 
   useEffect(() => {
     const onKeyDown = (e) => {
@@ -95,10 +110,14 @@ const WatchEditorModal = ({ mode, initialWatch, lanes, onSave, onDelete, onClose
   const selectedLane = lanes.find((l) => l.id === laneId) || lanes[0];
   const numericScore = clampScore(score);
   const numericClassScore = clampClassScore(classScore);
-  const numericPrice = sanitizePrice(typicalPrice, 250);
-  const liveValueIndex = computeValueIndex(numericClassScore, numericPrice);
-  const liveValueLabel = getValueLabel(liveValueIndex);
-  const isHighValueLive = liveValueIndex >= 8.0;
+  const numericLow = Math.max(1, Math.round(Number(priceLow) || Number(typicalPrice) || 250));
+  const numericHigh = Math.max(numericLow, Math.round(Number(priceHigh) || numericLow));
+  const numericPrice = Math.max(1, Math.round(Math.sqrt(numericLow * numericHigh)));
+  const evalResult = evaluateWatchValue(
+    { executionScore: numericScore, priceLow: numericLow, priceHigh: numericHigh, typicalPrice: numericPrice },
+    getCurveParams([], 'calibrated')
+  );
+  const isHighValueLive = evalResult.valueDelta >= 0;
   const zone = getZoneForScore(numericScore);
   const posStatus = classifyWatchPosition(numericScore, selectedLane);
   const statusInfo = STATUS_META[posStatus];
@@ -107,20 +126,36 @@ const WatchEditorModal = ({ mode, initialWatch, lanes, onSave, onDelete, onClose
     e.preventDefault();
     const trimmedName = name.trim();
     if (!trimmedName) return;
+    const cid = selectedLane?.classId || laneIdToClassId(selectedLane?.id);
     onSave({
       ...(initialWatch || {}),
       id: initialWatch?.id || `watch-${Date.now()}`,
-      name: trimmedName,
+      entryType,
+      classId: cid,
       laneId: selectedLane?.id || lanes[0]?.id,
-      score: numericScore,
-      classScore: numericClassScore,
-      typicalPrice: numericPrice,
-      priceDisplay: priceDisplay.trim() || undefined,
+      structuralClass: getStructuralClassName(cid),
+      outlier,
+      isOutlier: outlier,
+      brandLine: trimmedName,
+      name: trimmedName,
+      brandOrigin: origin.trim() || undefined,
       origin: origin.trim() || undefined,
+      score: numericScore,
+      executionScore: numericScore,
+      classScore: numericClassScore,
+      priceLow: numericLow,
+      priceHigh: numericHigh,
+      typicalPrice: numericPrice,
+      priceDisplay:
+        priceDisplay.trim() ||
+        (numericLow === numericHigh
+          ? `~$${numericLow.toLocaleString('en-US')}`
+          : `$${numericLow.toLocaleString('en-US')}–$${numericHigh.toLocaleString('en-US')}`),
       caseBuild: caseBuild.trim() || undefined,
       movementsUsed: movementsUsed.trim() || undefined,
       crystal: crystal.trim() || undefined,
       tags: parsedTags,
+      comments: note.trim(),
       note: note.trim(),
     });
   };
@@ -249,65 +284,79 @@ const WatchEditorModal = ({ mode, initialWatch, lanes, onSave, onDelete, onClose
           </div>
 
           <div className="p-2.5 rounded-sm bg-espresso/60 border border-outline-variant/70 flex flex-col gap-2">
-            <div className="grid grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               <div>
-                <label htmlFor="wc-watch-class-score" className={labelCls}>
-                  Class Score (1.0–10.0)
+                <label htmlFor="wc-watch-low" className={labelCls}>
+                  Price Low ($)
                 </label>
                 <input
-                  id="wc-watch-class-score"
+                  id="wc-watch-low"
                   type="number"
                   min={1}
-                  max={10}
-                  step={0.1}
-                  value={classScore}
+                  step={10}
+                  value={priceLow}
                   onChange={(e) => {
-                    const val = e.target.value;
-                    if (val === '') {
-                      setClassScore('');
-                    } else {
-                      const nextCs = clampClassScore(val);
-                      setClassScore(val);
-                      setScore(clampScore(nextCs * 10));
-                    }
-                  }}
-                  onBlur={() => {
-                    const nextCs = clampClassScore(classScore);
-                    setClassScore(nextCs);
-                    setScore(clampScore(nextCs * 10));
+                    setPriceLow(e.target.value);
+                    setTypicalPrice(e.target.value);
                   }}
                   className={monoInputCls}
                 />
               </div>
               <div>
-                <label htmlFor="wc-watch-price" className={labelCls}>
-                  Typical Price (USD)
+                <label htmlFor="wc-watch-high" className={labelCls}>
+                  Price High ($)
                 </label>
                 <input
-                  id="wc-watch-price"
+                  id="wc-watch-high"
                   type="number"
-                  min={10}
+                  min={1}
                   step={10}
-                  value={typicalPrice}
-                  onChange={(e) => setTypicalPrice(e.target.value)}
-                  onBlur={() => setTypicalPrice(sanitizePrice(typicalPrice, 250))}
-                  placeholder="e.g., 1200"
+                  value={priceHigh}
+                  onChange={(e) => setPriceHigh(e.target.value)}
                   className={monoInputCls}
                 />
+              </div>
+              <div>
+                <label htmlFor="wc-watch-entry-type" className={labelCls}>
+                  Entry Type
+                </label>
+                <select
+                  id="wc-watch-entry-type"
+                  value={entryType}
+                  onChange={(e) => setEntryType(e.target.value)}
+                  className={monoInputCls}
+                >
+                  <option value="brand_line">Brand Line</option>
+                  <option value="specific_watch">Specific Watch</option>
+                </select>
+              </div>
+              <div className="flex items-end pb-1">
+                <label className="inline-flex items-center gap-1.5 font-mono text-[10px] text-amber-300 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={outlier}
+                    onChange={(e) => setOutlier(e.target.checked)}
+                    className="accent-amber-400"
+                  />
+                  <span>◆ Outlier</span>
+                </label>
               </div>
             </div>
             <div
-              className={`px-2 py-1 rounded-xs border font-mono text-[10px] tracking-wider flex items-center justify-between gap-2 ${
+              className={`px-2 py-1 rounded-xs border font-mono text-[10px] tracking-wider flex flex-wrap items-center justify-between gap-2 ${
                 isHighValueLive
-                  ? 'border-burnished-brass/60 bg-burnished-brass/10 text-burnished-brass'
-                  : 'border-outline-variant/70 bg-walnut/60 text-sand'
+                  ? 'border-emerald-700/60 bg-emerald-950/35 text-emerald-300'
+                  : 'border-rose-700/60 bg-rose-950/35 text-rose-300'
               }`}
             >
               <span>
-                CLASS {numericClassScore.toFixed(1)} · {formatUsd(numericPrice)} · VAL{' '}
-                {liveValueIndex.toFixed(1)}
+                TYP {formatPriceApprox(evalResult.typicalPrice)} · EXP{' '}
+                {evalResult.expectedExecution.toFixed(1)} · Δ {evalResult.valueDelta >= 0 ? '+' : ''}
+                {evalResult.valueDelta.toFixed(1)}
               </span>
-              <span className="uppercase">{liveValueLabel}</span>
+              <span className="text-burnished-brass">
+                VAL {evalResult.valueRating.toFixed(1)}/10 · {evalResult.valueTier.toUpperCase()}
+              </span>
             </div>
           </div>
 
@@ -673,6 +722,7 @@ const CustomizeLanesModal = ({ lanes, onSave, onResetLanes, onClose }) => {
 
 export const WatchClassChart = ({
   chartData = null,
+  extraWatches = [],
   onChange = null,
   readOnly = false,
   onInspectValue = null,
@@ -687,6 +737,7 @@ export const WatchClassChart = ({
   const [selectedWatchId, setSelectedWatchId] = useState(null);
   const [watchModal, setWatchModal] = useState(null);
   const [lanesModalOpen, setLanesModalOpen] = useState(false);
+  const [aiHelperOpen, setAiHelperOpen] = useState(false);
   const [notice, setNotice] = useState('');
 
   const plotAreaRef = useRef(null);
@@ -731,7 +782,11 @@ export const WatchClassChart = ({
     }
   }, [isControlled, readOnly, localState]);
 
-  const { lanes, watches } = chartState;
+  const { lanes, watches: masterWatches } = chartState;
+  const watches = useMemo(() => {
+    const merged = [...masterWatches, ...(Array.isArray(extraWatches) ? extraWatches : [])];
+    return enrichWatchesWithEngine(merged, 'calibrated').watches;
+  }, [masterWatches, extraWatches]);
   // Render top-to-bottom so Haute Horology sits at the top
   const displayLanes = useMemo(() => [...lanes].reverse(), [lanes]);
 
@@ -958,13 +1013,37 @@ export const WatchClassChart = ({
     const file = e.target.files?.[0];
     if (!file) return;
     try {
-      const next = await parseImportedChartJson(file);
-      commitChartState(next);
-      showNotice(`Imported ${next.watches.length} watches & ${next.lanes.length} lanes.`);
+      const lowerName = file.name.toLowerCase();
+      if (lowerName.endsWith('.csv') || file.type === 'text/csv') {
+        const importedWatches = await parseCsvFileToWatches(file);
+        commitChartState((prev) => ({
+          ...prev,
+          seedVersion: WATCH_CHART_SEED_VERSION,
+          watches: importedWatches,
+        }));
+        showNotice(`Imported ${importedWatches.length} entries from CSV.`);
+      } else {
+        const next = await parseImportedChartJson(file);
+        commitChartState({ ...next, seedVersion: WATCH_CHART_SEED_VERSION });
+        showNotice(`Imported ${next.watches.length} watches & ${next.lanes.length} lanes.`);
+      }
     } catch (err) {
-      showNotice(err.message || 'Could not import JSON.');
+      showNotice(err.message || 'Could not import file.');
     }
     e.target.value = '';
+  };
+
+  const handleAiAddDirectly = (items) => {
+    commitChartState((prev) => ({
+      ...prev,
+      seedVersion: WATCH_CHART_SEED_VERSION,
+      watches: [...prev.watches, ...items],
+    }));
+    showNotice(`Added ${items.length} researched entr${items.length === 1 ? 'y' : 'ies'} to chart.`);
+  };
+
+  const handleAiLoadIntoEditor = (item) => {
+    setWatchModal({ mode: 'add', draftWatch: item });
   };
 
   const handleExportPng = () => {
@@ -975,6 +1054,8 @@ export const WatchClassChart = ({
   const editingWatch =
     !readOnly && watchModal?.mode === 'edit'
       ? watches.find((w) => w.id === watchModal.watchId) || null
+      : !readOnly && watchModal?.draftWatch
+      ? watchModal.draftWatch
       : null;
 
   const draggedLane = dragState ? lanes.find((l) => l.id === dragState.laneId) : null;
@@ -1088,38 +1169,56 @@ export const WatchClassChart = ({
 
               <button
                 type="button"
-                onClick={() => setLanesModalOpen(true)}
-                className={toolbarBtnCls}
+                onClick={() => setAiHelperOpen(true)}
+                className="px-2.5 py-1 rounded-sm border border-burnished-brass/60 bg-burnished-brass/10 hover:bg-burnished-brass/20 text-brass-soft font-label text-label-sm inline-flex items-center gap-1 whitespace-nowrap"
+                title="Generate AI research prompt & paste JSON"
               >
-                <SlidersHorizontal size={13} />
-                <span>Customize Lanes</span>
+                <Sparkles size={13} />
+                <span>AI Research</span>
               </button>
 
               <button
                 type="button"
-                onClick={() => exportChartJson(chartState)}
+                onClick={() => setLanesModalOpen(true)}
+                className={toolbarBtnCls}
+              >
+                <SlidersHorizontal size={13} />
+                <span>Lanes</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => exportWatchesToCsv(watches, 'grand_watch_brand_database-v3.csv')}
+                className={toolbarBtnCls}
+                title="Export chart data as CSV"
+              >
+                <FileSpreadsheet size={13} />
+                <span>CSV</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => exportChartJson({ ...chartState, watches: masterWatches })}
                 className={toolbarBtnCls}
                 title="Export chart data as JSON"
               >
                 <Download size={13} />
-                <span className="hidden xl:inline">Export JSON</span>
-                <span className="xl:hidden">JSON</span>
+                <span>JSON</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => importInputRef.current?.click()}
                 className={toolbarBtnCls}
-                title="Import chart JSON"
+                title="Import grand_watch_brand_database-v3.csv or JSON"
               >
                 <Upload size={13} />
-                <span className="hidden xl:inline">Import JSON</span>
-                <span className="xl:hidden">Import</span>
+                <span>Import</span>
               </button>
               <input
                 ref={importInputRef}
                 type="file"
-                accept=".json,application/json"
+                accept=".csv,.json,text/csv,application/json"
                 className="hidden"
                 onChange={handleImportJson}
               />
@@ -1158,10 +1257,9 @@ export const WatchClassChart = ({
           className="shrink-0 flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5"
         >
           {badgeStripWatches.map((w) => {
-            const valIdx = computeValueIndex(w.classScore, w.typicalPrice);
-            const valLabel = getValueLabel(valIdx);
-            const isHighValue = valIdx >= 8.0;
+            const isAbove = w.valueDelta >= 0;
             const isHighlighted = inspectedWatchId === w.id;
+            const sign = isAbove ? '+' : '';
             return (
               <button
                 key={w.id}
@@ -1174,32 +1272,33 @@ export const WatchClassChart = ({
                 }}
                 onClick={() => {
                   if (onInspectValue) onInspectValue(w.id);
-                  else if (!readOnly) setWatchModal({ mode: 'edit', watchId: w.id });
+                  else if (!readOnly && !w.id.startsWith('user-')) setWatchModal({ mode: 'edit', watchId: w.id });
                   else setSelectedWatchId((cur) => (cur === w.id ? null : w.id));
                 }}
                 title={
                   onInspectValue
-                    ? `${valLabel} — click to view ${w.name} on the Value curve`
-                    : `${w.name} — ${valLabel}`
+                    ? `${w.valueTier} — click to view ${w.name} on the Value curve`
+                    : `${w.name} — ${w.valueTier}`
                 }
                 className={`shrink-0 px-2.5 py-1 rounded-sm border transition-colors duration-state-change flex items-center gap-2 ${
                   isHighlighted
                     ? 'bg-walnut border-burnished-brass text-parchment'
-                    : isHighValue
-                    ? 'bg-burnished-brass/10 border-burnished-brass/50 hover:border-burnished-brass text-parchment'
+                    : isAbove
+                    ? 'bg-emerald-950/25 border-emerald-700/45 hover:border-burnished-brass text-parchment'
                     : 'bg-espresso/85 border-outline-variant/70 hover:border-outline text-parchment/90'
                 }`}
               >
                 <span className="font-label text-[11px] font-medium whitespace-nowrap">
+                  {w.outlier ? '◆ ' : w.entryType === 'specific_watch' ? '■ ' : ''}
                   {w.name}
                 </span>
-                <span
-                  className={`font-mono text-[10px] tracking-wider whitespace-nowrap ${
-                    isHighValue ? 'text-burnished-brass' : 'text-sand'
-                  }`}
-                >
-                  CLASS {Number(w.classScore).toFixed(1)} · {formatUsd(w.typicalPrice)} · VAL{' '}
-                  {valIdx.toFixed(1)}
+                <span className="font-mono text-[10px] tracking-wider whitespace-nowrap text-sand">
+                  E{w.executionScore} · {formatPriceApprox(w.typicalPrice)} ·{' '}
+                  <span className={isAbove ? 'text-emerald-300' : 'text-rose-300'}>
+                    {sign}
+                    {w.valueDelta.toFixed(1)}
+                  </span>{' '}
+                  · <span className="text-burnished-brass">V{w.valueRating.toFixed(1)}</span>
                 </span>
               </button>
             );
@@ -1373,16 +1472,28 @@ export const WatchClassChart = ({
                         (readOnly && selectedWatchId === w.id);
                       const showLabel = !isDenseLane || isActivePin;
 
+                      const isOutlierPin = Boolean(w.outlier ?? w.isOutlier);
+                      const isSpecificPin = w.entryType === 'specific_watch';
                       const dotCls =
-                        status === 'outlier'
+                        isOutlierPin || status === 'outlier'
                           ? 'bg-amber-400 ring-amber-400/40'
+                          : isSpecificPin
+                          ? 'bg-emerald-400 ring-emerald-400/50'
                           : status === 'out-of-range'
                           ? 'bg-rose-400 ring-rose-400/40'
                           : 'bg-burnished-brass ring-burnished-brass/35';
 
+                      const shapeCls = isOutlierPin
+                        ? 'rotate-45 rounded-[1px]'
+                        : isSpecificPin
+                        ? 'rounded-[2px]'
+                        : 'rounded-full';
+
                       const pillBorderCls =
-                        status === 'outlier'
+                        isOutlierPin || status === 'outlier'
                           ? 'border-dashed border-amber-400/90 text-amber-100'
+                          : isSpecificPin
+                          ? 'border-emerald-400/90 text-emerald-100'
                           : status === 'out-of-range'
                           ? 'border-rose-400/90 text-rose-100'
                           : 'border-burnished-brass/70 text-parchment';
@@ -1418,9 +1529,9 @@ export const WatchClassChart = ({
                               : 'z-20 touch-none cursor-grab'
                           }`}
                         >
-                          {/* Pin Dot */}
+                          {/* Pin Marker (◆ Outlier, ■ Specific Watch, ● Brand Line) */}
                           <span
-                            className={`block rounded-full border border-espresso ring-1 transition-transform group-hover:scale-125 ${
+                            className={`block border border-espresso ring-1 transition-transform group-hover:scale-125 ${shapeCls} ${
                               isDenseLane && !isActivePin ? 'w-2.5 h-2.5' : 'w-3 h-3 border-2 ring-2'
                             } ${dotCls}`}
                           />
@@ -1525,9 +1636,8 @@ export const WatchClassChart = ({
         const lane = lanes.find((l) => l.id === inspectedWatch.laneId);
         const status = classifyWatchPosition(inspectedWatch.score, lane);
         const zone = getZoneForScore(inspectedWatch.score);
-        const valIdx = computeValueIndex(inspectedWatch.classScore, inspectedWatch.typicalPrice);
-        const valLabel = getValueLabel(valIdx);
-        const isHighValue = valIdx >= 8.0;
+        const isAbove = inspectedWatch.valueDelta >= 0;
+        const sign = isAbove ? '+' : '';
         return (
           <div
             className={`fixed bottom-12 right-6 z-[75] max-w-xs px-3.5 py-2.5 rounded-sm bg-espresso/95 border border-burnished-brass/60 shadow-xl flex flex-col gap-1.5 ${
@@ -1536,6 +1646,7 @@ export const WatchClassChart = ({
           >
             <div className="flex items-center justify-between gap-3">
               <span className="font-label text-[13px] font-semibold text-parchment">
+                {inspectedWatch.outlier ? '◆ ' : inspectedWatch.entryType === 'specific_watch' ? '■ ' : ''}
                 {inspectedWatch.name}
               </span>
               <div className="flex items-center gap-2">
@@ -1574,24 +1685,24 @@ export const WatchClassChart = ({
                 type="button"
                 onClick={() => onInspectValue(inspectedWatch.id)}
                 className={`pointer-events-auto self-start px-2 py-0.5 rounded-xs border font-mono text-[10px] tracking-wider transition-colors ${
-                  isHighValue
-                    ? 'border-burnished-brass/70 bg-burnished-brass/10 text-burnished-brass hover:bg-burnished-brass/20'
-                    : 'border-outline-variant bg-walnut/70 text-sand hover:text-parchment hover:border-burnished-brass/50'
+                  isAbove
+                    ? 'border-emerald-700/70 bg-emerald-950/35 text-emerald-300 hover:bg-emerald-950/55'
+                    : 'border-rose-700/70 bg-rose-950/35 text-rose-300 hover:bg-rose-950/55'
                 }`}
               >
-                CLASS {Number(inspectedWatch.classScore).toFixed(1)} · {formatUsd(inspectedWatch.typicalPrice)} · VAL{' '}
-                {valIdx.toFixed(1)} →
+                {formatPriceApprox(inspectedWatch.typicalPrice)} · Δ {sign}
+                {inspectedWatch.valueDelta.toFixed(1)} · VAL {inspectedWatch.valueRating.toFixed(1)} →
               </button>
             ) : (
               <span
                 className={`self-start px-2 py-0.5 rounded-xs border font-mono text-[10px] tracking-wider ${
-                  isHighValue
-                    ? 'border-burnished-brass/70 bg-burnished-brass/10 text-burnished-brass'
-                    : 'border-outline-variant bg-walnut/70 text-sand'
+                  isAbove
+                    ? 'border-emerald-700/70 bg-emerald-950/35 text-emerald-300'
+                    : 'border-rose-700/70 bg-rose-950/35 text-rose-300'
                 }`}
               >
-                CLASS {Number(inspectedWatch.classScore).toFixed(1)} · {formatUsd(inspectedWatch.typicalPrice)} · VAL{' '}
-                {valIdx.toFixed(1)} ({valLabel})
+                {formatPriceApprox(inspectedWatch.typicalPrice)} · Δ {sign}
+                {inspectedWatch.valueDelta.toFixed(1)} · VAL {inspectedWatch.valueRating.toFixed(1)}/10
               </span>
             )}
             {(inspectedWatch.priceDisplay || inspectedWatch.caseBuild || inspectedWatch.movementsUsed || inspectedWatch.crystal) && (
@@ -1636,6 +1747,21 @@ export const WatchClassChart = ({
           </div>
         );
       })()}
+
+      {/* AI Research Helper Modal (Site Manager) */}
+      {!readOnly && (
+        <AiResearchHelperModal
+          isOpen={aiHelperOpen}
+          defaultMode="brand_line"
+          allWatches={masterWatches}
+          curveMode="calibrated"
+          canAddDirectly
+          directAddLabel="Add Directly to Chart"
+          onLoadIntoCalculator={handleAiLoadIntoEditor}
+          onAddDirectly={handleAiAddDirectly}
+          onClose={() => setAiHelperOpen(false)}
+        />
+      )}
 
       {/* Add / Edit Watch Modal (Manager only) */}
       {!readOnly && watchModal && (

@@ -3,8 +3,74 @@ import {
   DEFAULT_LANES,
   DEFAULT_WATCHES,
 } from '../data/watchClassSeedData.js';
+import {
+  CALIBRATED_SLOPE,
+  CALIBRATED_INTERCEPT,
+  RUBRIC_COMPONENTS,
+  CLASS_META,
+  LANE_TO_CLASS_ID,
+  clampNum,
+  laneIdToClassId,
+  classIdToLaneId,
+  getStructuralClassName,
+  normalizeRubric,
+  computeRubricExecutionScore,
+  computeTypicalPrice,
+  formatPriceCompact,
+  formatPriceApprox,
+  computeOlsRegression,
+  getCurveParams,
+  getValueTier,
+  evaluateWatchValue,
+  enrichWatchesWithEngine,
+  suggestClassId,
+  getClassAverageRubric,
+  findNearestClassPeers,
+  buildExternalAIPrompt,
+  parseExternalAIJson,
+  parseCsvFileToWatches,
+  exportWatchesToCsv,
+  buildDerivedTags,
+  USER_WATCHES_STORAGE_KEY,
+  loadUserSpecificWatches,
+  saveUserSpecificWatches,
+} from './watchEngine.js';
 
-export { WATCH_CHART_SEED_VERSION, DEFAULT_LANES, DEFAULT_WATCHES };
+export {
+  WATCH_CHART_SEED_VERSION,
+  DEFAULT_LANES,
+  DEFAULT_WATCHES,
+  CALIBRATED_SLOPE,
+  CALIBRATED_INTERCEPT,
+  RUBRIC_COMPONENTS,
+  CLASS_META,
+  LANE_TO_CLASS_ID,
+  clampNum,
+  laneIdToClassId,
+  classIdToLaneId,
+  getStructuralClassName,
+  normalizeRubric,
+  computeRubricExecutionScore,
+  computeTypicalPrice,
+  formatPriceCompact,
+  formatPriceApprox,
+  computeOlsRegression,
+  getCurveParams,
+  getValueTier,
+  evaluateWatchValue,
+  enrichWatchesWithEngine,
+  suggestClassId,
+  getClassAverageRubric,
+  findNearestClassPeers,
+  buildExternalAIPrompt,
+  parseExternalAIJson,
+  parseCsvFileToWatches,
+  exportWatchesToCsv,
+  buildDerivedTags,
+  USER_WATCHES_STORAGE_KEY,
+  loadUserSpecificWatches,
+  saveUserSpecificWatches,
+};
 
 export const CHART_STORAGE_KEY = 'rb_atelier_watch_class_chart_v1';
 
@@ -181,46 +247,92 @@ export function sanitizeChartState(raw) {
   for (let i = 0; i < rawWatches.length; i++) {
     const w = rawWatches[i];
     if (!w || typeof w !== 'object') continue;
-    const name = typeof w.name === 'string' ? w.name.trim() : '';
-    if (!name) continue;
+    const brandLine = String(w.brandLine || w.name || '').trim();
+    if (!brandLine) continue;
     let id = typeof w.id === 'string' && w.id.trim() ? w.id.trim() : `watch-${Date.now()}-${i}`;
     while (seenWatchIds.has(id)) {
       id = `${id}-${i}`;
     }
     seenWatchIds.add(id);
-    const laneId = laneIds.has(w.laneId) ? w.laneId : fallbackLaneId;
-    const score = clampScore(w.score);
+
+    const rawClassId = Number(w.classId);
+    const classId =
+      Number.isFinite(rawClassId) && rawClassId >= 1 && rawClassId <= 7
+        ? Math.round(rawClassId)
+        : laneIdToClassId(w.laneId);
+    const laneId = laneIds.has(w.laneId)
+      ? w.laneId
+      : laneIds.has(classIdToLaneId(classId))
+      ? classIdToLaneId(classId)
+      : fallbackLaneId;
+    const structuralClass =
+      typeof w.structuralClass === 'string' && w.structuralClass.trim()
+        ? w.structuralClass.trim()
+        : getStructuralClassName(classId);
+
+    const rubricScores = normalizeRubric(w.rubricScores);
+    const rawExec = w.executionScore ?? w.score;
+    const executionScore =
+      rawExec !== undefined && rawExec !== null && rawExec !== ''
+        ? clampScore(rawExec)
+        : rubricScores
+        ? computeRubricExecutionScore(rubricScores)
+        : 50;
+    const classScore = clampClassScore(w.classScore ?? executionScore / 10);
     const seedMatch = defaults.watches.find((d) => d.id === id);
-    const fallbackClassScore =
-      seedMatch?.classScore != null ? seedMatch.classScore : clampClassScore(score / 10);
-    const classScore =
-      w.classScore !== undefined && w.classScore !== null && w.classScore !== ''
-        ? clampClassScore(w.classScore)
-        : clampClassScore(fallbackClassScore);
-    const fallbackPrice =
-      seedMatch?.typicalPrice != null
-        ? seedMatch.typicalPrice
-        : Math.round(Math.pow(10, 1.2 + (score / 100) * 3.4));
-    const typicalPrice = sanitizePrice(w.typicalPrice, fallbackPrice);
+
+    const priceLow =
+      Number.isFinite(Number(w.priceLow)) && Number(w.priceLow) > 0
+        ? Math.round(Number(w.priceLow))
+        : Number.isFinite(Number(w.typicalPrice)) && Number(w.typicalPrice) > 0
+        ? Math.round(Number(w.typicalPrice))
+        : seedMatch?.priceLow || 100;
+    const priceHigh =
+      Number.isFinite(Number(w.priceHigh)) && Number(w.priceHigh) >= priceLow
+        ? Math.round(Number(w.priceHigh))
+        : Math.max(priceLow, seedMatch?.priceHigh || priceLow);
+    const typicalPrice =
+      Number.isFinite(Number(w.typicalPrice)) && Number(w.typicalPrice) > 0 && w.priceLow == null
+        ? Math.round(Number(w.typicalPrice))
+        : computeTypicalPrice(priceLow, priceHigh);
+    const outlier = Boolean(w.outlier ?? w.isOutlier);
+    const entryType = w.entryType === 'specific_watch' ? 'specific_watch' : 'brand_line';
+    const comments = String(w.comments ?? w.note ?? '').trim();
     const tags = sanitizeTags(w.tags);
-    const note = typeof w.note === 'string' ? w.note.trim() : '';
+    const brandOrigin = String(w.brandOrigin ?? w.origin ?? '').trim();
+    const priceDisplay =
+      typeof w.priceDisplay === 'string' && w.priceDisplay.trim()
+        ? w.priceDisplay.trim()
+        : priceLow === priceHigh
+        ? `~$${priceLow.toLocaleString('en-US')}`
+        : `$${priceLow.toLocaleString('en-US')}–$${priceHigh.toLocaleString('en-US')}`;
+
     const item = {
       id,
-      name,
+      entryType,
+      classId,
       laneId,
-      score,
+      structuralClass,
+      outlier,
+      isOutlier: outlier,
+      brandLine,
+      name: brandLine,
+      brandOrigin,
+      origin: brandOrigin,
+      group: typeof w.group === 'string' && w.group.trim() ? w.group.trim() : 'Major',
+      executionScore,
+      score: executionScore,
       classScore,
+      priceLow,
+      priceHigh,
       typicalPrice,
+      priceDisplay,
+      comments,
+      note: comments,
       tags,
-      note,
+      rubricScores,
     };
     if (Number.isFinite(Number(w.classRank))) item.classRank = Number(w.classRank);
-    if (typeof w.isOutlier === 'boolean') item.isOutlier = w.isOutlier;
-    if (Number.isFinite(Number(w.priceLow)) && Number(w.priceLow) > 0) item.priceLow = Math.round(Number(w.priceLow));
-    if (Number.isFinite(Number(w.priceHigh)) && Number(w.priceHigh) > 0) item.priceHigh = Math.round(Number(w.priceHigh));
-    if (typeof w.priceDisplay === 'string' && w.priceDisplay.trim()) item.priceDisplay = w.priceDisplay.trim();
-    if (typeof w.origin === 'string' && w.origin.trim()) item.origin = w.origin.trim();
-    if (typeof w.group === 'string' && w.group.trim()) item.group = w.group.trim();
     if (typeof w.qualitativeTier === 'string' && w.qualitativeTier.trim()) item.qualitativeTier = w.qualitativeTier.trim();
     if (typeof w.caseBuild === 'string' && w.caseBuild.trim()) item.caseBuild = w.caseBuild.trim();
     if (typeof w.movementType === 'string' && w.movementType.trim()) item.movementType = w.movementType.trim();
@@ -593,23 +705,36 @@ export function exportWatchChartPng({
 
     laneWatches.forEach((w) => {
       const slot = offsets.get(w.id) || 0;
+      const isOutlier = Boolean(w.outlier ?? w.isOutlier);
+      const isSpecific = w.entryType === 'specific_watch';
       const status = classifyWatchPosition(w.score, lane);
       const px = xForScore(w.score);
       const py = centerY + slot * (isDenseLane ? 9 : 14);
-      const dotColor = status === 'outlier' ? AMBER : status === 'out-of-range' ? ROSE : BRASS;
+      const dotColor = isOutlier || status === 'outlier' ? AMBER : isSpecific ? '#34D399' : status === 'out-of-range' ? ROSE : BRASS;
       const radius = isDenseLane ? 4.2 : 6;
 
-      // Pin dot
+      // Pin marker (diamond for outlier, square for specific_watch, circle for brand_line)
       ctx.beginPath();
-      ctx.arc(px, py, radius, 0, Math.PI * 2);
+      if (isOutlier) {
+        const d = radius + 1.4;
+        ctx.moveTo(px, py - d);
+        ctx.lineTo(px + d, py);
+        ctx.lineTo(px, py + d);
+        ctx.lineTo(px - d, py);
+        ctx.closePath();
+      } else if (isSpecific) {
+        ctx.rect(px - radius, py - radius, radius * 2, radius * 2);
+      } else {
+        ctx.arc(px, py, radius, 0, Math.PI * 2);
+      }
       ctx.fillStyle = dotColor;
       ctx.fill();
       ctx.lineWidth = isDenseLane ? 1.2 : 2;
       ctx.strokeStyle = BG;
       ctx.stroke();
 
-      // In dense lanes (>6), label only top-ranked and outliers to stay readable
-      const shouldLabel = !isDenseLane || w.id === topWatchId || status === 'outlier';
+      // In dense lanes (>6), label only top-ranked, outliers, and specific watches
+      const shouldLabel = !isDenseLane || w.id === topWatchId || isOutlier || isSpecific;
       if (!shouldLabel) return;
 
       // Pill label above/below
