@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
+import { WatchClassChart } from './WatchClassChart.jsx';
 
 export const CollectingView = ({ collecting, onNavigate, onOpenStories }) => {
   const lenses = collecting?.lenses || [];
+  const [activeSection, setActiveSection] = useState('lenses'); // 'lenses' | 'chart'
   const [selectedIdx, setSelectedIdx] = useState(0);
   const [customDotPos, setCustomDotPos] = useState(null);
 
@@ -19,26 +21,84 @@ export const CollectingView = ({ collecting, onNavigate, onOpenStories }) => {
     setCustomDotPos(`${pct.toFixed(0)}%`);
   };
 
+  const isChart = activeSection === 'chart';
+
   return (
-    <main className="flex-1 min-h-0 flex flex-col justify-between max-w-7xl w-full mx-auto px-gutter-lg md:px-page-margin py-gutter-lg gap-gutter-lg overflow-hidden">
-      {/* Quiet Header Block */}
-      <header className="shrink-0 flex flex-col gap-gutter-xs">
-        <span className="font-mono text-mono-sm text-sand tracking-wider">
-          {collecting?.eyebrow || 'THE LIBRARY · ON TASTE'}
-        </span>
-        <h1 className="font-display text-display-lg-mobile md:text-display-lg text-parchment">
-          {collecting?.title || 'Collecting'}
-        </h1>
-        <p className="font-body text-body-md text-sand max-w-3xl">
-          {collecting?.intro}
-        </p>
+    <main
+      className={`flex-1 min-h-0 flex flex-col justify-between w-full mx-auto px-gutter-lg md:px-page-margin overflow-hidden ${
+        isChart
+          ? 'max-w-[1440px] py-gutter-md gap-gutter-sm'
+          : 'max-w-7xl py-gutter-lg gap-gutter-lg'
+      }`}
+    >
+      {/* Header Block with Section Switcher */}
+      <header className="shrink-0 flex flex-col md:flex-row md:items-end justify-between gap-gutter-sm md:gap-gutter-md">
+        <div className="flex flex-col gap-gutter-xs min-w-0">
+          <span className="font-mono text-mono-sm text-sand tracking-wider">
+            {isChart
+              ? 'THE LIBRARY · EXECUTION CHART'
+              : collecting?.eyebrow || 'THE LIBRARY · ON TASTE'}
+          </span>
+          <h1
+            className={`font-display text-parchment ${
+              isChart
+                ? 'text-headline-lg-mobile md:text-headline-lg leading-tight'
+                : 'text-display-lg-mobile md:text-display-lg'
+            }`}
+          >
+            {isChart ? 'Watch Class & Execution Range Chart' : collecting?.title || 'Collecting'}
+          </h1>
+          {!isChart && (
+            <p className="font-body text-body-md text-sand max-w-3xl">
+              {collecting?.intro}
+            </p>
+          )}
+        </div>
+
+        {/* Section Tabs */}
+        <div
+          role="tablist"
+          aria-label="Collecting Sections"
+          className="shrink-0 inline-flex items-center bg-espresso border border-outline-variant/70 rounded-sm p-0.5 self-start md:self-auto"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={!isChart}
+            onClick={() => setActiveSection('lenses')}
+            className={`px-3 py-1.5 rounded-xs font-label text-label-sm transition-colors duration-state-change whitespace-nowrap ${
+              !isChart
+                ? 'bg-walnut text-burnished-brass border border-burnished-brass/50'
+                : 'text-sand hover:text-parchment border border-transparent'
+            }`}
+          >
+            Lenses of Preference
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={isChart}
+            aria-label="Watch Classes — Execution Chart"
+            onClick={() => setActiveSection('chart')}
+            className={`px-3 py-1.5 rounded-xs font-label text-label-sm transition-colors duration-state-change whitespace-nowrap ${
+              isChart
+                ? 'bg-walnut text-burnished-brass border border-burnished-brass/50'
+                : 'text-sand hover:text-parchment border border-transparent'
+            }`}
+          >
+            Watch Classes
+          </button>
+        </div>
       </header>
 
-      {/* TWO-COLUMN INTERACTIVE SPLIT */}
-      <section
-        aria-label="Lenses of Preference"
-        className="flex-1 min-h-0 flex flex-col md:flex-row gap-gutter-xl items-stretch"
-      >
+      {isChart ? (
+        <WatchClassChart />
+      ) : (
+        /* TWO-COLUMN INTERACTIVE SPLIT */
+        <section
+          aria-label="Lenses of Preference"
+          className="flex-1 min-h-0 flex flex-col md:flex-row gap-gutter-xl items-stretch"
+        >
         {/* Left Column (~38%): Vertical Selector List */}
         <div
           role="tablist"
@@ -125,22 +185,49 @@ export const CollectingView = ({ collecting, onNavigate, onOpenStories }) => {
           </article>
         )}
       </section>
+      )}
 
       {/* Quiet Bottom Action Strip */}
       <footer className="shrink-0 border-t border-outline-variant/60 pt-gutter-sm flex flex-wrap items-center justify-between gap-gutter-md">
-        <button
-          type="button"
-          onClick={() => onOpenStories?.()}
-          className="font-label text-label-sm text-sand hover:text-parchment transition-colors duration-state-change"
-        >
-          ← On Watches
-        </button>
+        {isChart ? (
+          <button
+            type="button"
+            onClick={() => setActiveSection('lenses')}
+            className="font-label text-label-sm text-sand hover:text-parchment transition-colors duration-state-change"
+          >
+            ← Lenses of Preference
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() => onOpenStories?.()}
+            className="font-label text-label-sm text-sand hover:text-parchment transition-colors duration-state-change"
+          >
+            ← On Watches
+          </button>
+        )}
 
         <span className="font-body text-body-sm text-sand hidden sm:inline">
-          Ready to test what catches your eye?
+          {isChart
+            ? 'Structural class (Y) vs. overall execution & refinement (X) · Saved locally'
+            : 'Ready to test what catches your eye?'}
         </span>
 
         <div className="flex items-center gap-gutter-md">
+          {!isChart && (
+            <>
+              <button
+                type="button"
+                onClick={() => setActiveSection('chart')}
+                className="font-label text-label-sm text-burnished-brass hover:text-brass-soft transition-colors duration-state-change"
+              >
+                Watch Classes →
+              </button>
+              <span className="text-outline-variant select-none" aria-hidden="true">
+                ·
+              </span>
+            </>
+          )}
           <button
             type="button"
             onClick={() => onNavigate('dial-studio')}

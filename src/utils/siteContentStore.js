@@ -6,7 +6,9 @@ const STORE_NAME = 'site_content';
 const CONTENT_KEY = 'active';
 const SESSION_UNLOCK_KEY = 'rb_atelier_manager_unlocked';
 
-export const DEFAULT_MANAGER_PASSCODE = 'rbatelier';
+const DEFAULT_MANAGER_SHA256 =
+  '470e2c8872ea3562d62542b4752ad1e99311bbe3e38ad2d06f52c746078846fe';
+const DEFAULT_MANAGER_FALLBACK = 'fb-b5f743c48f14bc3e';
 
 function fallbackHash(str) {
   let h1 = 0xdeadbeef ^ str.length;
@@ -38,8 +40,13 @@ export async function hashPasscode(passcode) {
 
 export async function verifyManagerPasscode(input, storedHash = '') {
   const candidateHash = await hashPasscode(String(input || '').trim());
-  const expectedHash = storedHash || (await hashPasscode(DEFAULT_MANAGER_PASSCODE));
-  return candidateHash === expectedHash;
+  if (storedHash) {
+    return candidateHash === storedHash;
+  }
+  const expectedDefault = candidateHash.startsWith('fb-')
+    ? DEFAULT_MANAGER_FALLBACK
+    : DEFAULT_MANAGER_SHA256;
+  return candidateHash === expectedDefault;
 }
 
 export function isManagerSessionUnlocked() {

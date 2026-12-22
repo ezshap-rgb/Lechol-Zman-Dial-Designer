@@ -9,7 +9,6 @@ import { DialStudioView } from './components/atelier/DialStudioView.jsx';
 import { SiteManagerModal } from './components/atelier/SiteManagerModal.jsx';
 import { WatchBuilder } from './components/WatchBuilder.jsx';
 import { ColorExtractorModal } from './components/ColorExtractorModal.jsx';
-import { AiSettingsModal } from './components/AiSettingsModal.jsx';
 import { DEFAULT_FONTS, PRESET_INDEX_STYLES } from './constants/presets.js';
 import { downloadDialImage, generatePrintSheet } from './utils/printEngine.js';
 import { drawDialToContext } from './utils/dialRenderer.js';
@@ -35,6 +34,7 @@ export function App() {
       return false;
     }
   });
+  const [siteManagerInitialTab, setSiteManagerInitialTab] = useState('workbench');
   const [siteContent, setSiteContent] = useState(() => getDefaultSiteContent());
   const [cmsSaveStatus, setCmsSaveStatus] = useState('Saved locally');
   const [dialDraftName, setDialDraftName] = useState('Untitled Dial — Draft 01');
@@ -78,8 +78,12 @@ export function App() {
 
   // Modals state
   const [extractorModalOpen, setExtractorModalOpen] = useState(false);
-  const [aiSettingsOpen, setAiSettingsOpen] = useState(false);
   const [geminiConfigured, setGeminiConfigured] = useState(() => hasGeminiApiKey());
+
+  const openSiteManager = useCallback((tab = 'workbench') => {
+    setSiteManagerInitialTab(tab);
+    setSiteManagerOpen(true);
+  }, []);
 
   // Recent customized colors
   const [recentColors, setRecentColors] = useState(['#FF6600', '#B0B0B0', '#1E40AF', '#D4AF37', '#000000', '#FFFFFF']);
@@ -240,7 +244,10 @@ export function App() {
     const handleKeyDown = (e) => {
       if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'm') {
         e.preventDefault();
-        setSiteManagerOpen((open) => !open);
+        setSiteManagerOpen((open) => {
+          if (!open) setSiteManagerInitialTab('workbench');
+          return !open;
+        });
         return;
       }
       const tag = e.target?.tagName;
@@ -351,7 +358,7 @@ export function App() {
         activeView={activeView}
         onNavigate={setActiveView}
         onOpenStories={() => handleOpenStoryById(siteContent.watchStories?.[2]?.id || siteContent.watchStories?.[0]?.id)}
-        onOpenSiteManager={() => setSiteManagerOpen(true)}
+        onOpenSiteManager={() => openSiteManager('workbench')}
       />
 
       {activeView === 'home' && (
@@ -443,7 +450,7 @@ export function App() {
         renderGallery={renderGallery}
         onAddRender={handleAddRender}
         onDeleteRender={handleDeleteRender}
-        onOpenAiSettings={() => setAiSettingsOpen(true)}
+        onOpenAiSettings={() => openSiteManager('ai-api')}
         geminiConfigured={geminiConfigured}
         onCaptureQuickPreview={() => quickPreviewCaptureRef.current?.() || null}
         workbenchBackdropSrc={workbenchBackdropSrc}
@@ -464,8 +471,10 @@ export function App() {
         isOpen={siteManagerOpen}
         content={siteContent}
         saveStatus={cmsSaveStatus}
+        initialTab={siteManagerInitialTab}
         onUpdate={handleUpdateSiteContent}
         onResetDefaults={handleResetSiteContent}
+        onGeminiConfigChanged={() => setGeminiConfigured(hasGeminiApiKey())}
         onClose={() => setSiteManagerOpen(false)}
       />
 
@@ -478,13 +487,6 @@ export function App() {
         layers={layers}
         currentDialColor={dialSettings.dialColor || '#FFFFFF'}
         currentDialSettings={dialSettings}
-      />
-
-      {/* Google Gemini API BYOK Settings Modal */}
-      <AiSettingsModal
-        isOpen={aiSettingsOpen}
-        onClose={() => setAiSettingsOpen(false)}
-        onSaved={() => setGeminiConfigured(hasGeminiApiKey())}
       />
     </div>
   );

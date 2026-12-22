@@ -1,4 +1,17 @@
 import React, { useState, useEffect, useRef } from 'react';
+import {
+  Sparkles,
+  Key,
+  Eye,
+  EyeOff,
+  RefreshCw,
+  CheckCircle2,
+  AlertCircle,
+  ExternalLink,
+  Trash2,
+  ShieldCheck,
+  Check,
+} from 'lucide-react';
 import { resolveAtelierImage } from '../../data/atelierAssets.js';
 import {
   compressImageToDataUrl,
@@ -9,6 +22,16 @@ import {
   isManagerSessionUnlocked,
   setManagerSessionUnlocked,
 } from '../../utils/siteContentStore.js';
+import {
+  GEMINI_IMAGE_MODELS,
+  DEFAULT_GEMINI_MODEL,
+  getGeminiConfig,
+  saveGeminiConfig,
+  clearGeminiConfig,
+  testGeminiConnection,
+} from '../../utils/aiPartExtractor.js';
+
+const CUSTOM_MODEL_VALUE = '__custom__';
 
 const TABS = [
   { id: 'workbench', label: 'Featured Workbench' },
@@ -17,6 +40,7 @@ const TABS = [
   { id: 'anatomy', label: 'Anatomy' },
   { id: 'collecting', label: 'Collecting' },
   { id: 'atelier', label: 'The Atelier' },
+  { id: 'ai-api', label: 'AI & API Key' },
 ];
 
 const inputCls =
@@ -96,8 +120,10 @@ export const SiteManagerModal = ({
   isOpen,
   content,
   saveStatus = 'Saved locally',
+  initialTab = 'workbench',
   onUpdate,
   onResetDefaults,
+  onGeminiConfigChanged,
   onClose,
 }) => {
   const [activeTab, setActiveTab] = useState('workbench');
@@ -116,8 +142,17 @@ export const SiteManagerModal = ({
   const [passcodeInput, setPasscodeInput] = useState('');
   const [passcodeError, setPasscodeError] = useState('');
   const [changingPasscode, setChangingPasscode] = useState(false);
+  const [showPublishGuide, setShowPublishGuide] = useState(true);
   const [newPasscode, setNewPasscode] = useState('');
   const [confirmPasscode, setConfirmPasscode] = useState('');
+
+  // Gemini API Key settings state (localStorage only — never exported in atelierContent.json)
+  const [apiKey, setApiKey] = useState('');
+  const [selectedModel, setSelectedModel] = useState(DEFAULT_GEMINI_MODEL);
+  const [customModel, setCustomModel] = useState('');
+  const [showKey, setShowKey] = useState(false);
+  const [isTesting, setIsTesting] = useState(false);
+  const [testResult, setTestResult] = useState(null);
 
   const importRef = useRef(null);
 
@@ -126,13 +161,31 @@ export const SiteManagerModal = ({
     setTimeout(() => setNotice(''), 3200);
   };
 
+  const hydrateGeminiForm = () => {
+    const cfg = getGeminiConfig();
+    setApiKey(cfg.apiKey || '');
+    const isKnown = GEMINI_IMAGE_MODELS.some((m) => m.id === cfg.model);
+    if (isKnown) {
+      setSelectedModel(cfg.model);
+      setCustomModel('');
+    } else {
+      setSelectedModel(CUSTOM_MODEL_VALUE);
+      setCustomModel(cfg.model || '');
+    }
+    setShowKey(false);
+    setTestResult(null);
+    setIsTesting(false);
+  };
+
   useEffect(() => {
     if (isOpen) {
       setUnlocked(isManagerSessionUnlocked());
       setPasscodeInput('');
       setPasscodeError('');
+      hydrateGeminiForm();
+      setActiveTab(initialTab || 'workbench');
     }
-  }, [isOpen]);
+  }, [isOpen, initialTab]);
 
   const handleUnlockSubmit = async (e) => {
     e.preventDefault();
@@ -154,6 +207,37 @@ export const SiteManagerModal = ({
     setChangingPasscode(false);
     setPasscodeInput('');
     setPasscodeError('');
+    setShowKey(false);
+    setTestResult(null);
+  };
+
+  const handleTestGemini = async () => {
+    setIsTesting(true);
+    setTestResult(null);
+    const result = await testGeminiConnection(apiKey);
+    setTestResult(result);
+    setIsTesting(false);
+  };
+
+  const handleSaveGemini = () => {
+    const resolvedModel =
+      selectedModel === CUSTOM_MODEL_VALUE
+        ? customModel.trim() || DEFAULT_GEMINI_MODEL
+        : selectedModel;
+    saveGeminiConfig({ apiKey, model: resolvedModel });
+    onGeminiConfigChanged?.();
+    showNotice('AI API settings saved in this browser only.');
+  };
+
+  const handleClearGemini = () => {
+    clearGeminiConfig();
+    setApiKey('');
+    setSelectedModel(DEFAULT_GEMINI_MODEL);
+    setCustomModel('');
+    setShowKey(false);
+    setTestResult(null);
+    onGeminiConfigChanged?.();
+    showNotice('Gemini API key cleared from this browser.');
   };
 
   const handleSaveNewPasscode = async (e) => {
@@ -247,7 +331,7 @@ export const SiteManagerModal = ({
           </div>
 
           <p className="font-body text-body-sm text-sand leading-relaxed">
-            Enter your manager passcode to edit featured watches, collector box pieces, and editorial pages.
+            Enter your manager passcode to edit featured watches, collector box pieces, editorial pages, and AI API key settings.
           </p>
 
           <div>
@@ -392,11 +476,20 @@ export const SiteManagerModal = ({
               type="button"
               onClick={() => {
                 exportSiteContentJson(content);
-                showNotice('Exported atelierContent.json — place in src/data/ to publish.');
+                setShowPublishGuide(true);
+                showNotice('Exported atelierContent.json — replace src/data/atelierContent.json and run npm run build.');
               }}
               className="px-3 py-1 rounded-sm bg-burnished-brass text-on-burnished-brass hover:bg-brass-soft font-label text-label-sm transition-colors duration-state-change whitespace-nowrap"
             >
               Export atelierContent.json
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowPublishGuide((v) => !v)}
+              aria-expanded={showPublishGuide}
+              className={`${btnSmallCls} ${showPublishGuide ? 'border-burnished-brass text-burnished-brass' : ''}`}
+            >
+              Publish Guide
             </button>
             <button type="button" onClick={handleReset} className={btnSmallCls}>
               Reset Defaults
@@ -426,6 +519,36 @@ export const SiteManagerModal = ({
             </button>
           </div>
         </header>
+
+        {showPublishGuide && (
+          <div className="shrink-0 px-gutter-lg py-2.5 bg-espresso/90 border-b border-outline-variant/60 flex items-start justify-between gap-4">
+            <div className="flex flex-col gap-1 min-w-0">
+              <span className="font-mono text-[10px] text-burnished-brass tracking-wider uppercase">
+                Publishing &amp; Backup Instructions
+              </span>
+              <p className="font-body text-body-sm text-parchment/90 leading-relaxed">
+                Edits here are saved locally in this browser only. To publish your edits permanently for all visitors, click{' '}
+                <strong className="font-medium text-parchment">Export atelierContent.json</strong>, replace{' '}
+                <code className="font-mono text-[11px] bg-walnut border border-outline-variant/60 px-1.5 py-0.5 rounded-xs text-brass-soft">
+                  src/data/atelierContent.json
+                </code>{' '}
+                with that downloaded file, and run{' '}
+                <code className="font-mono text-[11px] bg-walnut border border-outline-variant/60 px-1.5 py-0.5 rounded-xs text-brass-soft">
+                  npm run build
+                </code>
+                . Use <strong className="font-medium text-parchment">Import JSON</strong> to restore a backup or transfer edits to another browser.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowPublishGuide(false)}
+              className={btnSmallCls}
+              aria-label="Hide publishing instructions"
+            >
+              Hide
+            </button>
+          </div>
+        )}
 
         {changingPasscode && (
           <form
@@ -1688,6 +1811,205 @@ export const SiteManagerModal = ({
               </div>
             </div>
           )}
+
+          {/* TAB 7: AI & API KEY (localStorage only, never included in atelierContent.json) */}
+          {activeTab === 'ai-api' && (
+            <div className="max-w-2xl flex flex-col gap-gutter-md">
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-outline-variant/60">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-sm bg-burnished-brass flex items-center justify-center text-on-burnished-brass shrink-0">
+                    <Sparkles size={16} />
+                  </div>
+                  <div>
+                    <h3 className="font-headline text-title-md text-parchment leading-tight">
+                      AI Mockup &amp; Gemini API Settings
+                    </h3>
+                    <p className="font-body text-body-sm text-sand">
+                      Bring your own Google Gemini API key (browser-direct, passcode-gated)
+                    </p>
+                  </div>
+                </div>
+                <span
+                  className={`font-mono text-[10px] px-2.5 py-1 rounded-xs border uppercase tracking-wider ${
+                    apiKey.trim()
+                      ? 'bg-emerald-950/50 border-emerald-700/70 text-emerald-300'
+                      : 'bg-espresso/70 border-outline-variant text-sand'
+                  }`}
+                >
+                  {apiKey.trim() ? '● API Key Configured' : '○ Not Configured'}
+                </span>
+              </div>
+
+              {/* API Key Input */}
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <label
+                    htmlFor="sm-gemini-api-key-input"
+                    className="font-mono text-mono-sm text-sand flex items-center gap-1"
+                  >
+                    <Key size={12} className="text-burnished-brass" />
+                    GEMINI API KEY
+                  </label>
+                  <a
+                    href="https://aistudio.google.com/apikey"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-label text-label-sm text-burnished-brass hover:text-brass-soft flex items-center gap-1"
+                  >
+                    <span>Get API key</span>
+                    <ExternalLink size={10} />
+                  </a>
+                </div>
+                <div className="relative flex items-center">
+                  <input
+                    id="sm-gemini-api-key-input"
+                    type={showKey ? 'text' : 'password'}
+                    value={apiKey}
+                    onChange={(e) => {
+                      setApiKey(e.target.value);
+                      if (testResult) setTestResult(null);
+                    }}
+                    placeholder="AIza..."
+                    autoComplete="off"
+                    spellCheck="false"
+                    className="w-full pr-10 pl-3 py-2 text-xs font-mono border border-outline-variant rounded-sm bg-espresso text-parchment placeholder:text-sand/50 focus:outline-none focus:border-burnished-brass transition-colors"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowKey((prev) => !prev)}
+                    aria-label={showKey ? 'Hide API key' : 'Show API key'}
+                    title={showKey ? 'Hide API key' : 'Show API key'}
+                    className="absolute right-2 p-1 rounded text-sand hover:text-parchment transition-colors"
+                  >
+                    {showKey ? <EyeOff size={14} /> : <Eye size={14} />}
+                  </button>
+                </div>
+              </div>
+
+              {/* Model Selector */}
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="sm-gemini-model-select"
+                  className="font-mono text-mono-sm text-sand block"
+                >
+                  IMAGE EXTRACTION MODEL
+                </label>
+                <select
+                  id="sm-gemini-model-select"
+                  value={selectedModel}
+                  onChange={(e) => setSelectedModel(e.target.value)}
+                  className="w-full px-3 py-2 font-mono text-mono-sm border border-outline-variant rounded-sm bg-espresso text-parchment focus:outline-none focus:border-burnished-brass transition-colors"
+                >
+                  {GEMINI_IMAGE_MODELS.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.name} — {m.id}
+                    </option>
+                  ))}
+                  <option value={CUSTOM_MODEL_VALUE}>Custom Model ID</option>
+                </select>
+
+                {selectedModel === CUSTOM_MODEL_VALUE && (
+                  <div className="pt-1">
+                    <input
+                      type="text"
+                      value={customModel}
+                      onChange={(e) => setCustomModel(e.target.value)}
+                      placeholder="e.g. gemini-2.5-flash-image"
+                      spellCheck="false"
+                      className="w-full px-3 py-1.5 text-xs font-mono border border-outline-variant rounded-sm bg-espresso text-parchment placeholder:text-sand/50 focus:outline-none focus:border-burnished-brass transition-colors"
+                    />
+                  </div>
+                )}
+              </div>
+
+              {/* Test Connection */}
+              <div className="flex flex-col gap-2">
+                <button
+                  type="button"
+                  onClick={handleTestGemini}
+                  disabled={isTesting}
+                  className="self-start flex items-center gap-1.5 px-3 py-1.5 rounded-sm border border-outline-variant bg-espresso hover:border-burnished-brass disabled:opacity-60 disabled:cursor-not-allowed text-parchment font-label text-label-sm transition-colors"
+                >
+                  <RefreshCw
+                    size={13}
+                    className={isTesting ? 'animate-spin text-burnished-brass' : 'text-sand'}
+                  />
+                  <span>{isTesting ? 'Testing Connection...' : 'Test Connection'}</span>
+                </button>
+
+                {testResult && (
+                  <div
+                    className={`flex items-start gap-2 p-2.5 rounded-sm border text-[11px] leading-snug ${
+                      testResult.ok
+                        ? 'bg-emerald-950/50 border-emerald-800/70 text-emerald-200'
+                        : 'bg-rose-950/50 border-rose-800/70 text-rose-200'
+                    }`}
+                  >
+                    {testResult.ok ? (
+                      <CheckCircle2 size={15} className="shrink-0 mt-0.5 text-emerald-400" />
+                    ) : (
+                      <AlertCircle size={15} className="shrink-0 mt-0.5 text-rose-400" />
+                    )}
+                    <div className="space-y-0.5">
+                      {testResult.ok ? (
+                        <>
+                          <p className="font-bold">
+                            Connected! {testResult.modelCount} model{testResult.modelCount === 1 ? '' : 's'} accessible{' '}
+                            ({testResult.imageModels.length} image model{testResult.imageModels.length === 1 ? '' : 's'} detected).
+                          </p>
+                          {testResult.imageModels.length > 0 && (
+                            <p className="text-[10px] font-mono text-emerald-300/90 break-all">
+                              {testResult.imageModels.join(', ')}
+                            </p>
+                          )}
+                        </>
+                      ) : (
+                        <p className="font-semibold">{testResult.error}</p>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Action Row */}
+              <div className="pt-2 border-t border-outline-variant/60 flex flex-wrap items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={handleClearGemini}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-sm border border-rose-900/70 bg-espresso hover:bg-rose-950/50 text-rose-300 font-label text-label-sm transition-colors"
+                >
+                  <Trash2 size={13} />
+                  <span>Clear Key</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleSaveGemini}
+                  className="px-4 py-1.5 rounded-sm bg-burnished-brass hover:bg-brass-soft text-on-burnished-brass font-label text-label-sm transition-colors flex items-center gap-1.5"
+                >
+                  <Check size={14} />
+                  <span>Save API Settings</span>
+                </button>
+              </div>
+
+              {/* Privacy & Export Safety Note */}
+              <div className="bg-espresso/60 border border-outline-variant/60 rounded-sm p-3.5 flex items-start gap-2.5 font-body text-body-sm text-sand leading-relaxed">
+                <ShieldCheck size={16} className="shrink-0 mt-0.5 text-burnished-brass" />
+                <div className="space-y-1.5">
+                  <p>
+                    <span className="font-medium text-parchment">Local &amp; Export-Safe Privacy:</span> Your API key is stored only in this browser&apos;s{' '}
+                    <code className="font-mono text-[10px] bg-walnut px-1 py-0.5 rounded-xs text-brass-soft">localStorage</code>{' '}
+                    and sent directly to{' '}
+                    <code className="font-mono text-[10px] bg-walnut px-1 py-0.5 rounded-xs text-brass-soft">generativelanguage.googleapis.com</code>{' '}
+                    with no backend server. It is <strong className="font-medium text-parchment">never included</strong> when you click{' '}
+                    <strong className="font-medium text-parchment">Export atelierContent.json</strong>.
+                  </p>
+                  <p>
+                    <span className="font-medium text-parchment">Quota Note:</span> Gemini image-generation models require an API key with image-generation quota / billing enabled in Google AI Studio.
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Footer tip */}
@@ -1696,7 +2018,7 @@ export const SiteManagerModal = ({
             Shortcut: Ctrl + Shift + M or double-click the RB monogram to open anytime.
           </span>
           <span className="font-mono text-[10px] text-sand/80">
-            To publish permanently, export atelierContent.json → replace src/data/atelierContent.json → rebuild.
+            To publish permanently: Export atelierContent.json → replace src/data/atelierContent.json → run npm run build.
           </span>
         </footer>
       </div>

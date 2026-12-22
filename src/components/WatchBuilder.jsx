@@ -589,7 +589,7 @@ export const WatchBuilder = ({
     setStatusMessage('');
 
     if (!geminiConfigured) {
-      setErrorMessage('Add your Google Gemini API key first (or prepare external kit for free).');
+      setErrorMessage('Add your Google Gemini API key in Site Manager → AI & API Key (or prepare the free External Package below).');
       onOpenAiSettings?.();
       return;
     }
@@ -686,7 +686,7 @@ export const WatchBuilder = ({
   const handleCloneHands = async (sourceDataUrl, requestedName) => {
     if (!sourceDataUrl) return;
     if (!geminiConfigured) {
-      setCloneError('Add your Google Gemini API key first.');
+      setCloneError('Add your Google Gemini API key in Site Manager → AI & API Key first.');
       onOpenAiSettings?.();
       return;
     }
@@ -791,20 +791,6 @@ export const WatchBuilder = ({
               Side-by-Side Previews
             </button>
           )}
-
-          <button
-            type="button"
-            onClick={onOpenAiSettings}
-            className="px-gutter-sm py-1 rounded-sm font-label text-label-sm text-sand hover:text-parchment hover:bg-surface-container-high/50 transition-colors inline-flex items-center gap-1.5 whitespace-nowrap"
-            title={geminiConfigured ? 'Gemini API Key Connected' : 'Configure Gemini API Key'}
-          >
-            <span
-              className={`w-2 h-2 rounded-full ${
-                geminiConfigured ? 'bg-emerald-500' : 'bg-outline'
-              }`}
-            />
-            <span>AI Key</span>
-          </button>
 
           <button
             type="button"
