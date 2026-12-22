@@ -91,6 +91,8 @@ export const DEFAULT_WATCHES = [
     name: 'Tomi',
     laneId: 'alloy-mall-quartz',
     score: 10,
+    classScore: 1.0,
+    typicalPrice: 20,
     tags: [],
     note: 'Entry alloy / mall quartz anchor',
   },
@@ -99,6 +101,8 @@ export const DEFAULT_WATCHES = [
     name: 'Addiesdive (Quartz)',
     laneId: 'ss-japanese-quartz',
     score: 32,
+    classScore: 3.2,
+    typicalPrice: 55,
     tags: ['diver'],
     note: 'Stainless steel Japanese quartz anchor',
   },
@@ -107,6 +111,8 @@ export const DEFAULT_WATCHES = [
     name: 'San Martin',
     laneId: 'ss-japanese-mechanical',
     score: 50,
+    classScore: 5.0,
+    typicalPrice: 220,
     tags: ['diver'],
     note: 'High-value NH-series mechanical anchor',
   },
@@ -115,6 +121,8 @@ export const DEFAULT_WATCHES = [
     name: 'Tudor',
     laneId: 'ss-swiss-mechanical',
     score: 66,
+    classScore: 6.6,
+    typicalPrice: 4000,
     tags: ['diver'],
     note: 'Industrial luxury Swiss mechanical anchor',
   },
@@ -123,6 +131,8 @@ export const DEFAULT_WATCHES = [
     name: 'Rolex',
     laneId: 'ss-swiss-mechanical',
     score: 78,
+    classScore: 7.8,
+    typicalPrice: 11000,
     tags: ['sport'],
     note: 'Higher execution version of the same Swiss class as Tudor',
   },
@@ -131,6 +141,8 @@ export const DEFAULT_WATCHES = [
     name: 'A. Lange & Söhne',
     laneId: 'haute-horology',
     score: 95,
+    classScore: 9.5,
+    typicalPrice: 48000,
     tags: ['dress'],
     note: 'Hand-finished complications & in-house movements',
   },
@@ -144,6 +156,47 @@ export function clampScore(val) {
   const num = Number(val);
   if (!Number.isFinite(num)) return 0;
   return Math.max(0, Math.min(100, Math.round(num)));
+}
+
+export function clampClassScore(val) {
+  const num = Number(val);
+  if (!Number.isFinite(num)) return 1.0;
+  const clamped = Math.max(1.0, Math.min(10.0, num));
+  return Math.round(clamped * 10) / 10;
+}
+
+export function sanitizePrice(val, fallback = 250) {
+  const num = Number(val);
+  if (!Number.isFinite(num) || num <= 0) return Math.max(10, Math.round(fallback));
+  return Math.max(10, Math.round(num));
+}
+
+export function computeValueIndex(classScore, typicalPrice) {
+  const cs = clampClassScore(classScore);
+  const price = Math.max(Number(typicalPrice) || 10, 10);
+  const raw = 10 * ((cs / 10) / (Math.log10(price) / 4.5));
+  const rounded = Math.round(raw * 10) / 10;
+  return Math.max(1.0, Math.min(10.0, rounded));
+}
+
+export function getValueLabel(valueIndex) {
+  const v = Number(valueIndex);
+  if (v >= 8.0) return 'High Value';
+  if (v >= 6.5) return 'Balanced';
+  return 'Heritage / Art Premium';
+}
+
+export function getExpectedClassForPrice(price) {
+  const p = Math.max(Number(price) || 20, 10);
+  const minLog = Math.log10(20);
+  const maxLog = Math.log10(50000);
+  const t = Math.max(0, Math.min(1, (Math.log10(p) - minLog) / (maxLog - minLog)));
+  return Math.round((1.6 + 7.7 * Math.pow(t, 0.78)) * 10) / 10;
+}
+
+export function formatUsd(price) {
+  const p = Math.max(10, Math.round(Number(price) || 10));
+  return `~$${p.toLocaleString('en-US')}`;
 }
 
 export function getZoneForScore(score) {
@@ -255,9 +308,21 @@ export function sanitizeChartState(raw) {
     seenWatchIds.add(id);
     const laneId = laneIds.has(w.laneId) ? w.laneId : fallbackLaneId;
     const score = clampScore(w.score);
+    const seedMatch = defaults.watches.find((d) => d.id === id);
+    const fallbackClassScore =
+      seedMatch?.classScore != null ? seedMatch.classScore : clampClassScore(score / 10);
+    const classScore =
+      w.classScore !== undefined && w.classScore !== null && w.classScore !== ''
+        ? clampClassScore(w.classScore)
+        : clampClassScore(fallbackClassScore);
+    const fallbackPrice =
+      seedMatch?.typicalPrice != null
+        ? seedMatch.typicalPrice
+        : Math.round(Math.pow(10, 1.2 + (score / 100) * 3.4));
+    const typicalPrice = sanitizePrice(w.typicalPrice, fallbackPrice);
     const tags = sanitizeTags(w.tags);
     const note = typeof w.note === 'string' ? w.note.trim() : '';
-    watches.push({ id, name, laneId, score, tags, note });
+    watches.push({ id, name, laneId, score, classScore, typicalPrice, tags, note });
   }
 
   return { lanes, watches };

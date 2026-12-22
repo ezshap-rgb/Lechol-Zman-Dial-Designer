@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
 import { WatchClassChart } from './WatchClassChart.jsx';
+import { WatchValueView } from './WatchValueView.jsx';
 
 export const CollectingView = ({ collecting, onNavigate, onOpenStories }) => {
   const lenses = collecting?.lenses || [];
-  const [activeSection, setActiveSection] = useState('lenses'); // 'lenses' | 'chart'
+  const [activeSection, setActiveSection] = useState('preferences'); // 'preferences' | 'classes' | 'value'
+  const [highlightedWatchId, setHighlightedWatchId] = useState(null);
   const [selectedIdx, setSelectedIdx] = useState(0);
   const [customDotPos, setCustomDotPos] = useState(null);
 
@@ -21,41 +23,60 @@ export const CollectingView = ({ collecting, onNavigate, onOpenStories }) => {
     setCustomDotPos(`${pct.toFixed(0)}%`);
   };
 
-  const isChart = activeSection === 'chart';
+  const handleInspectValue = (watchId) => {
+    setHighlightedWatchId(watchId);
+    setActiveSection('value');
+  };
+
+  const isClasses = activeSection === 'classes';
+  const isValue = activeSection === 'value';
+  const isPreferences = activeSection === 'preferences';
+
+  const eyebrow = isClasses
+    ? 'THE LIBRARY · EXECUTION CHART'
+    : isValue
+    ? 'THE LIBRARY · VALUE INDEX'
+    : collecting?.eyebrow || 'THE LIBRARY · ON TASTE';
+
+  const title = isClasses
+    ? 'Watch Class & Execution Range Chart'
+    : isValue
+    ? 'Price vs. Class Curve'
+    : collecting?.title || 'Collecting';
 
   return (
     <main
       className={`flex-1 min-h-0 flex flex-col justify-between w-full mx-auto px-gutter-lg md:px-page-margin overflow-hidden ${
-        isChart
+        isClasses
           ? 'max-w-[1440px] py-gutter-md gap-gutter-sm'
+          : isValue
+          ? 'max-w-7xl py-gutter-md gap-gutter-md'
           : 'max-w-7xl py-gutter-lg gap-gutter-lg'
       }`}
     >
-      {/* Header Block with Section Switcher */}
+      {/* Header Block with Three-Tab Section Switcher */}
       <header className="shrink-0 flex flex-col md:flex-row md:items-end justify-between gap-gutter-sm md:gap-gutter-md">
         <div className="flex flex-col gap-gutter-xs min-w-0">
           <span className="font-mono text-mono-sm text-sand tracking-wider">
-            {isChart
-              ? 'THE LIBRARY · EXECUTION CHART'
-              : collecting?.eyebrow || 'THE LIBRARY · ON TASTE'}
+            {eyebrow}
           </span>
           <h1
             className={`font-display text-parchment ${
-              isChart
-                ? 'text-headline-lg-mobile md:text-headline-lg leading-tight'
-                : 'text-display-lg-mobile md:text-display-lg'
+              isPreferences
+                ? 'text-display-lg-mobile md:text-display-lg'
+                : 'text-headline-lg-mobile md:text-headline-lg leading-tight'
             }`}
           >
-            {isChart ? 'Watch Class & Execution Range Chart' : collecting?.title || 'Collecting'}
+            {title}
           </h1>
-          {!isChart && (
+          {isPreferences && (
             <p className="font-body text-body-md text-sand max-w-3xl">
               {collecting?.intro}
             </p>
           )}
         </div>
 
-        {/* Section Tabs */}
+        {/* Three Cohesive Tabs */}
         <div
           role="tablist"
           aria-label="Collecting Sections"
@@ -64,140 +85,159 @@ export const CollectingView = ({ collecting, onNavigate, onOpenStories }) => {
           <button
             type="button"
             role="tab"
-            aria-selected={!isChart}
-            onClick={() => setActiveSection('lenses')}
+            aria-selected={isPreferences}
+            onClick={() => setActiveSection('preferences')}
             className={`px-3 py-1.5 rounded-xs font-label text-label-sm transition-colors duration-state-change whitespace-nowrap ${
-              !isChart
+              isPreferences
                 ? 'bg-walnut text-burnished-brass border border-burnished-brass/50'
                 : 'text-sand hover:text-parchment border border-transparent'
             }`}
           >
-            Lenses of Preference
+            Preferences
           </button>
           <button
             type="button"
             role="tab"
-            aria-selected={isChart}
-            aria-label="Watch Classes — Execution Chart"
-            onClick={() => setActiveSection('chart')}
+            aria-selected={isClasses}
+            onClick={() => setActiveSection('classes')}
             className={`px-3 py-1.5 rounded-xs font-label text-label-sm transition-colors duration-state-change whitespace-nowrap ${
-              isChart
+              isClasses
                 ? 'bg-walnut text-burnished-brass border border-burnished-brass/50'
                 : 'text-sand hover:text-parchment border border-transparent'
             }`}
           >
-            Watch Classes
+            Classes
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={isValue}
+            onClick={() => setActiveSection('value')}
+            className={`px-3 py-1.5 rounded-xs font-label text-label-sm transition-colors duration-state-change whitespace-nowrap ${
+              isValue
+                ? 'bg-walnut text-burnished-brass border border-burnished-brass/50'
+                : 'text-sand hover:text-parchment border border-transparent'
+            }`}
+          >
+            Value
           </button>
         </div>
       </header>
 
-      {isChart ? (
-        <WatchClassChart chartData={collecting?.watchClassChart} readOnly />
-      ) : (
+      {isClasses && (
+        <WatchClassChart
+          chartData={collecting?.watchClassChart}
+          readOnly
+          onInspectValue={handleInspectValue}
+        />
+      )}
+
+      {isValue && (
+        <WatchValueView
+          chartData={collecting?.watchClassChart}
+          highlightedWatchId={highlightedWatchId}
+          onSelectWatch={setHighlightedWatchId}
+          onJumpToClasses={() => setActiveSection('classes')}
+        />
+      )}
+
+      {isPreferences && (
         /* TWO-COLUMN INTERACTIVE SPLIT */
         <section
           aria-label="Lenses of Preference"
           className="flex-1 min-h-0 flex flex-col md:flex-row gap-gutter-xl items-stretch"
         >
-        {/* Left Column (~38%): Vertical Selector List */}
-        <div
-          role="tablist"
-          aria-label="Lenses of Preference"
-          className="w-full md:w-[38%] bg-espresso border-y border-outline-variant/60 divide-y divide-outline-variant/60 flex flex-col justify-between overflow-y-auto atelier-scroll"
-        >
-          {lenses.map((l, idx) => {
-            const active = idx === safeIdx;
-            return (
-              <button
-                key={l.id || idx}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => handleSelectLens(idx)}
-                className={`flex-1 text-left px-gutter-md py-gutter-sm border-l-2 flex flex-col justify-center gap-gutter-xs transition-colors duration-state-change ${
-                  active
-                    ? 'border-burnished-brass bg-walnut/40'
-                    : 'border-transparent hover:bg-walnut/20'
-                }`}
-              >
-                <span
-                  className={`font-mono text-mono-sm ${
-                    active ? 'text-parchment' : 'text-sand'
+          {/* Left Column (~38%): Vertical Selector List */}
+          <div
+            role="tablist"
+            aria-label="Lenses of Preference"
+            className="w-full md:w-[38%] bg-espresso border-y border-outline-variant/60 divide-y divide-outline-variant/60 flex flex-col justify-between overflow-y-auto atelier-scroll"
+          >
+            {lenses.map((l, idx) => {
+              const active = idx === safeIdx;
+              return (
+                <button
+                  key={l.id || idx}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => handleSelectLens(idx)}
+                  className={`flex-1 text-left px-gutter-md py-gutter-sm border-l-2 flex flex-col justify-center gap-gutter-xs transition-colors duration-state-change ${
+                    active
+                      ? 'border-burnished-brass bg-walnut/40'
+                      : 'border-transparent hover:bg-walnut/20'
                   }`}
                 >
-                  {l.title}
-                </span>
-                <span className="font-body text-body-sm text-sand">{l.shortDesc}</span>
-              </button>
-            );
-          })}
-        </div>
+                  <span
+                    className={`font-mono text-mono-sm ${
+                      active ? 'text-parchment' : 'text-sand'
+                    }`}
+                  >
+                    {l.title}
+                  </span>
+                  <span className="font-body text-body-sm text-sand">{l.shortDesc}</span>
+                </button>
+              );
+            })}
+          </div>
 
-        {/* Right Column (~62%): Refined Reading Card on Dark Walnut */}
-        {lens && (
-          <article
-            role="tabpanel"
-            className="w-full md:w-[62%] bg-walnut border-t border-burnished-brass/60 p-gutter-xl flex flex-col justify-between gap-gutter-lg overflow-y-auto atelier-scroll"
-          >
-            <div className="flex flex-col gap-gutter-md">
-              <div className="flex flex-col gap-gutter-xs">
-                <span className="font-mono text-mono-sm text-burnished-brass tracking-wider">
-                  {lens.eyebrow}
-                </span>
-                <h2 className="font-display text-headline-lg text-parchment">
-                  {lens.heading}
-                </h2>
-              </div>
-
-              <div className="border-t border-outline-variant/60" />
-
+          {/* Right Column (~62%): Refined Reading Card on Dark Walnut */}
+          {lens && (
+            <article
+              role="tabpanel"
+              className="w-full md:w-[62%] bg-walnut border-t border-burnished-brass/60 p-gutter-xl flex flex-col justify-between gap-gutter-lg overflow-y-auto atelier-scroll"
+            >
               <div className="flex flex-col gap-gutter-md">
-                <p className="font-body text-body-md text-parchment leading-relaxed">
-                  {lens.p1}
-                </p>
-                <p className="font-body text-body-md text-sand leading-relaxed">
-                  {lens.p2}
-                </p>
-              </div>
-            </div>
+                <div className="flex flex-col gap-gutter-xs">
+                  <span className="font-mono text-mono-sm text-burnished-brass tracking-wider">
+                    {lens.eyebrow}
+                  </span>
+                  <h2 className="font-display text-headline-lg text-parchment">
+                    {lens.heading}
+                  </h2>
+                </div>
 
-            {/* Subtle Horizontal Spectrum Bar */}
-            <div className="border-t border-outline-variant/60 pt-gutter-md flex flex-col gap-gutter-sm">
-              <div className="flex items-center justify-between gap-gutter-md">
-                <span className="font-mono text-mono-sm text-sand">{lens.poleLeft}</span>
-                <span className="font-mono text-mono-sm text-sand text-right">
-                  {lens.poleRight}
-                </span>
+                <div className="border-t border-outline-variant/60" />
+
+                <div className="flex flex-col gap-gutter-md">
+                  <p className="font-body text-body-md text-parchment leading-relaxed">
+                    {lens.p1}
+                  </p>
+                  <p className="font-body text-body-md text-sand leading-relaxed">
+                    {lens.p2}
+                  </p>
+                </div>
               </div>
 
-              <div
-                onClick={handleTrackClick}
-                className="relative h-6 flex items-center cursor-pointer"
-                title="Every point along this line is equally valid"
-              >
-                <div className="w-full h-px bg-outline/70" />
-                <span
-                  style={{ left: customDotPos || lens.dotPos || '50%' }}
-                  className="absolute -translate-x-1/2 w-3 h-3 rounded-full bg-burnished-brass ring-4 ring-walnut transition-all duration-state-change"
-                />
+              {/* Subtle Horizontal Spectrum Bar */}
+              <div className="border-t border-outline-variant/60 pt-gutter-md flex flex-col gap-gutter-sm">
+                <div className="flex items-center justify-between gap-gutter-md">
+                  <span className="font-mono text-mono-sm text-sand">{lens.poleLeft}</span>
+                  <span className="font-mono text-mono-sm text-sand text-right">
+                    {lens.poleRight}
+                  </span>
+                </div>
+
+                <div
+                  onClick={handleTrackClick}
+                  className="relative h-6 flex items-center cursor-pointer"
+                  title="Every point along this line is equally valid"
+                >
+                  <div className="w-full h-px bg-outline/70" />
+                  <span
+                    style={{ left: customDotPos || lens.dotPos || '50%' }}
+                    className="absolute -translate-x-1/2 w-3 h-3 rounded-full bg-burnished-brass ring-4 ring-walnut transition-all duration-state-change"
+                  />
+                </div>
               </div>
-            </div>
-          </article>
-        )}
-      </section>
+            </article>
+          )}
+        </section>
       )}
 
       {/* Quiet Bottom Action Strip */}
       <footer className="shrink-0 border-t border-outline-variant/60 pt-gutter-sm flex flex-wrap items-center justify-between gap-gutter-md">
-        {isChart ? (
-          <button
-            type="button"
-            onClick={() => setActiveSection('lenses')}
-            className="font-label text-label-sm text-sand hover:text-parchment transition-colors duration-state-change"
-          >
-            ← Lenses of Preference
-          </button>
-        ) : (
+        {isPreferences ? (
           <button
             type="button"
             onClick={() => onOpenStories?.()}
@@ -205,23 +245,47 @@ export const CollectingView = ({ collecting, onNavigate, onOpenStories }) => {
           >
             ← On Watches
           </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setActiveSection(isValue ? 'classes' : 'preferences')}
+            className="font-label text-label-sm text-sand hover:text-parchment transition-colors duration-state-change"
+          >
+            {isValue ? '← Classes' : '← Preferences'}
+          </button>
         )}
 
         <span className="font-body text-body-sm text-sand hidden sm:inline">
-          {isChart
+          {isClasses
             ? 'Structural class (Y) vs. overall execution & refinement (X)'
+            : isValue
+            ? 'Log-scale typical price vs. class score — click any badge or dot to compare'
             : 'Ready to test what catches your eye?'}
         </span>
 
         <div className="flex items-center gap-gutter-md">
-          {!isChart && (
+          {isPreferences && (
             <>
               <button
                 type="button"
-                onClick={() => setActiveSection('chart')}
+                onClick={() => setActiveSection('classes')}
                 className="font-label text-label-sm text-burnished-brass hover:text-brass-soft transition-colors duration-state-change"
               >
-                Watch Classes →
+                Classes →
+              </button>
+              <span className="text-outline-variant select-none" aria-hidden="true">
+                ·
+              </span>
+            </>
+          )}
+          {isClasses && (
+            <>
+              <button
+                type="button"
+                onClick={() => setActiveSection('value')}
+                className="font-label text-label-sm text-burnished-brass hover:text-brass-soft transition-colors duration-state-change"
+              >
+                Value Curve →
               </button>
               <span className="text-outline-variant select-none" aria-hidden="true">
                 ·

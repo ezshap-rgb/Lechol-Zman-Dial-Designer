@@ -478,6 +478,8 @@
           "name": "Tomi",
           "laneId": "alloy-mall-quartz",
           "score": 10,
+          "classScore": 1.0,
+          "typicalPrice": 20,
           "tags": [],
           "note": "Entry alloy / mall quartz anchor"
         },
@@ -486,6 +488,8 @@
           "name": "Addiesdive (Quartz)",
           "laneId": "ss-japanese-quartz",
           "score": 32,
+          "classScore": 3.2,
+          "typicalPrice": 55,
           "tags": ["diver"],
           "note": "Stainless steel Japanese quartz anchor"
         },
@@ -494,6 +498,8 @@
           "name": "San Martin",
           "laneId": "ss-japanese-mechanical",
           "score": 50,
+          "classScore": 5.0,
+          "typicalPrice": 220,
           "tags": ["diver"],
           "note": "High-value NH-series mechanical anchor"
         },
@@ -502,6 +508,8 @@
           "name": "Tudor",
           "laneId": "ss-swiss-mechanical",
           "score": 66,
+          "classScore": 6.6,
+          "typicalPrice": 4000,
           "tags": ["diver"],
           "note": "Industrial luxury Swiss mechanical anchor"
         },
@@ -510,6 +518,8 @@
           "name": "Rolex",
           "laneId": "ss-swiss-mechanical",
           "score": 78,
+          "classScore": 7.8,
+          "typicalPrice": 11000,
           "tags": ["sport"],
           "note": "Higher execution version of the same Swiss class as Tudor"
         },
@@ -518,6 +528,8 @@
           "name": "A. Lange & Söhne",
           "laneId": "haute-horology",
           "score": 95,
+          "classScore": 9.5,
+          "typicalPrice": 48000,
           "tags": ["dress"],
           "note": "Hand-finished complications & in-house movements"
         }

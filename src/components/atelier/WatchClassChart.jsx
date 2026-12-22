@@ -14,6 +14,11 @@ import {
   EXECUTION_ZONES,
   SUGGESTED_TAGS,
   clampScore,
+  clampClassScore,
+  sanitizePrice,
+  computeValueIndex,
+  getValueLabel,
+  formatUsd,
   getZoneForScore,
   classifyWatchPosition,
   getDefaultChartState,
@@ -44,6 +49,10 @@ const WatchEditorModal = ({ mode, initialWatch, lanes, onSave, onDelete, onClose
   const [name, setName] = useState(initialWatch?.name || '');
   const [laneId, setLaneId] = useState(initialWatch?.laneId || lanes[0]?.id || '');
   const [score, setScore] = useState(initialWatch?.score ?? 50);
+  const [classScore, setClassScore] = useState(
+    initialWatch?.classScore ?? clampClassScore((initialWatch?.score ?? 50) / 10)
+  );
+  const [typicalPrice, setTypicalPrice] = useState(initialWatch?.typicalPrice ?? 250);
   const [tagsText, setTagsText] = useState((initialWatch?.tags || []).join(', '));
   const [note, setNote] = useState(initialWatch?.note || '');
 
@@ -80,6 +89,11 @@ const WatchEditorModal = ({ mode, initialWatch, lanes, onSave, onDelete, onClose
 
   const selectedLane = lanes.find((l) => l.id === laneId) || lanes[0];
   const numericScore = clampScore(score);
+  const numericClassScore = clampClassScore(classScore);
+  const numericPrice = sanitizePrice(typicalPrice, 250);
+  const liveValueIndex = computeValueIndex(numericClassScore, numericPrice);
+  const liveValueLabel = getValueLabel(liveValueIndex);
+  const isHighValueLive = liveValueIndex >= 8.0;
   const zone = getZoneForScore(numericScore);
   const posStatus = classifyWatchPosition(numericScore, selectedLane);
   const statusInfo = STATUS_META[posStatus];
@@ -93,6 +107,8 @@ const WatchEditorModal = ({ mode, initialWatch, lanes, onSave, onDelete, onClose
       name: trimmedName,
       laneId: selectedLane?.id || lanes[0]?.id,
       score: numericScore,
+      classScore: numericClassScore,
+      typicalPrice: numericPrice,
       tags: parsedTags,
       note: note.trim(),
     });
@@ -186,7 +202,11 @@ const WatchEditorModal = ({ mode, initialWatch, lanes, onSave, onDelete, onClose
                 max={100}
                 step={1}
                 value={numericScore}
-                onChange={(e) => setScore(clampScore(e.target.value))}
+                onChange={(e) => {
+                  const next = clampScore(e.target.value);
+                  setScore(next);
+                  setClassScore(clampClassScore(next / 10));
+                }}
                 className="atelier-slider flex-1"
                 aria-label="Execution score slider"
               />
@@ -199,12 +219,84 @@ const WatchEditorModal = ({ mode, initialWatch, lanes, onSave, onDelete, onClose
                 value={score}
                 onChange={(e) => {
                   const val = e.target.value;
-                  if (val === '') setScore('');
-                  else setScore(clampScore(val));
+                  if (val === '') {
+                    setScore('');
+                  } else {
+                    const next = clampScore(val);
+                    setScore(next);
+                    setClassScore(clampClassScore(next / 10));
+                  }
                 }}
-                onBlur={() => setScore(clampScore(score))}
+                onBlur={() => {
+                  const next = clampScore(score);
+                  setScore(next);
+                  setClassScore(clampClassScore(next / 10));
+                }}
                 className="w-16 bg-espresso border border-outline-variant rounded-sm px-2 py-1 font-mono text-mono-sm text-parchment text-center focus:border-burnished-brass outline-none"
               />
+            </div>
+          </div>
+
+          <div className="p-2.5 rounded-sm bg-espresso/60 border border-outline-variant/70 flex flex-col gap-2">
+            <div className="grid grid-cols-2 gap-2.5">
+              <div>
+                <label htmlFor="wc-watch-class-score" className={labelCls}>
+                  Class Score (1.0–10.0)
+                </label>
+                <input
+                  id="wc-watch-class-score"
+                  type="number"
+                  min={1}
+                  max={10}
+                  step={0.1}
+                  value={classScore}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    if (val === '') {
+                      setClassScore('');
+                    } else {
+                      const nextCs = clampClassScore(val);
+                      setClassScore(val);
+                      setScore(clampScore(nextCs * 10));
+                    }
+                  }}
+                  onBlur={() => {
+                    const nextCs = clampClassScore(classScore);
+                    setClassScore(nextCs);
+                    setScore(clampScore(nextCs * 10));
+                  }}
+                  className={monoInputCls}
+                />
+              </div>
+              <div>
+                <label htmlFor="wc-watch-price" className={labelCls}>
+                  Typical Price (USD)
+                </label>
+                <input
+                  id="wc-watch-price"
+                  type="number"
+                  min={10}
+                  step={10}
+                  value={typicalPrice}
+                  onChange={(e) => setTypicalPrice(e.target.value)}
+                  onBlur={() => setTypicalPrice(sanitizePrice(typicalPrice, 250))}
+                  placeholder="e.g., 1200"
+                  className={monoInputCls}
+                />
+              </div>
+            </div>
+            <div
+              className={`px-2 py-1 rounded-xs border font-mono text-[10px] tracking-wider flex items-center justify-between gap-2 ${
+                isHighValueLive
+                  ? 'border-burnished-brass/60 bg-burnished-brass/10 text-burnished-brass'
+                  : 'border-outline-variant/70 bg-walnut/60 text-sand'
+              }`}
+            >
+              <span>
+                CLASS {numericClassScore.toFixed(1)} · {formatUsd(numericPrice)} · VAL{' '}
+                {liveValueIndex.toFixed(1)}
+              </span>
+              <span className="uppercase">{liveValueLabel}</span>
             </div>
           </div>
 
@@ -500,7 +592,12 @@ const CustomizeLanesModal = ({ lanes, onSave, onResetLanes, onClose }) => {
   );
 };
 
-export const WatchClassChart = ({ chartData = null, onChange = null, readOnly = false }) => {
+export const WatchClassChart = ({
+  chartData = null,
+  onChange = null,
+  readOnly = false,
+  onInspectValue = null,
+}) => {
   const isControlled = chartData !== null && chartData !== undefined;
   const [localState, setLocalState] = useState(() => loadChartState());
   const [searchQuery, setSearchQuery] = useState('');
@@ -662,7 +759,14 @@ export const WatchClassChart = ({ chartData = null, onChange = null, readOnly = 
       commitChartState((prev) => ({
         ...prev,
         watches: prev.watches.map((w) =>
-          w.id === current.watchId ? { ...w, laneId: current.laneId, score: current.score } : w
+          w.id === current.watchId
+            ? {
+                ...w,
+                laneId: current.laneId,
+                score: current.score,
+                classScore: clampClassScore(current.score / 10),
+              }
+            : w
         ),
       }));
       const lane = lanes.find((l) => l.id === current.laneId);
@@ -934,6 +1038,62 @@ export const WatchClassChart = ({ chartData = null, onChange = null, readOnly = 
           )}
         </div>
       </div>
+
+      {/* Restrained Value Index Badge Strip (jumps to Value tab when clicked) */}
+      {filteredWatches.length > 0 && (
+        <div
+          aria-label="Watch value index badges"
+          className="shrink-0 flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5"
+        >
+          {filteredWatches.map((w) => {
+            const valIdx = computeValueIndex(w.classScore, w.typicalPrice);
+            const valLabel = getValueLabel(valIdx);
+            const isHighValue = valIdx >= 8.0;
+            const isHighlighted = inspectedWatchId === w.id;
+            return (
+              <button
+                key={w.id}
+                type="button"
+                onMouseEnter={() => {
+                  if (!dragState) setHoveredWatchId(w.id);
+                }}
+                onMouseLeave={() => {
+                  setHoveredWatchId((cur) => (cur === w.id ? null : cur));
+                }}
+                onClick={() => {
+                  if (onInspectValue) onInspectValue(w.id);
+                  else if (!readOnly) setWatchModal({ mode: 'edit', watchId: w.id });
+                  else setSelectedWatchId((cur) => (cur === w.id ? null : w.id));
+                }}
+                title={
+                  onInspectValue
+                    ? `${valLabel} — click to view ${w.name} on the Value curve`
+                    : `${w.name} — ${valLabel}`
+                }
+                className={`shrink-0 px-2.5 py-1 rounded-sm border transition-colors duration-state-change flex items-center gap-2 ${
+                  isHighlighted
+                    ? 'bg-walnut border-burnished-brass text-parchment'
+                    : isHighValue
+                    ? 'bg-burnished-brass/10 border-burnished-brass/50 hover:border-burnished-brass text-parchment'
+                    : 'bg-espresso/85 border-outline-variant/70 hover:border-outline text-parchment/90'
+                }`}
+              >
+                <span className="font-label text-[11px] font-medium whitespace-nowrap">
+                  {w.name}
+                </span>
+                <span
+                  className={`font-mono text-[10px] tracking-wider whitespace-nowrap ${
+                    isHighValue ? 'text-burnished-brass' : 'text-sand'
+                  }`}
+                >
+                  CLASS {Number(w.classScore).toFixed(1)} · {formatUsd(w.typicalPrice)} · VAL{' '}
+                  {valIdx.toFixed(1)}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       {/* Main Single-Screen Chart Canvas */}
       <div className="flex-1 min-h-0 flex flex-col bg-walnut/85 border border-outline-variant/70 rounded-sm overflow-x-auto overflow-y-hidden atelier-scroll">
@@ -1243,9 +1403,12 @@ export const WatchClassChart = ({ chartData = null, onChange = null, readOnly = 
         const lane = lanes.find((l) => l.id === inspectedWatch.laneId);
         const status = classifyWatchPosition(inspectedWatch.score, lane);
         const zone = getZoneForScore(inspectedWatch.score);
+        const valIdx = computeValueIndex(inspectedWatch.classScore, inspectedWatch.typicalPrice);
+        const valLabel = getValueLabel(valIdx);
+        const isHighValue = valIdx >= 8.0;
         return (
           <div
-            className={`fixed bottom-12 right-6 z-[75] max-w-xs px-3.5 py-2.5 rounded-sm bg-espresso/95 border border-burnished-brass/60 shadow-xl flex flex-col gap-1 ${
+            className={`fixed bottom-12 right-6 z-[75] max-w-xs px-3.5 py-2.5 rounded-sm bg-espresso/95 border border-burnished-brass/60 shadow-xl flex flex-col gap-1.5 ${
               isPinnedInspect ? 'pointer-events-auto' : 'pointer-events-none'
             }`}
           >
@@ -1277,6 +1440,31 @@ export const WatchClassChart = ({ chartData = null, onChange = null, readOnly = 
                 {STATUS_META[status].label}
               </span>
             </div>
+            {onInspectValue ? (
+              <button
+                type="button"
+                onClick={() => onInspectValue(inspectedWatch.id)}
+                className={`pointer-events-auto self-start px-2 py-0.5 rounded-xs border font-mono text-[10px] tracking-wider transition-colors ${
+                  isHighValue
+                    ? 'border-burnished-brass/70 bg-burnished-brass/10 text-burnished-brass hover:bg-burnished-brass/20'
+                    : 'border-outline-variant bg-walnut/70 text-sand hover:text-parchment hover:border-burnished-brass/50'
+                }`}
+              >
+                CLASS {Number(inspectedWatch.classScore).toFixed(1)} · {formatUsd(inspectedWatch.typicalPrice)} · VAL{' '}
+                {valIdx.toFixed(1)} →
+              </button>
+            ) : (
+              <span
+                className={`self-start px-2 py-0.5 rounded-xs border font-mono text-[10px] tracking-wider ${
+                  isHighValue
+                    ? 'border-burnished-brass/70 bg-burnished-brass/10 text-burnished-brass'
+                    : 'border-outline-variant bg-walnut/70 text-sand'
+                }`}
+              >
+                CLASS {Number(inspectedWatch.classScore).toFixed(1)} · {formatUsd(inspectedWatch.typicalPrice)} · VAL{' '}
+                {valIdx.toFixed(1)} ({valLabel})
+              </span>
+            )}
             {inspectedWatch.note && (
               <p className="font-body text-[12px] text-sand/90 leading-snug">{inspectedWatch.note}</p>
             )}
