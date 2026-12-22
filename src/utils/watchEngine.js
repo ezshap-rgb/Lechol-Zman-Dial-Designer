@@ -13,17 +13,17 @@ export const RUBRIC_COMPONENTS = [
   },
   {
     key: 'caseFinishing',
-    label: 'Case Finishing',
-    weight: 0.20,
-    weightLabel: '20%',
+    label: 'Case Material',
+    weight: 0.25,
+    weightLabel: '25%',
     desc: 'Material authenticity, machining, brushing/polishing, bezel/crown, WR',
   },
   {
-    key: 'dialHands',
-    label: 'Dial & Hands',
-    weight: 0.15,
-    weightLabel: '15%',
-    desc: 'Printing, applied indices, alignment, lume, hand finishing',
+    key: 'crystal',
+    label: 'Crystal',
+    weight: 0.25,
+    weightLabel: '25%',
+    desc: 'Material, clarity, AR coating, distortion',
   },
   {
     key: 'assemblyQC',
@@ -33,25 +33,11 @@ export const RUBRIC_COMPONENTS = [
     desc: 'Alignment, regulation, consistency, warranty',
   },
   {
-    key: 'crystal',
-    label: 'Crystal',
-    weight: 0.10,
-    weightLabel: '10%',
-    desc: 'Material, clarity, AR coating, distortion',
-  },
-  {
     key: 'braceletClasp',
-    label: 'Bracelet / Clasp',
+    label: 'Bracelet Quality',
     weight: 0.10,
     weightLabel: '10%',
     desc: 'Solid links/end-links, articulation, clasp/micro-adjust',
-  },
-  {
-    key: 'innovation',
-    label: 'Innovation',
-    weight: 0.05,
-    weightLabel: '5%',
-    desc: 'Proprietary engineering (not brand prestige)',
   },
 ];
 
@@ -65,11 +51,9 @@ export const CLASS_META = {
     defaultRubric: {
       movement: 15,
       caseFinishing: 10,
-      dialHands: 20,
-      assemblyQC: 18,
       crystal: 15,
+      assemblyQC: 18,
       braceletClasp: 12,
-      innovation: 5,
     },
   },
   2: {
@@ -81,11 +65,9 @@ export const CLASS_META = {
     defaultRubric: {
       movement: 18,
       caseFinishing: 24,
-      dialHands: 22,
-      assemblyQC: 20,
       crystal: 30,
+      assemblyQC: 20,
       braceletClasp: 16,
-      innovation: 8,
     },
   },
   3: {
@@ -97,11 +79,9 @@ export const CLASS_META = {
     defaultRubric: {
       movement: 42,
       caseFinishing: 42,
-      dialHands: 40,
-      assemblyQC: 44,
       crystal: 45,
+      assemblyQC: 44,
       braceletClasp: 34,
-      innovation: 35,
     },
   },
   4: {
@@ -113,11 +93,9 @@ export const CLASS_META = {
     defaultRubric: {
       movement: 40,
       caseFinishing: 45,
-      dialHands: 44,
-      assemblyQC: 36,
       crystal: 55,
+      assemblyQC: 36,
       braceletClasp: 42,
-      innovation: 28,
     },
   },
   5: {
@@ -129,11 +107,9 @@ export const CLASS_META = {
     defaultRubric: {
       movement: 50,
       caseFinishing: 52,
-      dialHands: 50,
-      assemblyQC: 44,
       crystal: 58,
+      assemblyQC: 44,
       braceletClasp: 46,
-      innovation: 38,
     },
   },
   6: {
@@ -145,11 +121,9 @@ export const CLASS_META = {
     defaultRubric: {
       movement: 72,
       caseFinishing: 74,
-      dialHands: 72,
-      assemblyQC: 72,
       crystal: 78,
+      assemblyQC: 72,
       braceletClasp: 70,
-      innovation: 55,
     },
   },
   7: {
@@ -161,11 +135,9 @@ export const CLASS_META = {
     defaultRubric: {
       movement: 98,
       caseFinishing: 97,
-      dialHands: 98,
-      assemblyQC: 98,
       crystal: 92,
+      assemblyQC: 98,
       braceletClasp: 90,
-      innovation: 96,
     },
   },
 };
@@ -213,12 +185,10 @@ export function computeRubricExecutionScore(rubricScores) {
   if (!r) return 50;
   return Math.round(
     0.25 * r.movement +
-      0.20 * r.caseFinishing +
-      0.15 * r.dialHands +
+      0.25 * r.caseFinishing +
+      0.25 * r.crystal +
       0.15 * r.assemblyQC +
-      0.10 * r.crystal +
-      0.10 * r.braceletClasp +
-      0.05 * r.innovation
+      0.10 * r.braceletClasp
   );
 }
 
@@ -521,13 +491,12 @@ ${splitInstruction}
 7 = "Haute Horology" (Expected Execution: 90–100) — Hand-finished manufacture/independent horology.
 
 ### EXECUTION RUBRIC (Score each 0–100)
+Score pure physical & mechanical execution only — do NOT factor in brand prestige, resale value, design originality, or dial/hands aesthetics (dial & hands = 0%).
 - movement (25%): accuracy, architecture, finishing, power reserve, serviceability
-- caseFinishing (20%): material authenticity, machining, brushing/polishing, bezel/crown, WR
-- dialHands (15%): printing, applied indices, alignment, lume, hand finishing
+- caseFinishing (25%): case material authenticity, machining, brushing/polishing, bezel/crown, WR
+- crystal (25%): material, clarity, AR coating, distortion
 - assemblyQC (15%): alignment, regulation, consistency, warranty
-- crystal (10%): material, clarity, AR coating, distortion
-- braceletClasp (10%): solid links/end-links, articulation, clasp/micro-adjust
-- innovation (5%): proprietary engineering (not brand prestige)
+- braceletClasp (10%): bracelet quality, solid links/end-links, articulation, clasp/micro-adjust
 
 ### STRICT OUTPUT RULES
 1. Output ONLY a valid raw JSON array. No introductory text, no explanations, no trailing commas.
@@ -557,11 +526,9 @@ ${splitInstruction}
     "rubricScores": {
       "movement": 62,
       "caseFinishing": 65,
-      "dialHands": 68,
-      "assemblyQC": 55,
       "crystal": 65,
-      "braceletClasp": 50,
-      "innovation": 50
+      "assemblyQC": 55,
+      "braceletClasp": 50
     }
   }
 ]`;
@@ -620,11 +587,9 @@ export function parseExternalAIJson(rawText) {
     const rubric = {
       movement: Math.round(clampNum(r.movement, 0, 100)),
       caseFinishing: Math.round(clampNum(r.caseFinishing, 0, 100)),
-      dialHands: Math.round(clampNum(r.dialHands, 0, 100)),
-      assemblyQC: Math.round(clampNum(r.assemblyQC, 0, 100)),
       crystal: Math.round(clampNum(r.crystal, 0, 100)),
+      assemblyQC: Math.round(clampNum(r.assemblyQC, 0, 100)),
       braceletClasp: Math.round(clampNum(r.braceletClasp, 0, 100)),
-      innovation: Math.round(clampNum(r.innovation, 0, 100)),
     };
 
     const hasRubric = Boolean(item?.rubricScores && typeof item.rubricScores === 'object');

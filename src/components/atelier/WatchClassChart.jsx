@@ -549,6 +549,7 @@ const CustomizeLanesModal = ({ lanes, onSave, onResetLanes, onClose }) => {
         }
         return {
           id: item.id,
+          classId: item.classId || laneIdToClassId(item.id),
           name: item.name.trim() || `Class ${idx + 1}`,
           subtitle: item.subtitle.trim(),
           min,

@@ -16,6 +16,7 @@ import {
   enrichWatchesWithEngine,
   exportWatchesToCsv,
   clampNum,
+  laneIdToClassId,
   formatPriceCompact,
   formatPriceApprox,
 } from '../../utils/watchClassChartStore.js';
@@ -114,6 +115,8 @@ export const WatchValueView = ({
         if (!q) return true;
         return (
           w.brandLine.toLowerCase().includes(q) ||
+          (w.structuralClass || '').toLowerCase().includes(q) ||
+          (w.group || '').toLowerCase().includes(q) ||
           (w.comments || '').toLowerCase().includes(q) ||
           (w.brandOrigin || '').toLowerCase().includes(q) ||
           (w.movementsUsed || '').toLowerCase().includes(q) ||
@@ -406,11 +409,14 @@ export const WatchValueView = ({
                   className="bg-walnut/80 border border-outline-variant rounded-sm px-2 py-1 font-mono text-[10px] text-parchment focus:border-burnished-brass outline-none max-w-[150px]"
                 >
                   <option value="all">All Classes (1–7)</option>
-                  {[...baseState.lanes].reverse().map((l) => (
-                    <option key={l.id} value={l.classId}>
-                      C{l.classId} · {l.name}
-                    </option>
-                  ))}
+                  {[...baseState.lanes].reverse().map((l) => {
+                    const cid = l.classId || laneIdToClassId(l.id);
+                    return (
+                      <option key={l.id} value={String(cid)}>
+                        C{cid} · {l.name}
+                      </option>
+                    );
+                  })}
                 </select>
 
                 <div className="inline-flex bg-walnut/60 border border-outline-variant rounded-xs p-0.5 font-mono text-[9.5px]">

@@ -205,7 +205,12 @@ function sanitizeLane(raw, fallback, index) {
       ? raw.color.trim()
       : fallback?.color || '#C89B3C';
 
-  return { id, name, subtitle, min, max, outlierMax, outlierLabel, color };
+  const classId =
+    Number.isFinite(Number(raw.classId)) && Number(raw.classId) >= 1 && Number(raw.classId) <= 7
+      ? Math.round(Number(raw.classId))
+      : fallback?.classId || laneIdToClassId(id) || index + 1;
+
+  return { id, classId, name, subtitle, min, max, outlierMax, outlierLabel, color };
 }
 
 function sanitizeTags(rawTags) {
