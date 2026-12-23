@@ -4,7 +4,11 @@ import {
   getDefaultChartState,
   sanitizeChartState,
 } from './watchClassChartStore.js';
-import { DEFAULT_IMAGINE_CONTENT } from './imagineUtils.js';
+import {
+  DEFAULT_IMAGINE_CONTENT,
+  DEFAULT_AUDIO_CONTENT,
+  LEGACY_STAGE1_PROMPT,
+} from './imagineUtils.js';
 
 const DB_NAME = 'rb_atelier_cms_db';
 const DB_VERSION = 1;
@@ -74,6 +78,59 @@ export function setManagerSessionUnlocked(unlocked) {
 
 function deepClone(obj) {
   return JSON.parse(JSON.stringify(obj));
+}
+
+function sanitizeAudioContent(savedAudio, defaultAudio, legacyImagine) {
+  if (savedAudio && Array.isArray(savedAudio.playlists)) {
+    const playlists = savedAudio.playlists.map((pl, pIdx) => {
+      const tracks = Array.isArray(pl?.tracks)
+        ? pl.tracks
+            .filter((t) => t && typeof t === 'object')
+            .map((t, tIdx) => ({
+              id: typeof t.id === 'string' && t.id.trim() ? t.id : `trk-${pIdx}-${tIdx}`,
+              title: typeof t.title === 'string' && t.title.trim() ? t.title : 'Untitled Track',
+              artist: typeof t.artist === 'string' ? t.artist : '',
+              url: typeof t.url === 'string' ? t.url : '',
+            }))
+        : [];
+      return {
+        id: typeof pl?.id === 'string' && pl.id.trim() ? pl.id : `pl-${pIdx}`,
+        name: typeof pl?.name === 'string' && pl.name.trim() ? pl.name : 'Untitled Playlist',
+        description: typeof pl?.description === 'string' ? pl.description : '',
+        tracks,
+      };
+    });
+
+    const matchedPlaylist =
+      playlists.find((p) => p.id === savedAudio.activePlaylistId) || playlists[0] || null;
+    const activePlaylistId = matchedPlaylist ? matchedPlaylist.id : '';
+    const matchedTrack =
+      matchedPlaylist?.tracks.find((t) => t.id === savedAudio.activeTrackId) ||
+      matchedPlaylist?.tracks[0] ||
+      null;
+    const activeTrackId = matchedTrack ? matchedTrack.id : '';
+
+    return {
+      activePlaylistId,
+      activeTrackId,
+      playlists,
+    };
+  }
+
+  const base = deepClone(defaultAudio || DEFAULT_AUDIO_CONTENT);
+  if (!Array.isArray(base.playlists)) {
+    base.playlists = deepClone(DEFAULT_AUDIO_CONTENT.playlists);
+  }
+  const legacyUrl = typeof legacyImagine?.audioUrl === 'string' ? legacyImagine.audioUrl.trim() : '';
+  const defaultBachUrl = DEFAULT_AUDIO_CONTENT.playlists[0].tracks[0].url;
+  if (legacyUrl && legacyUrl !== defaultBachUrl && base.playlists[0]?.tracks?.[0]) {
+    base.playlists[0].tracks[0].url = legacyUrl;
+    base.playlists[0].tracks[0].title =
+      typeof legacyImagine?.audioTitle === 'string' && legacyImagine.audioTitle.trim()
+        ? legacyImagine.audioTitle.trim()
+        : 'Ambient Track';
+  }
+  return base;
 }
 
 function mergeWithDefaults(defaults, saved) {
@@ -182,18 +239,25 @@ function mergeWithDefaults(defaults, saved) {
           ? saved.onWatches.pillars
           : deepClone(defaults.onWatches.pillars),
     },
-    imagine: {
-      ...deepClone(defaults.imagine || DEFAULT_IMAGINE_CONTENT),
-      ...(saved.imagine || {}),
-      sparkCategories:
-        Array.isArray(saved.imagine?.sparkCategories) && saved.imagine.sparkCategories.length > 0
-          ? saved.imagine.sparkCategories
-          : deepClone((defaults.imagine || DEFAULT_IMAGINE_CONTENT).sparkCategories),
-      galleryItems:
-        Array.isArray(saved.imagine?.galleryItems) && saved.imagine.galleryItems.length > 0
-          ? saved.imagine.galleryItems
-          : deepClone((defaults.imagine || DEFAULT_IMAGINE_CONTENT).galleryItems),
-    },
+    imagine: (() => {
+      const merged = {
+        ...deepClone(defaults.imagine || DEFAULT_IMAGINE_CONTENT),
+        ...(saved.imagine || {}),
+        sparkCategories:
+          Array.isArray(saved.imagine?.sparkCategories) && saved.imagine.sparkCategories.length > 0
+            ? saved.imagine.sparkCategories
+            : deepClone((defaults.imagine || DEFAULT_IMAGINE_CONTENT).sparkCategories),
+        galleryItems:
+          Array.isArray(saved.imagine?.galleryItems) && saved.imagine.galleryItems.length > 0
+            ? saved.imagine.galleryItems
+            : deepClone((defaults.imagine || DEFAULT_IMAGINE_CONTENT).galleryItems),
+      };
+      if (merged.stage1Prompt === LEGACY_STAGE1_PROMPT) {
+        merged.stage1Prompt = (defaults.imagine || DEFAULT_IMAGINE_CONTENT).stage1Prompt;
+      }
+      return merged;
+    })(),
+    audio: sanitizeAudioContent(saved.audio, defaults.audio || DEFAULT_AUDIO_CONTENT, saved.imagine),
   };
 }
 
@@ -222,6 +286,7 @@ export function getDefaultSiteContent() {
       cloned.collecting.watchClassChart || getDefaultChartState()
     );
   }
+  cloned.audio = sanitizeAudioContent(cloned.audio, DEFAULT_AUDIO_CONTENT);
   return cloned;
 }
 

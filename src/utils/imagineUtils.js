@@ -20,9 +20,32 @@ Using these words and visual references as a quiet starting point, propose **3 d
 
 Keep the tone restrained, horologically grounded, and open to experimentation.`;
 
+export const LEGACY_STAGE1_PROMPT =
+  'Before a single line is drawn, pause. Let something worth carrying come to mind.';
+
+export const DEFAULT_AUDIO_CONTENT = {
+  activePlaylistId: 'pl-atelier-classics',
+  activeTrackId: 'trk-bach-cello-1',
+  playlists: [
+    {
+      id: 'pl-atelier-classics',
+      name: 'Atelier Classics',
+      description: 'Quiet classical & acoustic pieces for unhurried design.',
+      tracks: [
+        {
+          id: 'trk-bach-cello-1',
+          title: 'Bach — Cello Suite No. 1 (Prelude)',
+          artist: 'J.S. Bach',
+          url: 'https://upload.wikimedia.org/wikipedia/commons/4/49/Cello_Suite_no._1_in_G_major%2C_BWV_1007_-_I._Prelude.ogg',
+        },
+      ],
+    },
+  ],
+};
+
 export const DEFAULT_IMAGINE_CONTENT = {
   stage1Prompt:
-    'Before a single line is drawn, pause. Let something worth carrying come to mind.',
+    'Before a single line is drawn, pause. Let something worth carrying come to mind. Choose words which resonate.',
   stage2Prompt:
     "What does it look like when you don't explain it in words? Choose images that feel close.",
   audioTitle: 'Bach — Cello Suite No. 1 (Prelude)',

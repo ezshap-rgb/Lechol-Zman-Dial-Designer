@@ -11,6 +11,12 @@ import {
   Trash2,
   ShieldCheck,
   Check,
+  Music,
+  ListMusic,
+  Plus,
+  ArrowUp,
+  ArrowDown,
+  Upload,
 } from 'lucide-react';
 import { resolveAtelierImage, BESIMCHA_LOGO_SRC } from '../../data/atelierAssets.js';
 import { WatchClassChart } from './WatchClassChart.jsx';
@@ -31,7 +37,7 @@ import {
   clearGeminiConfig,
   testGeminiConnection,
 } from '../../utils/aiPartExtractor.js';
-import { DEFAULT_IMAGINE_CONTENT } from '../../utils/imagineUtils.js';
+import { DEFAULT_IMAGINE_CONTENT, DEFAULT_AUDIO_CONTENT } from '../../utils/imagineUtils.js';
 
 const CUSTOM_MODEL_VALUE = '__custom__';
 
@@ -46,6 +52,7 @@ const TABS = [
   { id: 'atelier', label: 'The Atelier' },
   { id: 'on-watches', label: 'On Watches' },
   { id: 'imagine', label: 'Imagine' },
+  { id: 'audio', label: 'Audio & Playlists' },
   { id: 'ai-api', label: 'AI & API Key' },
 ];
 
@@ -142,6 +149,7 @@ export const SiteManagerModal = ({
   const [imagineSubTab, setImagineSubTab] = useState('gallery'); // 'gallery' | 'words' | 'prompts'
   const [selectedSparkCatIdx, setSelectedSparkCatIdx] = useState(0);
   const [newSparkWord, setNewSparkWord] = useState('');
+  const [newSparkCat, setNewSparkCat] = useState({ heading: '', label: '', question: '' });
   const [newSparkImg, setNewSparkImg] = useState({
     title: '',
     label: '',
@@ -152,6 +160,18 @@ export const SiteManagerModal = ({
   });
   const [pasteTarget, setPasteTarget] = useState(null);
   const [notice, setNotice] = useState('');
+
+  // Audio & Playlists manager state
+  const [selectedPlaylistIdx, setSelectedPlaylistIdx] = useState(0);
+  const [newPlaylistName, setNewPlaylistName] = useState('');
+  const [newTrackForm, setNewTrackForm] = useState({
+    title: '',
+    artist: '',
+    url: '',
+    fileName: '',
+    fileSize: 0,
+  });
+  const audioFileInputRef = useRef(null);
 
   // Owner passcode lock state
   const [unlocked, setUnlocked] = useState(() => isManagerSessionUnlocked());
@@ -2325,7 +2345,7 @@ export const SiteManagerModal = ({
                     {[
                       { id: 'gallery', label: `Gallery Images (${gallery.length})` },
                       { id: 'words', label: `Spark Words (${sparkCats.length})` },
-                      { id: 'prompts', label: 'Prompts & Audio' },
+                      { id: 'prompts', label: 'Prompts & AI' },
                     ].map((st) => (
                       <button
                         key={st.id}
@@ -2541,126 +2561,288 @@ export const SiteManagerModal = ({
                 )}
 
                 {/* Sub-tab 2: Spark Words Constellations */}
-                {imagineSubTab === 'words' && (
-                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
-                    <div className="lg:col-span-4 flex flex-col gap-1.5">
-                      {sparkCats.map((cat, idx) => (
-                        <button
-                          key={cat.id || idx}
-                          type="button"
-                          onClick={() => setSelectedSparkCatIdx(idx)}
-                          className={`text-left px-3 py-2 rounded-sm border flex items-center justify-between ${
-                            idx === safeCatIdx
-                              ? 'bg-espresso border-burnished-brass text-parchment'
-                              : 'bg-espresso/50 border-outline-variant text-sand hover:text-parchment'
-                          }`}
-                        >
-                          <span className="font-mono text-[11px] tracking-wider">{cat.label}</span>
-                          <span className="font-mono text-[10px] text-burnished-brass">
-                            {(cat.words || []).length} words
-                          </span>
-                        </button>
-                      ))}
-                    </div>
+                {imagineSubTab === 'words' && (() => {
+                  const handleAddSparkCategory = (e) => {
+                    e.preventDefault();
+                    const heading = newSparkCat.heading.trim();
+                    const label = newSparkCat.label.trim();
+                    if (!heading && !label) {
+                      showNotice('Provide a heading or label for the new category.');
+                      return;
+                    }
+                    const nextCat = {
+                      id: `cat-${Date.now()}`,
+                      heading: heading || label,
+                      label: (label || heading).toUpperCase(),
+                      question: newSparkCat.question.trim(),
+                      words: [],
+                    };
+                    patch((d) => {
+                      ensureIm(d);
+                      d.imagine.sparkCategories.push(nextCat);
+                    });
+                    setSelectedSparkCatIdx(sparkCats.length);
+                    setNewSparkCat({ heading: '', label: '', question: '' });
+                    showNotice(`Added category "${nextCat.heading}".`);
+                  };
 
-                    {currentCat && (
-                      <div className="lg:col-span-8 p-gutter-md rounded-sm bg-espresso/60 border border-outline-variant flex flex-col gap-3">
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                          <div>
-                            <label className={labelCls}>Category Label</label>
-                            <input
-                              className={monoInputCls}
-                              value={currentCat.label || ''}
-                              onChange={(e) =>
-                                patch((d) => {
-                                  ensureIm(d);
-                                  d.imagine.sparkCategories[safeCatIdx].label = e.target.value;
-                                })
-                              }
-                            />
-                          </div>
-                          <div>
-                            <label className={labelCls}>Guiding Question</label>
-                            <input
-                              className={inputCls}
-                              value={currentCat.question || ''}
-                              onChange={(e) =>
-                                patch((d) => {
-                                  ensureIm(d);
-                                  d.imagine.sparkCategories[safeCatIdx].question = e.target.value;
-                                })
-                              }
-                            />
-                          </div>
-                          <div>
-                            <label className={labelCls}>Heading</label>
-                            <input
-                              className={inputCls}
-                              value={currentCat.heading || ''}
-                              onChange={(e) =>
-                                patch((d) => {
-                                  ensureIm(d);
-                                  d.imagine.sparkCategories[safeCatIdx].heading = e.target.value;
-                                })
-                              }
-                            />
-                          </div>
-                        </div>
+                  const handleMoveSparkCategory = (idx, dir) => {
+                    const targetIdx = idx + dir;
+                    if (targetIdx < 0 || targetIdx >= sparkCats.length) return;
+                    patch((d) => {
+                      ensureIm(d);
+                      const arr = d.imagine.sparkCategories;
+                      const [moved] = arr.splice(idx, 1);
+                      arr.splice(targetIdx, 0, moved);
+                    });
+                    setSelectedSparkCatIdx((prev) => {
+                      if (prev === idx) return targetIdx;
+                      if (prev === targetIdx) return idx;
+                      return prev;
+                    });
+                  };
 
-                        <div className="flex flex-wrap gap-1.5 pt-2 border-t border-outline-variant/50">
-                          {(currentCat.words || []).map((w, wIdx) => (
-                            <span
-                              key={`${w}-${wIdx}`}
-                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-walnut border border-outline-variant text-parchment font-label text-label-sm"
-                            >
-                              {w}
-                              <button
-                                type="button"
-                                aria-label={`Remove ${w}`}
-                                onClick={() =>
-                                  patch((d) => {
-                                    ensureIm(d);
-                                    d.imagine.sparkCategories[safeCatIdx].words.splice(wIdx, 1);
-                                  })
-                                }
-                                className="text-sand hover:text-red-300"
-                              >
-                                ×
-                              </button>
-                            </span>
-                          ))}
-                        </div>
+                  const handleDeleteSparkCategory = (idx) => {
+                    if (sparkCats.length <= 1) return;
+                    const target = sparkCats[idx];
+                    if (!target) return;
+                    const wordCount = (target.words || []).length;
+                    if (
+                      wordCount > 0 &&
+                      !window.confirm(
+                        `Delete category "${target.heading || target.label}" and its ${wordCount} word(s)?`
+                      )
+                    ) {
+                      return;
+                    }
+                    patch((d) => {
+                      ensureIm(d);
+                      d.imagine.sparkCategories.splice(idx, 1);
+                    });
+                    setSelectedSparkCatIdx((prev) =>
+                      Math.max(0, Math.min(prev, sparkCats.length - 2))
+                    );
+                    showNotice(`Deleted category "${target.heading || target.label}".`);
+                  };
 
+                  return (
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+                      <div className="lg:col-span-4 flex flex-col gap-3">
                         <form
-                          onSubmit={(e) => {
-                            e.preventDefault();
-                            const trimmed = newSparkWord.trim();
-                            if (!trimmed) return;
-                            patch((d) => {
-                              ensureIm(d);
-                              if (!Array.isArray(d.imagine.sparkCategories[safeCatIdx].words)) {
-                                d.imagine.sparkCategories[safeCatIdx].words = [];
-                              }
-                              d.imagine.sparkCategories[safeCatIdx].words.push(trimmed);
-                            });
-                            setNewSparkWord('');
-                          }}
-                          className="flex gap-2"
+                          onSubmit={handleAddSparkCategory}
+                          className="bg-espresso/60 border border-burnished-brass/40 rounded-sm p-2.5 flex flex-col gap-2"
                         >
+                          <span className="font-mono text-[10.5px] text-burnished-brass tracking-wider uppercase flex items-center gap-1.5">
+                            <Plus size={12} />
+                            Add Category
+                          </span>
                           <input
                             className={inputCls}
-                            placeholder="Add a new seed word or phrase…"
-                            value={newSparkWord}
-                            onChange={(e) => setNewSparkWord(e.target.value)}
+                            placeholder="Heading (e.g. Sacred Rhythms)"
+                            value={newSparkCat.heading}
+                            onChange={(e) =>
+                              setNewSparkCat((p) => ({ ...p, heading: e.target.value }))
+                            }
                           />
-                          <button type="submit" className={btnSmallCls}>
-                            + Add Word
+                          <input
+                            className={monoInputCls}
+                            placeholder="Label (e.g. TRADITIONS)"
+                            value={newSparkCat.label}
+                            onChange={(e) =>
+                              setNewSparkCat((p) => ({ ...p, label: e.target.value }))
+                            }
+                          />
+                          <input
+                            className={inputCls}
+                            placeholder="Guiding question (optional)"
+                            value={newSparkCat.question}
+                            onChange={(e) =>
+                              setNewSparkCat((p) => ({ ...p, question: e.target.value }))
+                            }
+                          />
+                          <button
+                            type="submit"
+                            className="w-full py-1.5 rounded-sm bg-burnished-brass text-on-burnished-brass hover:bg-brass-soft font-label text-label-sm inline-flex items-center justify-center gap-1 transition-colors"
+                          >
+                            <Plus size={13} />
+                            Add Category
                           </button>
                         </form>
+
+                        <div className="max-h-[44vh] overflow-y-auto atelier-scroll pr-1 flex flex-col gap-1.5">
+                          {sparkCats.map((cat, idx) => (
+                            <div
+                              key={cat.id || idx}
+                              className={`rounded-sm border px-2.5 py-2 flex items-center justify-between gap-2 transition-colors ${
+                                idx === safeCatIdx
+                                  ? 'bg-espresso border-burnished-brass text-parchment'
+                                  : 'bg-espresso/50 border-outline-variant text-sand hover:text-parchment'
+                              }`}
+                            >
+                              <button
+                                type="button"
+                                onClick={() => setSelectedSparkCatIdx(idx)}
+                                className="flex-1 min-w-0 text-left flex flex-col gap-0.5 cursor-pointer"
+                              >
+                                <span className="font-body text-body-sm font-medium truncate">
+                                  {cat.heading || cat.label}
+                                </span>
+                                <div className="flex items-center gap-2 min-w-0">
+                                  <span className="font-mono text-[10px] text-burnished-brass tracking-wider truncate">
+                                    {cat.label}
+                                  </span>
+                                  <span className="font-mono text-[10px] text-sand/75 shrink-0">
+                                    · {(cat.words || []).length} words
+                                  </span>
+                                </div>
+                              </button>
+
+                              <div className="flex items-center gap-0.5 shrink-0">
+                                <button
+                                  type="button"
+                                  onClick={() => handleMoveSparkCategory(idx, -1)}
+                                  disabled={idx === 0}
+                                  title="Move category up"
+                                  aria-label={`Move ${cat.heading || cat.label} up`}
+                                  className="p-1 rounded-sm border border-transparent hover:border-outline-variant text-sand/75 hover:text-parchment disabled:opacity-30 cursor-pointer"
+                                >
+                                  <ArrowUp size={12} />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleMoveSparkCategory(idx, 1)}
+                                  disabled={idx === sparkCats.length - 1}
+                                  title="Move category down"
+                                  aria-label={`Move ${cat.heading || cat.label} down`}
+                                  className="p-1 rounded-sm border border-transparent hover:border-outline-variant text-sand/75 hover:text-parchment disabled:opacity-30 cursor-pointer"
+                                >
+                                  <ArrowDown size={12} />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteSparkCategory(idx)}
+                                  disabled={sparkCats.length <= 1}
+                                  title={
+                                    sparkCats.length <= 1
+                                      ? 'Keep at least one category'
+                                      : `Delete ${cat.heading || cat.label}`
+                                  }
+                                  aria-label={`Delete ${cat.heading || cat.label}`}
+                                  className="p-1 rounded-sm border border-transparent hover:border-red-900/70 hover:bg-red-950/40 text-sand/75 hover:text-red-200 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+                                >
+                                  <Trash2 size={12} />
+                                </button>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
                       </div>
-                    )}
-                  </div>
-                )}
+
+                      {currentCat && (
+                        <div className="lg:col-span-8 p-gutter-md rounded-sm bg-espresso/60 border border-outline-variant flex flex-col gap-3 self-start">
+                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                            <div>
+                              <label className={labelCls}>Heading</label>
+                              <input
+                                className={inputCls}
+                                value={currentCat.heading || ''}
+                                onChange={(e) =>
+                                  patch((d) => {
+                                    ensureIm(d);
+                                    d.imagine.sparkCategories[safeCatIdx].heading = e.target.value;
+                                  })
+                                }
+                              />
+                            </div>
+                            <div>
+                              <label className={labelCls}>Category Label</label>
+                              <input
+                                className={monoInputCls}
+                                value={currentCat.label || ''}
+                                onChange={(e) =>
+                                  patch((d) => {
+                                    ensureIm(d);
+                                    d.imagine.sparkCategories[safeCatIdx].label = e.target.value;
+                                  })
+                                }
+                              />
+                            </div>
+                            <div>
+                              <label className={labelCls}>Guiding Question</label>
+                              <input
+                                className={inputCls}
+                                value={currentCat.question || ''}
+                                onChange={(e) =>
+                                  patch((d) => {
+                                    ensureIm(d);
+                                    d.imagine.sparkCategories[safeCatIdx].question = e.target.value;
+                                  })
+                                }
+                              />
+                            </div>
+                          </div>
+
+                          <div className="flex flex-wrap gap-1.5 pt-2 border-t border-outline-variant/50">
+                            {(currentCat.words || []).length === 0 ? (
+                              <span className="font-body text-body-sm text-sand/75 italic">
+                                No words in this category yet. Add one below.
+                              </span>
+                            ) : (
+                              (currentCat.words || []).map((w, wIdx) => (
+                                <span
+                                  key={`${w}-${wIdx}`}
+                                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-walnut border border-outline-variant text-parchment font-label text-label-sm"
+                                >
+                                  {w}
+                                  <button
+                                    type="button"
+                                    aria-label={`Remove ${w}`}
+                                    onClick={() =>
+                                      patch((d) => {
+                                        ensureIm(d);
+                                        d.imagine.sparkCategories[safeCatIdx].words.splice(wIdx, 1);
+                                      })
+                                    }
+                                    className="text-sand hover:text-red-300"
+                                  >
+                                    ×
+                                  </button>
+                                </span>
+                              ))
+                            )}
+                          </div>
+
+                          <form
+                            onSubmit={(e) => {
+                              e.preventDefault();
+                              const trimmed = newSparkWord.trim();
+                              if (!trimmed) return;
+                              patch((d) => {
+                                ensureIm(d);
+                                if (!Array.isArray(d.imagine.sparkCategories[safeCatIdx].words)) {
+                                  d.imagine.sparkCategories[safeCatIdx].words = [];
+                                }
+                                d.imagine.sparkCategories[safeCatIdx].words.push(trimmed);
+                              });
+                              setNewSparkWord('');
+                            }}
+                            className="flex gap-2"
+                          >
+                            <input
+                              className={inputCls}
+                              placeholder="Add a new seed word or phrase…"
+                              value={newSparkWord}
+                              onChange={(e) => setNewSparkWord(e.target.value)}
+                            />
+                            <button type="submit" className={btnSmallCls}>
+                              + Add Word
+                            </button>
+                          </form>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()}
 
                 {/* Sub-tab 3: Prompts & Audio */}
                 {imagineSubTab === 'prompts' && (
@@ -2694,31 +2876,21 @@ export const SiteManagerModal = ({
                           }
                         />
                       </div>
-                      <div>
-                        <label className={labelCls}>Ambient Audio Label</label>
-                        <input
-                          className={inputCls}
-                          value={im.audioTitle || ''}
-                          onChange={(e) =>
-                            patch((d) => {
-                              ensureIm(d);
-                              d.imagine.audioTitle = e.target.value;
-                            })
-                          }
-                        />
-                      </div>
-                      <div>
-                        <label className={labelCls}>Ambient Audio URL (.ogg / .mp3)</label>
-                        <input
-                          className={monoInputCls}
-                          value={im.audioUrl || ''}
-                          onChange={(e) =>
-                            patch((d) => {
-                              ensureIm(d);
-                              d.imagine.audioUrl = e.target.value;
-                            })
-                          }
-                        />
+                      <div className="p-3 rounded-sm bg-espresso/60 border border-outline-variant/70 flex flex-col gap-2">
+                        <span className="font-mono text-[10.5px] text-burnished-brass tracking-wider uppercase flex items-center gap-1.5">
+                          <ListMusic size={13} />
+                          Ambient Music &amp; Playlists
+                        </span>
+                        <p className="font-body text-body-sm text-sand leading-relaxed">
+                          Songs and playlists are now managed across the entire Atelier from the persistent header volume dropdown.
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => setActiveTab('audio')}
+                          className={`${btnSmallCls} self-start border-burnished-brass/60 text-burnished-brass hover:text-parchment`}
+                        >
+                          Manage Audio &amp; Playlists →
+                        </button>
                       </div>
                     </div>
 
@@ -2743,6 +2915,566 @@ export const SiteManagerModal = ({
                     </div>
                   </div>
                 )}
+              </div>
+            );
+          })()}
+
+          {/* TAB: AUDIO & PLAYLISTS */}
+          {activeTab === 'audio' && (() => {
+            const audioData = content.audio || DEFAULT_AUDIO_CONTENT;
+            const playlists = Array.isArray(audioData.playlists) ? audioData.playlists : [];
+            const safePlIdx = Math.min(selectedPlaylistIdx, Math.max(0, playlists.length - 1));
+            const currentPl = playlists[safePlIdx] || null;
+            const tracks = Array.isArray(currentPl?.tracks) ? currentPl.tracks : [];
+
+            const ensureAudio = (d) => {
+              if (!d.audio || typeof d.audio !== 'object') {
+                d.audio = JSON.parse(JSON.stringify(DEFAULT_AUDIO_CONTENT));
+              }
+              if (!Array.isArray(d.audio.playlists)) {
+                d.audio.playlists = JSON.parse(JSON.stringify(DEFAULT_AUDIO_CONTENT.playlists));
+              }
+            };
+
+            const handleAddPlaylist = (e) => {
+              e.preventDefault();
+              const trimmed = newPlaylistName.trim();
+              if (!trimmed) {
+                showNotice('Enter a playlist name first.');
+                return;
+              }
+              const nextPl = {
+                id: `pl-${Date.now()}`,
+                name: trimmed,
+                description: '',
+                tracks: [],
+              };
+              patch((d) => {
+                ensureAudio(d);
+                d.audio.playlists.push(nextPl);
+                if (!d.audio.activePlaylistId) {
+                  d.audio.activePlaylistId = nextPl.id;
+                  d.audio.activeTrackId = '';
+                }
+              });
+              setSelectedPlaylistIdx(playlists.length);
+              setNewPlaylistName('');
+              showNotice(`Created playlist "${trimmed}".`);
+            };
+
+            const handleDeletePlaylist = (idx) => {
+              const target = playlists[idx];
+              if (!target) return;
+              if (!window.confirm(`Delete playlist "${target.name}" and its ${target.tracks?.length || 0} song(s)?`)) {
+                return;
+              }
+              patch((d) => {
+                ensureAudio(d);
+                d.audio.playlists.splice(idx, 1);
+                if (d.audio.activePlaylistId === target.id) {
+                  const nextFirst = d.audio.playlists[0] || null;
+                  d.audio.activePlaylistId = nextFirst?.id || '';
+                  d.audio.activeTrackId = nextFirst?.tracks?.[0]?.id || '';
+                }
+              });
+              setSelectedPlaylistIdx((prev) => Math.max(0, Math.min(prev, playlists.length - 2)));
+              showNotice(`Deleted playlist "${target.name}".`);
+            };
+
+            const handleAudioFileUpload = (e) => {
+              const file = e.target.files?.[0];
+              if (!file) return;
+              const reader = new FileReader();
+              reader.onload = (ev) => {
+                const dataUrl = String(ev.target?.result || '');
+                const baseName = file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').trim();
+                setNewTrackForm((prev) => ({
+                  ...prev,
+                  title: prev.title.trim() ? prev.title : baseName || 'Uploaded Track',
+                  url: dataUrl,
+                  fileName: file.name,
+                  fileSize: file.size || 0,
+                }));
+                if (file.size > 8 * 1024 * 1024) {
+                  showNotice('Large audio file (>8 MB) — consider hosting via URL before exporting JSON.');
+                } else {
+                  showNotice(`Loaded "${file.name}" — click Add Song to save it.`);
+                }
+              };
+              reader.onerror = () => showNotice('Could not read audio file.');
+              reader.readAsDataURL(file);
+              e.target.value = '';
+            };
+
+            const handleAddTrack = (e) => {
+              e.preventDefault();
+              if (!currentPl) {
+                showNotice('Create or select a playlist first.');
+                return;
+              }
+              const title = newTrackForm.title.trim();
+              const url = newTrackForm.url.trim();
+              if (!title || !url) {
+                showNotice('Provide both a song title and an audio URL or uploaded file.');
+                return;
+              }
+              const nextTrack = {
+                id: `trk-${Date.now()}`,
+                title,
+                artist: newTrackForm.artist.trim(),
+                url,
+              };
+              patch((d) => {
+                ensureAudio(d);
+                const pl = d.audio.playlists[safePlIdx];
+                if (!pl) return;
+                if (!Array.isArray(pl.tracks)) pl.tracks = [];
+                pl.tracks.push(nextTrack);
+                if (!d.audio.activePlaylistId) {
+                  d.audio.activePlaylistId = pl.id;
+                  d.audio.activeTrackId = nextTrack.id;
+                } else if (d.audio.activePlaylistId === pl.id && !d.audio.activeTrackId) {
+                  d.audio.activeTrackId = nextTrack.id;
+                }
+              });
+              setNewTrackForm({ title: '', artist: '', url: '', fileName: '', fileSize: 0 });
+              showNotice(`Added "${title}" to "${currentPl.name}".`);
+            };
+
+            const handleMoveTrack = (tIdx, dir) => {
+              const targetIdx = tIdx + dir;
+              if (targetIdx < 0 || targetIdx >= tracks.length) return;
+              patch((d) => {
+                ensureAudio(d);
+                const arr = d.audio.playlists[safePlIdx]?.tracks;
+                if (!Array.isArray(arr)) return;
+                const [moved] = arr.splice(tIdx, 1);
+                arr.splice(targetIdx, 0, moved);
+              });
+            };
+
+            const handleDeleteTrack = (tIdx) => {
+              const target = tracks[tIdx];
+              if (!target) return;
+              patch((d) => {
+                ensureAudio(d);
+                const pl = d.audio.playlists[safePlIdx];
+                if (!pl || !Array.isArray(pl.tracks)) return;
+                pl.tracks.splice(tIdx, 1);
+                if (d.audio.activeTrackId === target.id) {
+                  d.audio.activeTrackId = pl.tracks[0]?.id || '';
+                }
+              });
+              showNotice(`Removed "${target.title}".`);
+            };
+
+            const formatDataUrlSize = (dataUrl) => {
+              if (!dataUrl || !dataUrl.startsWith('data:')) return '';
+              const base64Len = dataUrl.length - (dataUrl.indexOf(',') + 1);
+              const bytes = (base64Len * 3) / 4;
+              if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+              return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+            };
+
+            return (
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+                {/* Left Column: Playlists List & Create */}
+                <div className="lg:col-span-4 flex flex-col gap-3">
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-[11px] text-burnished-brass tracking-wider uppercase flex items-center gap-1.5">
+                      <ListMusic size={14} />
+                      Playlists ({playlists.length})
+                    </span>
+                  </div>
+
+                  <form onSubmit={handleAddPlaylist} className="flex gap-2">
+                    <input
+                      className={inputCls}
+                      placeholder="New playlist name..."
+                      value={newPlaylistName}
+                      onChange={(e) => setNewPlaylistName(e.target.value)}
+                    />
+                    <button
+                      type="submit"
+                      className="px-3 py-1.5 rounded-sm bg-burnished-brass text-on-burnished-brass hover:bg-brass-soft font-label text-label-sm inline-flex items-center gap-1 shrink-0 transition-colors"
+                    >
+                      <Plus size={13} />
+                      Add
+                    </button>
+                  </form>
+
+                  <div className="flex flex-col gap-1.5 max-h-[54vh] overflow-y-auto atelier-scroll pr-1">
+                    {playlists.map((pl, idx) => {
+                      const active = idx === safePlIdx;
+                      const isDefault = pl.id === audioData.activePlaylistId;
+                      return (
+                        <div
+                          key={pl.id || idx}
+                          className={`rounded-sm border px-3 py-2 flex items-center justify-between gap-2 transition-colors ${
+                            active
+                              ? 'bg-espresso border-burnished-brass text-parchment'
+                              : 'bg-espresso/50 border-outline-variant text-sand hover:text-parchment'
+                          }`}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => setSelectedPlaylistIdx(idx)}
+                            className="flex-1 min-w-0 text-left flex flex-col gap-0.5 cursor-pointer"
+                          >
+                            <div className="flex items-center gap-1.5 min-w-0">
+                              <span className="font-body text-body-sm font-medium truncate">
+                                {pl.name}
+                              </span>
+                              {isDefault && (
+                                <span className="font-mono text-[9px] px-1.5 py-0.5 rounded-xs border border-burnished-brass/50 bg-walnut text-burnished-brass tracking-wider uppercase shrink-0">
+                                  Default
+                                </span>
+                              )}
+                            </div>
+                            <span className="font-mono text-[10px] text-sand/75">
+                              {pl.tracks?.length || 0} {(pl.tracks?.length || 0) === 1 ? 'song' : 'songs'}
+                            </span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => handleDeletePlaylist(idx)}
+                            title={`Delete playlist ${pl.name}`}
+                            aria-label={`Delete playlist ${pl.name}`}
+                            className="p-1.5 rounded-sm border border-transparent hover:border-red-900/70 hover:bg-red-950/40 text-sand/70 hover:text-red-200 transition-colors shrink-0 cursor-pointer"
+                          >
+                            <Trash2 size={13} />
+                          </button>
+                        </div>
+                      );
+                    })}
+
+                    {playlists.length === 0 && (
+                      <div className="p-4 rounded-sm border border-outline-variant/60 bg-espresso/40 text-center font-body text-body-sm text-sand">
+                        No playlists yet. Create one above to start adding songs.
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Right Column: Selected Playlist Editor & Songs */}
+                <div className="lg:col-span-8 flex flex-col gap-4">
+                  {currentPl ? (
+                    <>
+                      {/* Playlist Metadata */}
+                      <div className="p-gutter-md rounded-sm bg-espresso/60 border border-outline-variant flex flex-col gap-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="font-mono text-[11px] text-burnished-brass tracking-wider uppercase">
+                            Editing Playlist
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              patch((d) => {
+                                ensureAudio(d);
+                                d.audio.activePlaylistId = currentPl.id;
+                                d.audio.activeTrackId = currentPl.tracks?.[0]?.id || '';
+                              });
+                              showNotice(`"${currentPl.name}" set as default playlist.`);
+                            }}
+                            disabled={audioData.activePlaylistId === currentPl.id}
+                            className={`${btnSmallCls} ${
+                              audioData.activePlaylistId === currentPl.id
+                                ? 'border-burnished-brass/60 text-burnished-brass cursor-default opacity-90'
+                                : ''
+                            }`}
+                          >
+                            {audioData.activePlaylistId === currentPl.id
+                              ? '✓ Default Playlist'
+                              : 'Set as Default Playlist'}
+                          </button>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                          <div>
+                            <label className={labelCls}>Playlist Name</label>
+                            <input
+                              className={inputCls}
+                              value={currentPl.name || ''}
+                              onChange={(e) =>
+                                patch((d) => {
+                                  ensureAudio(d);
+                                  if (d.audio.playlists[safePlIdx]) {
+                                    d.audio.playlists[safePlIdx].name = e.target.value;
+                                  }
+                                })
+                              }
+                            />
+                          </div>
+                          <div>
+                            <label className={labelCls}>Description</label>
+                            <input
+                              className={inputCls}
+                              placeholder="Optional quiet note about this playlist..."
+                              value={currentPl.description || ''}
+                              onChange={(e) =>
+                                patch((d) => {
+                                  ensureAudio(d);
+                                  if (d.audio.playlists[safePlIdx]) {
+                                    d.audio.playlists[safePlIdx].description = e.target.value;
+                                  }
+                                })
+                              }
+                            />
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Add Song Form */}
+                      <form
+                        onSubmit={handleAddTrack}
+                        className="p-gutter-md rounded-sm bg-espresso/60 border border-burnished-brass/40 flex flex-col gap-3"
+                      >
+                        <span className="font-mono text-[11px] text-burnished-brass tracking-wider uppercase flex items-center gap-1.5">
+                          <Music size={13} />
+                          + Add Song to &ldquo;{currentPl.name}&rdquo;
+                        </span>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                          <div>
+                            <label className={labelCls}>Song Title</label>
+                            <input
+                              className={inputCls}
+                              placeholder="e.g. Debussy — Clair de Lune"
+                              value={newTrackForm.title}
+                              onChange={(e) =>
+                                setNewTrackForm((p) => ({ ...p, title: e.target.value }))
+                              }
+                            />
+                          </div>
+                          <div>
+                            <label className={labelCls}>Artist / Composer</label>
+                            <input
+                              className={inputCls}
+                              placeholder="e.g. Claude Debussy"
+                              value={newTrackForm.artist}
+                              onChange={(e) =>
+                                setNewTrackForm((p) => ({ ...p, artist: e.target.value }))
+                              }
+                            />
+                          </div>
+                        </div>
+
+                        <div className="flex flex-col gap-1.5">
+                          <label className={labelCls}>Audio URL (.mp3 / .ogg / .wav / .m4a)</label>
+                          <div className="flex flex-wrap sm:flex-nowrap items-center gap-2">
+                            {newTrackForm.url.startsWith('data:') ? (
+                              <div className="flex-1 flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-sm bg-walnut border border-burnished-brass/50 font-mono text-[11px] text-burnished-brass">
+                                <span className="truncate">
+                                  Uploaded: {newTrackForm.fileName || 'local audio'}{' '}
+                                  {newTrackForm.fileSize > 0
+                                    ? `(${(newTrackForm.fileSize / (1024 * 1024)).toFixed(2)} MB)`
+                                    : ''}
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setNewTrackForm((p) => ({
+                                      ...p,
+                                      url: '',
+                                      fileName: '',
+                                      fileSize: 0,
+                                    }))
+                                  }
+                                  className="text-sand hover:text-parchment underline shrink-0"
+                                >
+                                  Clear
+                                </button>
+                              </div>
+                            ) : (
+                              <input
+                                className={monoInputCls}
+                                placeholder="https://..."
+                                value={newTrackForm.url}
+                                onChange={(e) =>
+                                  setNewTrackForm((p) => ({ ...p, url: e.target.value }))
+                                }
+                              />
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => audioFileInputRef.current?.click()}
+                              className={`${btnSmallCls} inline-flex items-center gap-1.5 py-1.5 shrink-0`}
+                            >
+                              <Upload size={13} />
+                              Upload File
+                            </button>
+                            <input
+                              ref={audioFileInputRef}
+                              type="file"
+                              accept="audio/*"
+                              className="hidden"
+                              onChange={handleAudioFileUpload}
+                            />
+                          </div>
+                          {newTrackForm.fileSize > 8 * 1024 * 1024 && (
+                            <p className="font-mono text-[10.5px] text-amber-300">
+                              Warning: This file is over 8 MB. Embedding large audio in local storage or atelierContent.json can slow down loading; an external URL is recommended.
+                            </p>
+                          )}
+                        </div>
+
+                        <button
+                          type="submit"
+                          className="self-start px-4 py-1.5 rounded-sm bg-burnished-brass text-on-burnished-brass hover:bg-brass-soft font-label text-label-sm inline-flex items-center gap-1.5 transition-colors"
+                        >
+                          <Plus size={14} />
+                          Add Song to Playlist
+                        </button>
+                      </form>
+
+                      {/* Songs List */}
+                      <div className="flex flex-col gap-2">
+                        <span className={labelCls}>
+                          Songs in Playlist ({tracks.length})
+                        </span>
+                        {tracks.length === 0 ? (
+                          <div className="p-4 rounded-sm border border-outline-variant/60 bg-espresso/40 text-center font-body text-body-sm text-sand">
+                            No songs in this playlist yet. Add one above.
+                          </div>
+                        ) : (
+                          <div className="flex flex-col gap-2 max-h-[40vh] overflow-y-auto atelier-scroll pr-1">
+                            {tracks.map((track, tIdx) => {
+                              const isUploaded = Boolean(track.url?.startsWith('data:'));
+                              const isDefaultTrack =
+                                audioData.activePlaylistId === currentPl.id &&
+                                audioData.activeTrackId === track.id;
+                              return (
+                                <div
+                                  key={track.id || tIdx}
+                                  className="p-2.5 rounded-sm bg-espresso/60 border border-outline-variant flex flex-col gap-2"
+                                >
+                                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                    <input
+                                      className={inputCls}
+                                      placeholder="Song title"
+                                      value={track.title || ''}
+                                      onChange={(e) =>
+                                        patch((d) => {
+                                          ensureAudio(d);
+                                          const trk = d.audio.playlists[safePlIdx]?.tracks?.[tIdx];
+                                          if (trk) trk.title = e.target.value;
+                                        })
+                                      }
+                                    />
+                                    <input
+                                      className={inputCls}
+                                      placeholder="Artist / composer"
+                                      value={track.artist || ''}
+                                      onChange={(e) =>
+                                        patch((d) => {
+                                          ensureAudio(d);
+                                          const trk = d.audio.playlists[safePlIdx]?.tracks?.[tIdx];
+                                          if (trk) trk.artist = e.target.value;
+                                        })
+                                      }
+                                    />
+                                  </div>
+
+                                  <div className="flex flex-wrap sm:flex-nowrap items-center gap-2">
+                                    {isUploaded ? (
+                                      <div className="flex-1 flex items-center justify-between gap-2 px-2.5 py-1 rounded-sm bg-walnut border border-outline-variant/70 font-mono text-[11px] text-sand">
+                                        <span>
+                                          Uploaded local audio ({formatDataUrlSize(track.url)})
+                                        </span>
+                                        <button
+                                          type="button"
+                                          onClick={() =>
+                                            patch((d) => {
+                                              ensureAudio(d);
+                                              const trk = d.audio.playlists[safePlIdx]?.tracks?.[tIdx];
+                                              if (trk) trk.url = '';
+                                            })
+                                          }
+                                          className="text-burnished-brass hover:text-brass-soft underline shrink-0"
+                                        >
+                                          Switch to URL
+                                        </button>
+                                      </div>
+                                    ) : (
+                                      <input
+                                        className={`${monoInputCls} text-[11px]`}
+                                        placeholder="https://..."
+                                        value={track.url || ''}
+                                        onChange={(e) =>
+                                          patch((d) => {
+                                            ensureAudio(d);
+                                            const trk = d.audio.playlists[safePlIdx]?.tracks?.[tIdx];
+                                            if (trk) trk.url = e.target.value;
+                                          })
+                                        }
+                                      />
+                                    )}
+
+                                    <div className="flex items-center gap-1 shrink-0">
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          patch((d) => {
+                                            ensureAudio(d);
+                                            d.audio.activePlaylistId = currentPl.id;
+                                            d.audio.activeTrackId = track.id;
+                                          });
+                                          showNotice(`"${track.title}" set as default starting track.`);
+                                        }}
+                                        title={isDefaultTrack ? 'Default starting track' : 'Set as default starting track'}
+                                        className={`px-2 py-1 rounded-sm border font-mono text-[10px] transition-colors cursor-pointer ${
+                                          isDefaultTrack
+                                            ? 'border-burnished-brass/60 bg-walnut text-burnished-brass'
+                                            : 'border-outline-variant bg-espresso text-sand hover:text-parchment hover:border-burnished-brass'
+                                        }`}
+                                      >
+                                        {isDefaultTrack ? 'Default' : 'Set Default'}
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => handleMoveTrack(tIdx, -1)}
+                                        disabled={tIdx === 0}
+                                        title="Move up"
+                                        aria-label="Move song up"
+                                        className="p-1.5 rounded-sm border border-outline-variant bg-espresso text-sand hover:text-parchment hover:border-burnished-brass disabled:opacity-30 cursor-pointer"
+                                      >
+                                        <ArrowUp size={12} />
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => handleMoveTrack(tIdx, 1)}
+                                        disabled={tIdx === tracks.length - 1}
+                                        title="Move down"
+                                        aria-label="Move song down"
+                                        className="p-1.5 rounded-sm border border-outline-variant bg-espresso text-sand hover:text-parchment hover:border-burnished-brass disabled:opacity-30 cursor-pointer"
+                                      >
+                                        <ArrowDown size={12} />
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => handleDeleteTrack(tIdx)}
+                                        title="Delete song"
+                                        aria-label={`Delete ${track.title}`}
+                                        className="p-1.5 rounded-sm border border-red-900/70 bg-red-950/40 text-red-200 hover:bg-red-900/50 cursor-pointer"
+                                      >
+                                        <Trash2 size={12} />
+                                      </button>
+                                    </div>
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    </>
+                  ) : (
+                    <div className="p-6 rounded-sm border border-outline-variant/60 bg-espresso/40 text-center font-body text-body-sm text-sand">
+                      Create a playlist on the left to add and organize ambient songs.
+                    </div>
+                  )}
+                </div>
               </div>
             );
           })()}

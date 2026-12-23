@@ -187,7 +187,7 @@ export const CanvasEditor = ({
         className="relative z-10 flex items-center justify-center transition-transform duration-state-change"
         style={{ transform: `scale(${stageZoom / 100})` }}
       >
-        <div className="relative w-[320px] h-[320px] sm:w-[430px] sm:h-[430px] xl:w-[510px] xl:h-[510px] rounded-md border border-outline-variant/60 bg-espresso/55 backdrop-blur-[2px] flex items-center justify-center p-4 sm:p-6">
+        <div className="relative w-[320px] h-[320px] sm:w-[430px] sm:h-[430px] xl:w-[510px] xl:h-[510px] bg-transparent flex items-center justify-center p-4 sm:p-6">
           <canvas
             ref={canvasRef}
             width={500}

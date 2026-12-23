@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { Check, Volume2, VolumeX } from 'lucide-react';
+import { Check, Sparkles, RotateCcw } from 'lucide-react';
 import { resolveAtelierImage } from '../../data/atelierAssets.js';
 import { DEFAULT_IMAGINE_CONTENT } from '../../utils/imagineUtils.js';
 import { ImagineExportModal } from './ImagineExportModal.jsx';
@@ -10,7 +10,6 @@ export const ImagineView = ({
   imagine,
   seed,
   onChangeSeed,
-  audio,
   onBringToDialStudio,
 }) => {
   const data = imagine || DEFAULT_IMAGINE_CONTENT;
@@ -21,6 +20,7 @@ export const ImagineView = ({
   const [visibleCount, setVisibleCount] = useState(BATCH_SIZE);
   const [exportOpen, setExportOpen] = useState(false);
 
+  const sparkScrollRef = useRef(null);
   const galleryScrollRef = useRef(null);
   const sentinelRef = useRef(null);
 
@@ -45,6 +45,9 @@ export const ImagineView = ({
 
   useEffect(() => {
     setVisibleCount(BATCH_SIZE);
+    if (sparkScrollRef.current) {
+      sparkScrollRef.current.scrollTop = 0;
+    }
     if (galleryScrollRef.current) {
       galleryScrollRef.current.scrollTop = 0;
     }
@@ -148,61 +151,67 @@ export const ImagineView = ({
 
       {/* MAIN CREATIVE WORKSPACE */}
       {stage === 1 ? (
-        <main className="flex-1 min-h-0 flex flex-col max-w-7xl w-full mx-auto px-gutter-lg md:px-page-margin py-gutter-lg gap-gutter-lg overflow-hidden">
+        <main className="flex-1 min-h-0 flex flex-col max-w-7xl w-full mx-auto px-gutter-lg md:px-page-margin pt-gutter-lg gap-gutter-md overflow-hidden">
           <div className="shrink-0 flex flex-col items-center text-center gap-gutter-xs">
             <span className="font-mono text-mono-sm text-burnished-brass tracking-[0.2em] uppercase">
               Imagine · Stage I of II
             </span>
-            <h1 className="font-headline italic text-headline-lg-mobile md:text-headline-lg text-parchment text-balance max-w-2xl leading-snug">
+            <h1 className="font-headline italic text-headline-lg-mobile md:text-headline-lg text-parchment text-balance max-w-3xl leading-snug">
               {data.stage1Prompt || DEFAULT_IMAGINE_CONTENT.stage1Prompt}
             </h1>
           </div>
 
-          <section
-            aria-label="Seed word constellations"
-            className="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-3 md:grid-rows-2 gap-x-gutter-xl gap-y-gutter-lg items-stretch overflow-y-auto md:overflow-hidden atelier-scroll pr-1"
+          <div
+            ref={sparkScrollRef}
+            data-testid="imagine-spark-scroll"
+            className="flex-1 min-h-0 overflow-y-auto atelier-scroll pr-2"
           >
-            {sparkCategories.map((cat) => (
-              <article
-                key={cat.id}
-                className="border-t border-outline-variant/70 pt-gutter-md flex flex-col gap-gutter-sm min-w-0"
-              >
-                <div className="flex flex-col gap-0.5">
-                  <div className="flex items-baseline justify-between gap-gutter-sm">
-                    <span className="font-mono text-mono-sm text-burnished-brass tracking-widest uppercase">
-                      {cat.label}
-                    </span>
-                    <span className="font-headline italic text-body-md text-sand truncate">
-                      {cat.question}
-                    </span>
+            <section
+              aria-label="Seed word constellations"
+              className="grid grid-cols-1 md:grid-cols-3 gap-x-gutter-xl gap-y-gutter-lg items-start pb-gutter-lg"
+            >
+              {sparkCategories.map((cat) => (
+                <article
+                  key={cat.id}
+                  className="border-t border-outline-variant/70 pt-gutter-md flex flex-col gap-gutter-sm min-w-0"
+                >
+                  <div className="flex flex-col gap-0.5">
+                    <h2 className="font-headline text-title-md text-parchment">
+                      {cat.heading}
+                    </h2>
+                    <div className="flex items-baseline justify-between gap-gutter-sm">
+                      <span className="font-mono text-mono-sm text-burnished-brass tracking-widest uppercase">
+                        {cat.label}
+                      </span>
+                      <span className="font-headline italic text-body-md text-sand truncate">
+                        {cat.question}
+                      </span>
+                    </div>
                   </div>
-                  <h2 className="font-headline text-title-md text-parchment">
-                    {cat.heading}
-                  </h2>
-                </div>
-                <div className="flex flex-wrap gap-gutter-sm pt-gutter-xs">
-                  {(cat.words || []).map((word) => {
-                    const active = selectedWords.includes(word);
-                    return (
-                      <button
-                        key={word}
-                        type="button"
-                        aria-pressed={active}
-                        onClick={() => toggleWord(word)}
-                        className={`px-gutter-sm py-gutter-xs rounded-sm border transition-colors duration-state-change cursor-pointer font-label text-label-sm ${
-                          active
-                            ? 'border-burnished-brass bg-walnut/85 text-parchment'
-                            : 'border-outline-variant/70 text-sand hover:text-parchment hover:border-outline'
-                        }`}
-                      >
-                        {word}
-                      </button>
-                    );
-                  })}
-                </div>
-              </article>
-            ))}
-          </section>
+                  <div className="flex flex-wrap gap-gutter-sm pt-gutter-xs">
+                    {(cat.words || []).map((word) => {
+                      const active = selectedWords.includes(word);
+                      return (
+                        <button
+                          key={word}
+                          type="button"
+                          aria-pressed={active}
+                          onClick={() => toggleWord(word)}
+                          className={`px-gutter-sm py-gutter-xs rounded-sm border transition-colors duration-state-change cursor-pointer font-label text-label-sm ${
+                            active
+                              ? 'border-burnished-brass bg-walnut/85 text-parchment'
+                              : 'border-outline-variant/70 text-sand hover:text-parchment hover:border-outline'
+                          }`}
+                        >
+                          {word}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </article>
+              ))}
+            </section>
+          </div>
         </main>
       ) : (
         <main className="flex-1 min-h-0 flex flex-col max-w-7xl w-full mx-auto px-gutter-lg md:px-page-margin pt-gutter-md gap-gutter-sm overflow-hidden">
@@ -324,72 +333,38 @@ export const ImagineView = ({
       )}
 
       {/* ANCHORED BOTTOM DOCK */}
-      <footer className="shrink-0 h-14 bg-espresso border-t border-outline-variant/60">
-        <div className="max-w-7xl mx-auto px-gutter-md md:px-page-margin h-full flex items-center justify-between gap-gutter-sm md:gap-gutter-md">
-          {/* Left: Persistent Ambient Classical Music Control */}
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => audio?.togglePlay?.()}
-              aria-pressed={Boolean(audio?.isPlaying)}
-              aria-label="Toggle ambient music"
-              className="inline-flex items-center gap-1.5 text-sand hover:text-parchment transition-colors duration-state-change cursor-pointer"
-              title={
-                audio?.usingFallback
-                  ? 'Playing quiet synthesized Prelude (remote audio unavailable)'
-                  : 'Play / Pause Bach — Cello Suite No. 1 (Prelude)'
-              }
-            >
-              {audio?.isPlaying ? (
-                <Volume2 size={14} className="text-burnished-brass shrink-0" />
-              ) : (
-                <VolumeX size={14} className="text-burnished-brass/80 shrink-0" />
-              )}
-              <span className="font-label text-[12px] whitespace-nowrap hidden xl:inline">
-                ♪ {data.audioTitle || 'Bach — Cello Suite No. 1'}
+      <footer className="shrink-0 min-h-[64px] py-2 bg-walnut/95 border-t border-burnished-brass/35 shadow-[0_-8px_24px_rgba(0,0,0,0.35)]">
+        <div className="max-w-7xl mx-auto px-gutter-md md:px-page-margin h-full flex flex-wrap sm:flex-nowrap items-center justify-between gap-gutter-sm md:gap-gutter-md">
+          {/* Left / Primary: Prominent Ideas Basket */}
+          <div className="flex items-center gap-2 sm:gap-2.5 px-3 py-1.5 rounded bg-espresso/95 border border-burnished-brass/60 ring-1 ring-burnished-brass/20 shadow-md min-w-0 flex-1 max-w-2xl">
+            <div className="flex items-center gap-1.5 shrink-0 pr-2 border-r border-outline-variant/70">
+              <Sparkles size={14} className="text-burnished-brass shrink-0" />
+              <span className="font-mono text-[10.5px] tracking-[0.14em] uppercase text-burnished-brass font-medium whitespace-nowrap">
+                Ideas Basket
               </span>
-              <span className="font-label text-[12px] whitespace-nowrap xl:hidden hidden sm:inline">
-                ♪ Bach Suite
+              <span className="font-mono text-[10px] px-1.5 py-0.5 rounded-full bg-burnished-brass/20 border border-burnished-brass/50 text-parchment leading-none">
+                {selectedWords.length + selectedImages.length}
               </span>
-              <span
-                className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                  audio?.isPlaying ? 'bg-burnished-brass animate-pulse' : 'bg-outline'
-                }`}
-                aria-hidden="true"
-              />
-            </button>
-            <input
-              type="range"
-              min={0}
-              max={1}
-              step={0.05}
-              value={audio?.volume ?? 0.35}
-              onChange={(e) => audio?.setVolume?.(parseFloat(e.target.value))}
-              aria-label="Ambient volume"
-              className="hidden xl:block w-14 atelier-slider"
-            />
-          </div>
+            </div>
 
-          {/* Center: Collected Seed Breadcrumb Strip (Words + Image Thumbnails) */}
-          <div className="hidden lg:flex items-center gap-2 font-mono text-[11px] text-sand min-w-0 max-w-[44%]">
             <button
               type="button"
               onClick={() => setStage(1)}
-              className="px-2 py-1 rounded-sm bg-walnut border border-outline-variant/60 hover:border-burnished-brass/60 text-parchment truncate max-w-[220px] transition-colors"
+              className="px-2.5 py-1 rounded-sm bg-walnut border border-burnished-brass/35 hover:border-burnished-brass text-[12px] font-mono text-parchment truncate max-w-[180px] sm:max-w-[230px] transition-colors cursor-pointer"
               title={selectedWords.join(' · ') || 'Choose Spark words'}
             >
               Words:{' '}
               <span className="text-burnished-brass">
-                {selectedWords.length > 0 ? selectedWords.join(' · ') : '—'}
+                {selectedWords.length > 0 ? selectedWords.join(' · ') : 'Pick words'}
               </span>
             </button>
 
-            <span className="text-outline shrink-0" aria-hidden="true">+</span>
+            <span className="hidden md:inline text-outline shrink-0" aria-hidden="true">+</span>
 
             <button
               type="button"
               onClick={() => setStage(2)}
-              className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-sm bg-walnut border border-outline-variant/60 hover:border-burnished-brass/60 text-parchment transition-colors shrink-0"
+              className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-sm bg-walnut border border-burnished-brass/35 hover:border-burnished-brass text-[12px] font-mono text-parchment transition-colors shrink-0 cursor-pointer"
               title={selectedImages.map((i) => i.title).join(', ') || 'Choose reference images'}
             >
               <span>Images:</span>
@@ -400,7 +375,7 @@ export const ImagineView = ({
                       key={img.id}
                       src={resolveAtelierImage(img.imageUrl)}
                       alt={img.label || img.title}
-                      className="w-5 h-5 rounded-xs object-cover border border-burnished-brass/60"
+                      className="w-6 h-6 rounded-xs object-cover border border-burnished-brass/70"
                     />
                   ))}
                   {selectedImages.length > 3 && (
@@ -408,8 +383,20 @@ export const ImagineView = ({
                   )}
                 </span>
               ) : (
-                <span className="text-sand/70">—</span>
+                <span className="text-sand/80">Pick images</span>
               )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onChangeSeed?.({ words: [], imageIds: [], note: '' })}
+              disabled={selectedWords.length === 0 && selectedImageIds.length === 0 && !note}
+              title="Clear Ideas Basket & start fresh"
+              aria-label="Refresh ideas basket"
+              className="ml-auto inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm border border-outline-variant bg-walnut/80 text-sand hover:text-parchment hover:border-burnished-brass disabled:opacity-35 disabled:cursor-not-allowed font-label text-label-sm whitespace-nowrap transition-colors shrink-0 cursor-pointer"
+            >
+              <RotateCcw size={13} />
+              <span className="hidden sm:inline">Refresh</span>
             </button>
           </div>
 

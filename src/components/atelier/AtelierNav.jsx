@@ -1,5 +1,6 @@
 import React from 'react';
 import { BESIMCHA_LOGO_SRC } from '../../data/atelierAssets.js';
+import { HeaderAudioControl } from './HeaderAudioControl.jsx';
 
 const STORY_ITEMS = [
   { id: 'atelier', label: 'The Atelier' },
@@ -114,6 +115,7 @@ export const AtelierNav = ({
   onNavigate,
   onOpenStories,
   onOpenSiteManager,
+  ambientAudio = null,
 }) => {
   const isStudioFullWidth =
     activeView === 'imagine' ||
@@ -125,11 +127,11 @@ export const AtelierNav = ({
     <header className="shrink-0 z-40 bg-espresso/90 backdrop-blur-md border-b border-outline-variant/60">
       <div
         className={`${
-          isStudioFullWidth ? 'max-w-full' : 'max-w-7xl'
-        } mx-auto px-gutter-md md:px-page-margin py-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 md:grid md:grid-cols-[1fr_auto_1fr] md:items-center md:gap-4 lg:gap-6`}
+          isStudioFullWidth ? 'max-w-full' : 'max-w-[1440px]'
+        } mx-auto px-gutter-md lg:px-8 xl:px-page-margin py-2 flex flex-wrap md:flex-nowrap items-center justify-between gap-x-4 gap-y-2.5 lg:gap-x-6`}
       >
-        {/* Left: BeSimcha Logo + Our Story */}
-        <div className="flex items-center gap-4 lg:gap-6 justify-self-start min-w-0">
+        {/* Far Left: BeSimcha Logo */}
+        <div className="order-1 shrink-0 flex items-center">
           <button
             type="button"
             onClick={() => onNavigate('home')}
@@ -155,7 +157,10 @@ export const AtelierNav = ({
               />
             </span>
           </button>
+        </div>
 
+        {/* Center Nav Trio: Our Story · The Workbench · The Library */}
+        <div className="order-3 md:order-2 w-full md:w-auto md:flex-1 flex flex-wrap md:flex-nowrap items-center justify-center md:justify-evenly gap-x-6 gap-y-2 lg:gap-x-8 xl:gap-x-12 max-w-5xl mx-auto min-w-0">
           <NavGroup
             label="Our Story"
             ariaLabel="Our Story"
@@ -165,10 +170,7 @@ export const AtelierNav = ({
             onNavigate={onNavigate}
             onOpenStories={onOpenStories}
           />
-        </div>
 
-        {/* Center: The Workbench */}
-        <div className="justify-self-center">
           <NavGroup
             label="The Workbench"
             ariaLabel="The Workbench"
@@ -179,10 +181,7 @@ export const AtelierNav = ({
             onNavigate={onNavigate}
             onOpenStories={onOpenStories}
           />
-        </div>
 
-        {/* Right: The Library */}
-        <div className="justify-self-end">
           <NavGroup
             label="The Library"
             ariaLabel="The Library"
@@ -192,6 +191,11 @@ export const AtelierNav = ({
             onNavigate={onNavigate}
             onOpenStories={onOpenStories}
           />
+        </div>
+
+        {/* Far Right: Sound/Mute Toggle & Volume/Song Dropdown */}
+        <div className="order-2 md:order-3 shrink-0 flex items-center md:pl-5 lg:pl-7 md:border-l md:border-outline-variant/50">
+          <HeaderAudioControl audio={ambientAudio} />
         </div>
       </div>
     </header>

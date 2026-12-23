@@ -49,9 +49,7 @@ export function App() {
     saveImagineSeed(imagineSeed);
   }, [imagineSeed]);
 
-  const ambientAudio = useAmbientAudio(
-    siteContent.imagine?.audioUrl || DEFAULT_IMAGINE_CONTENT.audioUrl
-  );
+  const ambientAudio = useAmbientAudio(siteContent.audio);
 
   // Existing Core Dial Designer State (UNALTERED)
   const [layers, setLayers] = useState([]);
@@ -372,19 +370,18 @@ export function App() {
 
   return (
     <div className="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col bg-surface text-on-surface no-select">
-      {/* Persistent opt-in ambient audio element across Imagine & Dial Studio */}
+      {/* Persistent opt-in ambient audio element across the entire Atelier */}
       <audio
         ref={ambientAudio.audioRef}
-        src={siteContent.imagine?.audioUrl || DEFAULT_IMAGINE_CONTENT.audioUrl}
-        loop
         preload="none"
-        crossOrigin="anonymous"
+        onEnded={ambientAudio.handleTrackEnded}
       />
       <AtelierNav
         activeView={activeView}
         onNavigate={setActiveView}
         onOpenStories={() => handleOpenStoryById(siteContent.watchStories?.[2]?.id || siteContent.watchStories?.[0]?.id)}
         onOpenSiteManager={() => openSiteManager('workbench')}
+        ambientAudio={ambientAudio}
       />
 
       {activeView === 'home' && (
@@ -439,7 +436,6 @@ export function App() {
           imagine={siteContent.imagine}
           seed={imagineSeed}
           onChangeSeed={setImagineSeed}
-          audio={ambientAudio}
           onBringToDialStudio={() => setActiveView('dial-studio')}
         />
       )}
@@ -485,7 +481,6 @@ export function App() {
         workbenchBackdropSrc={workbenchBackdropSrc}
         imagineSeed={imagineSeed}
         imagineGallery={siteContent.imagine?.galleryItems || DEFAULT_IMAGINE_CONTENT.galleryItems}
-        ambientAudio={ambientAudio}
       />
 
       {/* Keep Watch Builder / Strap Lab mounted so slots & stage renders stay warm */}

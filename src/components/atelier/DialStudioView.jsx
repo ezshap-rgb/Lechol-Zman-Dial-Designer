@@ -56,7 +56,6 @@ export const DialStudioView = ({
   workbenchBackdropSrc = '',
   imagineSeed = null,
   imagineGallery = [],
-  ambientAudio = null,
 }) => {
   const [inspectorTab, setInspectorTab] = useState('base');
   const [previewModelName, setPreviewModelName] = useState('Rolex Silver');
@@ -117,16 +116,6 @@ export const DialStudioView = ({
                   />
                 ) : null;
               })}
-            </button>
-          )}
-          {ambientAudio?.isPlaying && (
-            <button
-              type="button"
-              onClick={() => ambientAudio.togglePlay()}
-              title="Pause ambient Bach Prelude"
-              className="hidden xl:inline-flex items-center gap-1 px-2 py-0.5 rounded-sm bg-espresso/70 border border-burnished-brass/40 text-burnished-brass hover:text-brass-soft font-mono text-[10px] shrink-0"
-            >
-              ♪ Playing
             </button>
           )}
         </div>
