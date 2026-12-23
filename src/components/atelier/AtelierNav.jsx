@@ -1,117 +1,193 @@
 import React from 'react';
 import { BESIMCHA_LOGO_SRC } from '../../data/atelierAssets.js';
 
+const STORY_ITEMS = [
+  { id: 'atelier', label: 'The Atelier' },
+  { id: 'on-watches', label: 'On Watches', isModal: true },
+];
+
+const WORKBENCH_ITEMS = [
+  { id: 'dial-studio', label: 'Dial Studio' },
+  { id: 'watch-builder', label: 'Watch Builder' },
+  { id: 'strap-lab', label: 'Strap Lab' },
+];
+
+const LIBRARY_ITEMS = [
+  { id: 'collecting', label: 'Collecting' },
+  { id: 'anatomy', label: 'Anatomy' },
+  { id: 'tools', label: 'Tools' },
+];
+
+const VARIANT_STYLES = {
+  story: {
+    rowGap: 'gap-2.5 lg:gap-3.5',
+    dotClass: 'text-outline-variant',
+    linkBase: 'font-label text-[12.5px] leading-none tracking-[0.02em] font-normal',
+    inactive: 'text-sand hover:text-parchment',
+  },
+  workbench: {
+    rowGap: 'gap-3.5 lg:gap-5',
+    dotClass: 'text-outline',
+    linkBase: 'font-label text-[14.5px] leading-none tracking-[0.015em] font-medium',
+    inactive: 'text-parchment hover:text-brass-soft',
+  },
+  library: {
+    rowGap: 'gap-3 lg:gap-4',
+    dotClass: 'text-outline-variant',
+    linkBase: 'font-display italic text-[17.5px] leading-none font-medium tracking-[0.01em]',
+    inactive: 'text-parchment/85 hover:text-parchment',
+  },
+};
+
+const NavGroup = ({
+  label,
+  ariaLabel,
+  items,
+  variant = 'story',
+  accent = false,
+  activeView,
+  onNavigate,
+  onOpenStories,
+}) => {
+  const styles = VARIANT_STYLES[variant] || VARIANT_STYLES.story;
+  const lineClass = accent
+    ? 'h-px flex-1 min-w-[14px] bg-burnished-brass/40'
+    : 'h-px flex-1 min-w-[14px] bg-outline-variant/80';
+
+  return (
+    <nav aria-label={ariaLabel} className="flex flex-col items-center gap-1.5 min-w-0">
+      <div className="flex items-center gap-2.5 w-full">
+        <span className={lineClass} aria-hidden="true" />
+        <span
+          className={`font-mono text-[9.5px] leading-none tracking-[0.22em] uppercase whitespace-nowrap ${
+            accent ? 'text-burnished-brass' : 'text-sand/75'
+          }`}
+        >
+          {label}
+        </span>
+        <span className={lineClass} aria-hidden="true" />
+      </div>
+
+      <div className={`flex items-center justify-center min-h-[22px] ${styles.rowGap}`}>
+        {items.map((item, idx) => {
+          const active = !item.isModal && activeView === item.id;
+          return (
+            <React.Fragment key={item.id}>
+              {idx > 0 && (
+                <span className={`${styles.dotClass} select-none leading-none pb-1`} aria-hidden="true">
+                  ·
+                </span>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  if (item.isModal) onOpenStories?.();
+                  else onNavigate(item.id);
+                }}
+                aria-current={active ? 'page' : undefined}
+                className={`relative pb-1 ${styles.linkBase} transition-colors duration-state-change whitespace-nowrap ${
+                  active ? 'text-burnished-brass' : styles.inactive
+                }`}
+              >
+                {item.label}
+                {active && (
+                  <span
+                    className="absolute left-0 right-0 bottom-0 h-[1.5px] bg-burnished-brass rounded-full"
+                    aria-hidden="true"
+                  />
+                )}
+              </button>
+            </React.Fragment>
+          );
+        })}
+      </div>
+    </nav>
+  );
+};
+
 export const AtelierNav = ({
   activeView,
   onNavigate,
   onOpenStories,
   onOpenSiteManager,
 }) => {
-  const studioItems = [
-    { id: 'dial-studio', label: 'Dial Studio' },
-    { id: 'watch-builder', label: 'Watch Builder' },
-    { id: 'strap-lab', label: 'Strap Lab' },
-  ];
-
-  const libraryItems = [
-    { id: 'atelier', label: 'The Atelier' },
-    { id: 'on-watches', label: 'On Watches', isModal: true },
-    { id: 'collecting', label: 'Collecting' },
-    { id: 'anatomy', label: 'Anatomy' },
-    { id: 'tools', label: 'Tools' },
-  ];
-
   const isStudioFullWidth =
     activeView === 'dial-studio' ||
     activeView === 'watch-builder' ||
     activeView === 'strap-lab';
 
   return (
-    <header className="shrink-0 z-40 bg-espresso/85 backdrop-blur-md border-b border-outline-variant/60">
+    <header className="shrink-0 z-40 bg-espresso/90 backdrop-blur-md border-b border-outline-variant/60">
       <div
         className={`${
           isStudioFullWidth ? 'max-w-full' : 'max-w-7xl'
-        } mx-auto px-gutter-md md:px-page-margin h-14 flex items-center justify-between gap-gutter-md md:gap-gutter-lg`}
+        } mx-auto px-gutter-md md:px-page-margin py-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 md:grid md:grid-cols-[1fr_auto_1fr] md:items-center md:gap-4 lg:gap-6`}
       >
-        {/* Left: BeSimcha B Logo (double-click opens Site Manager) */}
-        <button
-          type="button"
-          onClick={() => onNavigate('home')}
-          onDoubleClick={(e) => {
-            e.preventDefault();
-            onOpenSiteManager?.();
-          }}
-          aria-label="BeSimcha Atelier Home"
-          title="BeSimcha — Return to Home Workbench"
-          className="inline-flex items-center gap-gutter-sm group shrink-0"
-        >
-          <span className="w-9 h-9 rounded-full border border-burnished-brass/60 flex items-center justify-center bg-walnut/80 p-1 group-hover:border-burnished-brass transition-colors duration-state-change">
-            <img
-              src={BESIMCHA_LOGO_SRC}
-              alt="BeSimcha"
-              className="w-full h-full object-contain select-none pointer-events-none"
-            />
-          </span>
-        </button>
+        {/* Left: BeSimcha Logo + Our Story */}
+        <div className="flex items-center gap-4 lg:gap-6 justify-self-start min-w-0">
+          <button
+            type="button"
+            onClick={() => onNavigate('home')}
+            onDoubleClick={(e) => {
+              e.preventDefault();
+              onOpenSiteManager?.();
+            }}
+            aria-label="BeSimcha Atelier Home"
+            title="BeSimcha — Return to Home Workbench"
+            className="inline-flex items-center group shrink-0"
+          >
+            <span
+              className={`w-9 h-9 rounded-full border flex items-center justify-center bg-walnut/80 p-1 transition-colors duration-state-change ${
+                activeView === 'home'
+                  ? 'border-burnished-brass'
+                  : 'border-burnished-brass/60 group-hover:border-burnished-brass'
+              }`}
+            >
+              <img
+                src={BESIMCHA_LOGO_SRC}
+                alt="BeSimcha"
+                className="w-full h-full object-contain select-none pointer-events-none"
+              />
+            </span>
+          </button>
 
-        {/* Center: Primary Workbench Links */}
-        <nav aria-label="Primary Workbench" className="hidden md:flex items-center gap-gutter-lg">
-          {studioItems.map((item, idx) => {
-            const active = activeView === item.id;
-            return (
-              <React.Fragment key={item.id}>
-                {idx > 0 && (
-                  <span className="text-outline select-none" aria-hidden="true">
-                    ·
-                  </span>
-                )}
-                <button
-                  type="button"
-                  onClick={() => onNavigate(item.id)}
-                  aria-current={active ? 'page' : undefined}
-                  className={`font-label text-label-lg transition-colors duration-state-change whitespace-nowrap ${
-                    active
-                      ? 'text-burnished-brass border-b border-burnished-brass pb-0.5'
-                      : 'text-parchment hover:text-brass-soft'
-                  }`}
-                >
-                  {item.label}
-                </button>
-              </React.Fragment>
-            );
-          })}
-        </nav>
+          <NavGroup
+            label="Our Story"
+            ariaLabel="Our Story"
+            items={STORY_ITEMS}
+            variant="story"
+            activeView={activeView}
+            onNavigate={onNavigate}
+            onOpenStories={onOpenStories}
+          />
+        </div>
 
-        {/* Right: Secondary Library Links */}
-        <nav aria-label="Atelier Library" className="flex items-center gap-gutter-sm md:gap-gutter-md min-w-0">
-          {libraryItems.map((item, idx) => {
-            const active = !item.isModal && activeView === item.id;
-            return (
-              <React.Fragment key={item.id}>
-                {idx > 0 && (
-                  <span className="text-outline-variant select-none" aria-hidden="true">
-                    ·
-                  </span>
-                )}
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (item.isModal) onOpenStories?.();
-                    else onNavigate(item.id);
-                  }}
-                  aria-current={active ? 'page' : undefined}
-                  className={`font-label text-label-sm transition-colors duration-state-change whitespace-nowrap ${
-                    active
-                      ? 'text-burnished-brass border-b border-burnished-brass pb-0.5'
-                      : 'text-sand hover:text-parchment'
-                  }`}
-                >
-                  {item.label}
-                </button>
-              </React.Fragment>
-            );
-          })}
-        </nav>
+        {/* Center: The Workbench */}
+        <div className="justify-self-center">
+          <NavGroup
+            label="The Workbench"
+            ariaLabel="The Workbench"
+            items={WORKBENCH_ITEMS}
+            variant="workbench"
+            accent
+            activeView={activeView}
+            onNavigate={onNavigate}
+            onOpenStories={onOpenStories}
+          />
+        </div>
+
+        {/* Right: The Library */}
+        <div className="justify-self-end">
+          <NavGroup
+            label="The Library"
+            ariaLabel="The Library"
+            items={LIBRARY_ITEMS}
+            variant="library"
+            activeView={activeView}
+            onNavigate={onNavigate}
+            onOpenStories={onOpenStories}
+          />
+        </div>
       </div>
     </header>
   );
