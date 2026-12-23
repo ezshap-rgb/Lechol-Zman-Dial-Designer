@@ -5339,5 +5339,34 @@
         "value": "Dial Studio · Watch Builder · Strap Lab"
       }
     ]
+  },
+  "onWatches": {
+    "eyebrow": "OUR STORY · AN ESSAY ON HOROLOGY",
+    "title": "On Watches",
+    "subtitle": "Why a small mechanical instrument on the wrist still holds our attention in an age of glass screens.",
+    "image": "asset:collector-box-closeup",
+    "imageCaption": "MECHANICAL TIMEKEEPING · CRAFT, PROPORTION & PRESENCE",
+    "essayEyebrow": "WHY WATCHES MATTER",
+    "essayHeading": "The Quiet Beauty of the Watch Hobby",
+    "paragraphs": [
+      "We do not wear watches because we lack a way to check the time. Every phone, wall, and dashboard already tells us the hour to the exact second. And precisely because a watch is liberated from mere necessity, it becomes free to be something rarer: a miniature work of engineering, art, and personal meaning that lives quietly on the wrist.",
+      "Beneath a dial no wider than a coin sits an astonishing conversation between physics and human patience. A coiled spring stores energy, gears divide it into calm rhythms, and tiny jewels reduce friction so a beating balance wheel can measure millions of heartbeats without asking for a charger or a signal. Unlike most modern objects designed to be replaced every few years, a well-made watch is meant to be serviced, understood, and kept alive.",
+      "Part of what draws us in is the honesty of scale. At millimeter proportions, every decision matters: the curve of a lug, the crispness of a printed numeral, the way light sweeps across brushed steel or catches a faceted hand. Learning to notice those details trains the eye to appreciate restraint, balance, and quiet craftsmanship far beyond the wrist.",
+      "At its best, the watch hobby is not a contest of price tags or prestige. It is a community of curiosity—a joy shared across modest builds, thoughtful modifications, and timeless classics alike. A watch marks the hours we are given, invites us to slow down, and carries a quiet note of simcha into the rhythm of everyday life."
+    ],
+    "pillars": [
+      {
+        "label": "LIVING MECHANICS",
+        "value": "Miniature engineering built to outlast trends and be repaired, not discarded."
+      },
+      {
+        "label": "TACTILE CRAFT",
+        "value": "Light, proportion, typography, and finishing experienced at millimeter scale."
+      },
+      {
+        "label": "PERSONAL TIME",
+        "value": "Not a status contest—an invitation to slow down and mark chapters of life."
+      }
+    ]
   }
 }

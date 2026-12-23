@@ -6,6 +6,7 @@ import { CollectingView } from './components/atelier/CollectingView.jsx';
 import { AnatomyView } from './components/atelier/AnatomyView.jsx';
 import { ToolsView } from './components/atelier/ToolsView.jsx';
 import { AtelierStoryView } from './components/atelier/AtelierStoryView.jsx';
+import { OnWatchesView } from './components/atelier/OnWatchesView.jsx';
 import { DialStudioView } from './components/atelier/DialStudioView.jsx';
 import { SiteManagerModal } from './components/atelier/SiteManagerModal.jsx';
 import { WatchBuilder } from './components/WatchBuilder.jsx';
@@ -399,6 +400,13 @@ export function App() {
           atelierStory={siteContent.atelierStory}
           onNavigate={setActiveView}
           onOpenStories={() => handleOpenStoryById(siteContent.watchStories?.[2]?.id || siteContent.watchStories?.[0]?.id)}
+        />
+      )}
+
+      {activeView === 'on-watches' && (
+        <OnWatchesView
+          onWatches={siteContent.onWatches}
+          onNavigate={setActiveView}
         />
       )}
 

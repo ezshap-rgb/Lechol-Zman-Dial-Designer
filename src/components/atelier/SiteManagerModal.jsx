@@ -43,6 +43,7 @@ const TABS = [
   { id: 'collecting', label: 'Collecting' },
   { id: 'watch-classes', label: 'Watch Classes' },
   { id: 'atelier', label: 'The Atelier' },
+  { id: 'on-watches', label: 'On Watches' },
   { id: 'ai-api', label: 'AI & API Key' },
 ];
 
@@ -2141,6 +2142,171 @@ export const SiteManagerModal = ({
               </div>
             </div>
           )}
+
+          {/* TAB: ON WATCHES ESSAY */}
+          {activeTab === 'on-watches' && (() => {
+            const ow = content.onWatches || {
+              eyebrow: 'OUR STORY · AN ESSAY ON HOROLOGY',
+              title: 'On Watches',
+              subtitle: '',
+              image: 'asset:collector-box-closeup',
+              imageCaption: '',
+              essayEyebrow: 'WHY WATCHES MATTER',
+              essayHeading: 'The Quiet Beauty of the Watch Hobby',
+              paragraphs: [],
+              pillars: [],
+            };
+            const ensureOw = (d) => {
+              if (!d.onWatches) {
+                d.onWatches = {
+                  eyebrow: 'OUR STORY · AN ESSAY ON HOROLOGY',
+                  title: 'On Watches',
+                  subtitle: '',
+                  image: 'asset:collector-box-closeup',
+                  imageCaption: '',
+                  essayEyebrow: 'WHY WATCHES MATTER',
+                  essayHeading: 'The Quiet Beauty of the Watch Hobby',
+                  paragraphs: [],
+                  pillars: [],
+                };
+              }
+              if (!Array.isArray(d.onWatches.paragraphs)) d.onWatches.paragraphs = [];
+              if (!Array.isArray(d.onWatches.pillars)) d.onWatches.pillars = [];
+            };
+            return (
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+                <div className="lg:col-span-5 flex flex-col gap-3">
+                  <div>
+                    <label className={labelCls}>Eyebrow</label>
+                    <input
+                      className={monoInputCls}
+                      value={ow.eyebrow || ''}
+                      onChange={(e) => patch((d) => { ensureOw(d); d.onWatches.eyebrow = e.target.value; })}
+                    />
+                  </div>
+                  <div>
+                    <label className={labelCls}>Page Title</label>
+                    <input
+                      className={inputCls}
+                      value={ow.title || ''}
+                      onChange={(e) => patch((d) => { ensureOw(d); d.onWatches.title = e.target.value; })}
+                    />
+                  </div>
+                  <div>
+                    <label className={labelCls}>Subtitle</label>
+                    <textarea
+                      rows={2}
+                      className={textareaCls}
+                      value={ow.subtitle || ''}
+                      onChange={(e) => patch((d) => { ensureOw(d); d.onWatches.subtitle = e.target.value; })}
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <label className={labelCls}>Essay Eyebrow</label>
+                      <input
+                        className={monoInputCls}
+                        value={ow.essayEyebrow || ''}
+                        onChange={(e) => patch((d) => { ensureOw(d); d.onWatches.essayEyebrow = e.target.value; })}
+                      />
+                    </div>
+                    <div>
+                      <label className={labelCls}>Essay Heading</label>
+                      <input
+                        className={inputCls}
+                        value={ow.essayHeading || ''}
+                        onChange={(e) => patch((d) => { ensureOw(d); d.onWatches.essayHeading = e.target.value; })}
+                      />
+                    </div>
+                  </div>
+                  <ImageUploader
+                    label="Essay Photograph"
+                    value={ow.image || ''}
+                    isPasteTarget={pasteTarget?.key === 'on-watches-hero'}
+                    onPasteRequest={() =>
+                      setPasteTarget({
+                        key: 'on-watches-hero',
+                        apply: (url) => patch((d) => { ensureOw(d); d.onWatches.image = url; }),
+                      })
+                    }
+                    onChange={(url) => patch((d) => { ensureOw(d); d.onWatches.image = url; })}
+                  />
+                  <div>
+                    <label className={labelCls}>Photo Caption</label>
+                    <input
+                      className={monoInputCls}
+                      value={ow.imageCaption || ''}
+                      onChange={(e) => patch((d) => { ensureOw(d); d.onWatches.imageCaption = e.target.value; })}
+                    />
+                  </div>
+                </div>
+
+                <div className="lg:col-span-7 flex flex-col gap-3">
+                  <div className="flex items-center justify-between">
+                    <span className={labelCls}>Essay Paragraphs</span>
+                    <button
+                      type="button"
+                      onClick={() => patch((d) => { ensureOw(d); d.onWatches.paragraphs.push(''); })}
+                      className="font-mono text-[11px] text-burnished-brass hover:text-brass-soft"
+                    >
+                      + Add Paragraph
+                    </button>
+                  </div>
+                  {(ow.paragraphs || []).map((p, idx) => (
+                    <div key={idx} className="flex gap-2 items-start">
+                      <textarea
+                        rows={3}
+                        className={textareaCls}
+                        value={p}
+                        onChange={(e) =>
+                          patch((d) => { ensureOw(d); d.onWatches.paragraphs[idx] = e.target.value; })
+                        }
+                      />
+                      {(ow.paragraphs || []).length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            patch((d) => { ensureOw(d); d.onWatches.paragraphs.splice(idx, 1); })
+                          }
+                          className="px-2 py-1 text-sand/70 hover:text-red-300 font-mono text-xs"
+                          title="Remove paragraph"
+                        >
+                          ×
+                        </button>
+                      )}
+                    </div>
+                  ))}
+
+                  <div className="border-t border-outline-variant/60 pt-3 flex flex-col gap-2">
+                    <span className={labelCls}>Pillars Row</span>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                      {(ow.pillars || []).map((item, idx) => (
+                        <div key={idx} className="p-2 rounded-sm bg-espresso/60 border border-outline-variant flex flex-col gap-1.5">
+                          <input
+                            className={monoInputCls}
+                            value={item.label || ''}
+                            placeholder="LABEL"
+                            onChange={(e) =>
+                              patch((d) => { ensureOw(d); d.onWatches.pillars[idx].label = e.target.value; })
+                            }
+                          />
+                          <textarea
+                            rows={2}
+                            className={textareaCls}
+                            value={item.value || ''}
+                            placeholder="Description"
+                            onChange={(e) =>
+                              patch((d) => { ensureOw(d); d.onWatches.pillars[idx].value = e.target.value; })
+                            }
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
 
           {/* TAB 7: AI & API KEY (localStorage only, never included in atelierContent.json) */}
           {activeTab === 'ai-api' && (

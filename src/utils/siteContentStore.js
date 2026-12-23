@@ -158,6 +158,18 @@ function mergeWithDefaults(defaults, saved) {
         value: typeof n?.value === 'string' ? n.value.replace(/\bRB Atelier\b/g, 'BeSimcha Atelier') : n?.value,
       })),
     },
+    onWatches: {
+      ...deepClone(defaults.onWatches),
+      ...(saved.onWatches || {}),
+      paragraphs:
+        Array.isArray(saved.onWatches?.paragraphs) && saved.onWatches.paragraphs.length > 0
+          ? saved.onWatches.paragraphs
+          : deepClone(defaults.onWatches.paragraphs),
+      pillars:
+        Array.isArray(saved.onWatches?.pillars) && saved.onWatches.pillars.length > 0
+          ? saved.onWatches.pillars
+          : deepClone(defaults.onWatches.pillars),
+    },
   };
 }
 

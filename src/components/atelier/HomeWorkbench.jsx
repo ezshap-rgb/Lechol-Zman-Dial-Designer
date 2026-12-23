@@ -355,7 +355,7 @@ export const HomeWorkbench = ({
           >
             <button
               type="button"
-              onClick={() => onOpenStoryById?.(watchStories?.[2]?.id || watchStories?.[0]?.id)}
+              onClick={() => onNavigate('on-watches')}
               className="font-label text-label-sm text-sand hover:text-parchment transition-colors duration-state-change"
             >
               On Watches

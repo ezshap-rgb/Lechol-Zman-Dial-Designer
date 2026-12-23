@@ -262,7 +262,7 @@ export const CollectingView = ({ collecting, onNavigate, onOpenStories }) => {
         {isPreferences ? (
           <button
             type="button"
-            onClick={() => onOpenStories?.()}
+            onClick={() => onNavigate('on-watches')}
             className="font-label text-label-sm text-sand hover:text-parchment transition-colors duration-state-change"
           >
             ← On Watches

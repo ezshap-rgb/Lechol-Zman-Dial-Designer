@@ -3,7 +3,7 @@ import { BESIMCHA_LOGO_SRC } from '../../data/atelierAssets.js';
 
 const STORY_ITEMS = [
   { id: 'atelier', label: 'The Atelier' },
-  { id: 'on-watches', label: 'On Watches', isModal: true },
+  { id: 'on-watches', label: 'On Watches' },
 ];
 
 const WORKBENCH_ITEMS = [
@@ -21,7 +21,7 @@ const LIBRARY_ITEMS = [
 const VARIANT_STYLES = {
   story: {
     rowGap: 'gap-2.5 lg:gap-3.5',
-    dotClass: 'text-outline-variant',
+    dotClass: 'text-outline',
     linkBase: 'font-label text-[12.5px] leading-none tracking-[0.02em] font-normal',
     inactive: 'text-sand hover:text-parchment',
   },
@@ -33,7 +33,7 @@ const VARIANT_STYLES = {
   },
   library: {
     rowGap: 'gap-3 lg:gap-4',
-    dotClass: 'text-outline-variant',
+    dotClass: 'text-outline',
     linkBase: 'font-display italic text-[17.5px] leading-none font-medium tracking-[0.01em]',
     inactive: 'text-parchment/85 hover:text-parchment',
   },
@@ -74,7 +74,10 @@ const NavGroup = ({
           return (
             <React.Fragment key={item.id}>
               {idx > 0 && (
-                <span className={`${styles.dotClass} select-none leading-none pb-1`} aria-hidden="true">
+                <span
+                  className={`${styles.dotClass} font-label text-[14px] select-none leading-none pb-1`}
+                  aria-hidden="true"
+                >
                   ·
                 </span>
               )}

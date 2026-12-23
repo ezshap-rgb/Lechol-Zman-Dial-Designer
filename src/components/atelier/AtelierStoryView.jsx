@@ -98,10 +98,10 @@ export const AtelierStoryView = ({ atelierStory, onNavigate, onOpenStories }) =>
               </button>
               <button
                 type="button"
-                onClick={() => onOpenStories?.()}
+                onClick={() => onNavigate('on-watches')}
                 className="font-label text-label-sm text-sand hover:text-parchment transition-colors duration-state-change"
               >
-                Read Watch Stories →
+                Read On Watches →
               </button>
             </div>
           </div>
