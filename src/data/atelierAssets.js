@@ -14,6 +14,14 @@ import sampleWatchWrist from '../../assets/atelier/sample-watch-wrist.jpg';
 import anatomyDiagram from '../../assets/atelier/anatomy-diagram.png';
 import toolsDiagram from '../../assets/atelier/tools-diagram.jpg';
 import besimchaLogo from '../../assets/atelier/besimcha-logo.png';
+import imagineSerenity from '../../assets/atelier/imagine-serenity.jpg';
+import imagineOrder from '../../assets/atelier/imagine-order.jpg';
+import imagineResilience from '../../assets/atelier/imagine-resilience.jpg';
+import imagineBalance from '../../assets/atelier/imagine-balance.jpg';
+import imagineChaos from '../../assets/atelier/imagine-chaos.jpg';
+import imagineSolitude from '../../assets/atelier/imagine-solitude.jpg';
+import imagineHonesty from '../../assets/atelier/imagine-honesty.jpg';
+import imagineHope from '../../assets/atelier/imagine-hope.jpg';
 
 export const ATELIER_ASSETS = {
   'workbench-scene-1': workbenchScene1,
@@ -32,6 +40,14 @@ export const ATELIER_ASSETS = {
   'anatomy-diagram': anatomyDiagram,
   'tools-diagram': toolsDiagram,
   'besimcha-logo': besimchaLogo,
+  'imagine-serenity': imagineSerenity,
+  'imagine-order': imagineOrder,
+  'imagine-resilience': imagineResilience,
+  'imagine-balance': imagineBalance,
+  'imagine-chaos': imagineChaos,
+  'imagine-solitude': imagineSolitude,
+  'imagine-honesty': imagineHonesty,
+  'imagine-hope': imagineHope,
 };
 
 export const BENCH_BACKDROP_SRC = benchBackdrop;

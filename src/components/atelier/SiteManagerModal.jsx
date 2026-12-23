@@ -31,6 +31,7 @@ import {
   clearGeminiConfig,
   testGeminiConnection,
 } from '../../utils/aiPartExtractor.js';
+import { DEFAULT_IMAGINE_CONTENT } from '../../utils/imagineUtils.js';
 
 const CUSTOM_MODEL_VALUE = '__custom__';
 
@@ -44,6 +45,7 @@ const TABS = [
   { id: 'watch-classes', label: 'Watch Classes' },
   { id: 'atelier', label: 'The Atelier' },
   { id: 'on-watches', label: 'On Watches' },
+  { id: 'imagine', label: 'Imagine' },
   { id: 'ai-api', label: 'AI & API Key' },
 ];
 
@@ -131,14 +133,23 @@ export const SiteManagerModal = ({
   onClose,
 }) => {
   const [activeTab, setActiveTab] = useState('workbench');
-  const [sceneEditIdx, setSceneEditIdx] = useState(0);
   const [selectedFeatIdx, setSelectedFeatIdx] = useState(0);
-  const [boxPinMode, setBoxPinMode] = useState('closeup'); // 'box' | 'closeup'
   const [selectedBoxIdx, setSelectedBoxIdx] = useState(0);
   const [selectedStoryIdx, setSelectedStoryIdx] = useState(0);
   const [selectedAnatIdx, setSelectedAnatIdx] = useState(0);
   const [selectedToolIdx, setSelectedToolIdx] = useState(0);
   const [selectedLensIdx, setSelectedLensIdx] = useState(0);
+  const [imagineSubTab, setImagineSubTab] = useState('gallery'); // 'gallery' | 'words' | 'prompts'
+  const [selectedSparkCatIdx, setSelectedSparkCatIdx] = useState(0);
+  const [newSparkWord, setNewSparkWord] = useState('');
+  const [newSparkImg, setNewSparkImg] = useState({
+    title: '',
+    label: '',
+    aphorism: '',
+    imageUrl: '',
+    type: 'representative',
+    tags: '',
+  });
   const [pasteTarget, setPasteTarget] = useState(null);
   const [notice, setNotice] = useState('');
 
@@ -412,7 +423,6 @@ export const SiteManagerModal = ({
   // Safe indices
   const wbScenes = content.workbench.scenes || [];
   const wbWatches = content.workbench.featuredWatches || [];
-  const safeSceneIdx = Math.min(sceneEditIdx, Math.max(0, wbScenes.length - 1));
   const safeFeatIdx = Math.min(selectedFeatIdx, Math.max(0, wbWatches.length - 1));
   const currentFeat = wbWatches[safeFeatIdx];
 
@@ -635,9 +645,9 @@ export const SiteManagerModal = ({
           {activeTab === 'workbench' && (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
               <div className="lg:col-span-5 flex flex-col gap-gutter-md">
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className={labelCls}>Workbench Title</label>
+                    <label className={labelCls}>Hero Title</label>
                     <input
                       className={inputCls}
                       value={content.workbench.title}
@@ -645,7 +655,16 @@ export const SiteManagerModal = ({
                     />
                   </div>
                   <div>
-                    <label className={labelCls}>Subtitle</label>
+                    <label className={labelCls}>Pronunciation</label>
+                    <input
+                      className={monoInputCls}
+                      value={content.workbench.pronunciation || ''}
+                      placeholder="a·te·lier · /ˌatəlˈyā/"
+                      onChange={(e) => patch((d) => { d.workbench.pronunciation = e.target.value; })}
+                    />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className={labelCls}>Definition / Subtitle</label>
                     <input
                       className={inputCls}
                       value={content.workbench.subtitle}
@@ -655,21 +674,20 @@ export const SiteManagerModal = ({
                 </div>
 
                 <div className="flex flex-col gap-2">
-                  {wbScenes.map((sc, idx) => (
+                  {wbScenes[0] && (
                     <ImageUploader
-                      key={sc.id || idx}
-                      label={`Scene ${idx + 1}: ${sc.label}`}
-                      value={sc.image}
-                      isPasteTarget={pasteTarget?.key === `wb-scene-${idx}`}
+                      label="Workbench Hero Photo"
+                      value={wbScenes[0].image}
+                      isPasteTarget={pasteTarget?.key === 'wb-scene-0'}
                       onPasteRequest={() =>
                         setPasteTarget({
-                          key: `wb-scene-${idx}`,
-                          apply: (url) => patch((d) => { d.workbench.scenes[idx].image = url; }),
+                          key: 'wb-scene-0',
+                          apply: (url) => patch((d) => { d.workbench.scenes[0].image = url; }),
                         })
                       }
-                      onChange={(url) => patch((d) => { d.workbench.scenes[idx].image = url; })}
+                      onChange={(url) => patch((d) => { d.workbench.scenes[0].image = url; })}
                     />
-                  ))}
+                  )}
                   <ImageUploader
                     label="Studio Bench Backdrop (Dial Studio / Watch Builder / Strap Lab)"
                     value={content.workbench.studioBackdrop || 'asset:bench-backdrop'}
@@ -725,7 +743,7 @@ export const SiteManagerModal = ({
                           {idx + 1}. {w.title}
                         </span>
                         <span className="font-mono text-[10px] text-burnished-brass shrink-0">
-                          {w.coords?.[safeSceneIdx]?.left || '50%'}, {w.coords?.[safeSceneIdx]?.top || '50%'}
+                          {w.coords?.[0]?.left || '50%'}, {w.coords?.[0]?.top || '50%'}
                         </span>
                       </button>
                     ))}
@@ -739,22 +757,6 @@ export const SiteManagerModal = ({
                   <span className="font-mono text-[11px] text-burnished-brass">
                     CLICK PHOTO TO PLACE HOTSPOT FOR: {currentFeat?.title || '—'}
                   </span>
-                  <div className="flex gap-1">
-                    {wbScenes.map((sc, idx) => (
-                      <button
-                        key={sc.id || idx}
-                        type="button"
-                        onClick={() => setSceneEditIdx(idx)}
-                        className={`px-2.5 py-1 rounded-sm font-mono text-[10px] border ${
-                          idx === safeSceneIdx
-                            ? 'bg-burnished-brass text-on-burnished-brass border-burnished-brass'
-                            : 'bg-espresso border-outline-variant text-sand'
-                        }`}
-                      >
-                        Scene {idx + 1}
-                      </button>
-                    ))}
-                  </div>
                 </div>
 
                 <div
@@ -763,21 +765,21 @@ export const SiteManagerModal = ({
                     const pos = getClickPercent(e);
                     patch((d) => {
                       const target = d.workbench.featuredWatches[safeFeatIdx];
-                      if (!target.coords) target.coords = [{ left: '50%', top: '50%' }, { left: '50%', top: '50%' }];
-                      target.coords[safeSceneIdx] = pos;
+                      if (!target.coords) target.coords = [{ left: '50%', top: '50%' }];
+                      target.coords[0] = pos;
                     });
                   }}
                   className="relative aspect-video w-full rounded-sm overflow-hidden border border-outline-variant bg-espresso cursor-crosshair select-none"
                 >
-                  {wbScenes[safeSceneIdx]?.image && (
+                  {wbScenes[0]?.image && (
                     <img
-                      src={resolveAtelierImage(wbScenes[safeSceneIdx].image)}
+                      src={resolveAtelierImage(wbScenes[0].image)}
                       alt="Workbench preview"
                       className="w-full h-full object-cover pointer-events-none"
                     />
                   )}
                   {wbWatches.map((w, idx) => {
-                    const c = w.coords?.[safeSceneIdx] || { left: '50%', top: '50%' };
+                    const c = w.coords?.[0] || { left: '50%', top: '50%' };
                     const active = idx === safeFeatIdx;
                     return (
                       <span
@@ -879,7 +881,7 @@ export const SiteManagerModal = ({
                 </div>
 
                 <ImageUploader
-                  label="Table Display Box Photo"
+                  label="Collection Box Photo"
                   value={content.collectionBox.boxImage}
                   isPasteTarget={pasteTarget?.key === 'box-main'}
                   onPasteRequest={() =>
@@ -889,18 +891,6 @@ export const SiteManagerModal = ({
                     })
                   }
                   onChange={(url) => patch((d) => { d.collectionBox.boxImage = url; })}
-                />
-                <ImageUploader
-                  label="Close-up Tray Photo"
-                  value={content.collectionBox.closeupImage}
-                  isPasteTarget={pasteTarget?.key === 'box-closeup'}
-                  onPasteRequest={() =>
-                    setPasteTarget({
-                      key: 'box-closeup',
-                      apply: (url) => patch((d) => { d.collectionBox.closeupImage = url; }),
-                    })
-                  }
-                  onChange={(url) => patch((d) => { d.collectionBox.closeupImage = url; })}
                 />
 
                 <div className="border-t border-outline-variant/60 pt-3 flex flex-col gap-2">
@@ -923,7 +913,7 @@ export const SiteManagerModal = ({
                             strapSpec: 'Espresso Leather',
                             story: 'Notes about this watch.',
                             photo: '',
-                            showOnBox: false,
+                            showOnBox: true,
                             boxLeft: '50%',
                             boxTop: '50%',
                             closeupLeft: '50%',
@@ -968,30 +958,6 @@ export const SiteManagerModal = ({
                   <span className="font-mono text-[11px] text-burnished-brass">
                     CLICK TO PIN #{safeBoxIdx + 1} ({currentBoxWatch?.title || '—'})
                   </span>
-                  <div className="flex gap-1">
-                    <button
-                      type="button"
-                      onClick={() => setBoxPinMode('closeup')}
-                      className={`px-2.5 py-1 rounded-sm font-mono text-[10px] border ${
-                        boxPinMode === 'closeup'
-                          ? 'bg-burnished-brass text-on-burnished-brass border-burnished-brass'
-                          : 'bg-espresso border-outline-variant text-sand'
-                      }`}
-                    >
-                      Close-up Tray
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setBoxPinMode('box')}
-                      className={`px-2.5 py-1 rounded-sm font-mono text-[10px] border ${
-                        boxPinMode === 'box'
-                          ? 'bg-burnished-brass text-on-burnished-brass border-burnished-brass'
-                          : 'bg-espresso border-outline-variant text-sand'
-                      }`}
-                    >
-                      Table Box View
-                    </button>
-                  </div>
                 </div>
 
                 <div
@@ -1000,31 +966,22 @@ export const SiteManagerModal = ({
                     const pos = getClickPercent(e);
                     patch((d) => {
                       const target = d.collectionBox.watches[safeBoxIdx];
-                      if (boxPinMode === 'closeup') {
-                        target.closeupLeft = pos.left;
-                        target.closeupTop = pos.top;
-                      } else {
-                        target.boxLeft = pos.left;
-                        target.boxTop = pos.top;
-                        target.showOnBox = true;
-                      }
+                      target.boxLeft = pos.left;
+                      target.boxTop = pos.top;
+                      target.showOnBox = true;
                     });
                   }}
                   className="relative aspect-video w-full rounded-sm overflow-hidden border border-outline-variant bg-espresso cursor-crosshair select-none"
                 >
                   <img
-                    src={resolveAtelierImage(
-                      boxPinMode === 'closeup'
-                        ? content.collectionBox.closeupImage
-                        : content.collectionBox.boxImage
-                    )}
+                    src={resolveAtelierImage(content.collectionBox.boxImage)}
                     alt="Collector box preview"
                     className="w-full h-full object-cover pointer-events-none"
                   />
                   {boxWatches.map((w, idx) => {
-                    if (boxPinMode === 'box' && !w.showOnBox && idx !== safeBoxIdx) return null;
-                    const left = boxPinMode === 'closeup' ? w.closeupLeft : w.boxLeft;
-                    const top = boxPinMode === 'closeup' ? w.closeupTop : w.boxTop;
+                    if (w.showOnBox === false && idx !== safeBoxIdx) return null;
+                    const left = w.boxLeft;
+                    const top = w.boxTop;
                     const active = idx === safeBoxIdx;
                     return (
                       <span
@@ -2308,6 +2265,488 @@ export const SiteManagerModal = ({
             );
           })()}
 
+          {/* TAB: IMAGINE (2-STAGE CREATIVE STUDIO) */}
+          {activeTab === 'imagine' && (() => {
+            const im = content.imagine || DEFAULT_IMAGINE_CONTENT;
+            const sparkCats = Array.isArray(im.sparkCategories) ? im.sparkCategories : [];
+            const gallery = Array.isArray(im.galleryItems) ? im.galleryItems : [];
+            const safeCatIdx = Math.min(selectedSparkCatIdx, Math.max(0, sparkCats.length - 1));
+            const currentCat = sparkCats[safeCatIdx];
+
+            const ensureIm = (d) => {
+              if (!d.imagine) d.imagine = JSON.parse(JSON.stringify(DEFAULT_IMAGINE_CONTENT));
+              if (!Array.isArray(d.imagine.sparkCategories)) {
+                d.imagine.sparkCategories = JSON.parse(JSON.stringify(DEFAULT_IMAGINE_CONTENT.sparkCategories));
+              }
+              if (!Array.isArray(d.imagine.galleryItems)) {
+                d.imagine.galleryItems = JSON.parse(JSON.stringify(DEFAULT_IMAGINE_CONTENT.galleryItems));
+              }
+            };
+
+            const handleAddSparkImage = (e) => {
+              e.preventDefault();
+              if (!newSparkImg.title.trim() || !newSparkImg.imageUrl.trim()) {
+                showNotice('Provide both a title and an image URL or upload.');
+                return;
+              }
+              const parsedTags = newSparkImg.tags
+                .split(',')
+                .map((t) => t.trim())
+                .filter(Boolean);
+              const nextItem = {
+                id: `img-${Date.now()}`,
+                title: newSparkImg.title.trim().toUpperCase(),
+                label: newSparkImg.label.trim() || newSparkImg.title.trim(),
+                aphorism: newSparkImg.aphorism.trim(),
+                imageUrl: newSparkImg.imageUrl.trim(),
+                type: newSparkImg.type === 'associative' ? 'associative' : 'representative',
+                tags: parsedTags,
+              };
+              patch((d) => {
+                ensureIm(d);
+                d.imagine.galleryItems.push(nextItem);
+              });
+              setNewSparkImg({
+                title: '',
+                label: '',
+                aphorism: '',
+                imageUrl: '',
+                type: 'representative',
+                tags: '',
+              });
+              showNotice(`Added "${nextItem.title}" to Imagine gallery.`);
+            };
+
+            return (
+              <div className="flex flex-col gap-gutter-md">
+                {/* Sub-tabs */}
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-outline-variant/60">
+                  <div className="inline-flex items-center gap-1 bg-espresso border border-outline-variant/70 rounded-sm p-0.5">
+                    {[
+                      { id: 'gallery', label: `Gallery Images (${gallery.length})` },
+                      { id: 'words', label: `Spark Words (${sparkCats.length})` },
+                      { id: 'prompts', label: 'Prompts & Audio' },
+                    ].map((st) => (
+                      <button
+                        key={st.id}
+                        type="button"
+                        onClick={() => setImagineSubTab(st.id)}
+                        className={`px-3 py-1 rounded-xs font-label text-label-sm transition-colors ${
+                          imagineSubTab === st.id
+                            ? 'bg-walnut text-burnished-brass border border-burnished-brass/50'
+                            : 'text-sand hover:text-parchment border border-transparent'
+                        }`}
+                      >
+                        {st.label}
+                      </button>
+                    ))}
+                  </div>
+                  <span className="font-mono text-[10px] text-sand/75">
+                    Export atelierContent.json to publish Imagine updates permanently.
+                  </span>
+                </div>
+
+                {/* Sub-tab 1: Gallery Images (+ Add Spark Image) */}
+                {imagineSubTab === 'gallery' && (
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+                    <form
+                      onSubmit={handleAddSparkImage}
+                      className="lg:col-span-5 p-gutter-md rounded-sm bg-espresso/60 border border-burnished-brass/40 flex flex-col gap-3 self-start"
+                    >
+                      <span className="font-mono text-[11px] text-burnished-brass tracking-wider uppercase">
+                        + Add Spark Image
+                      </span>
+                      <div className="grid grid-cols-2 gap-2">
+                        <div>
+                          <label className={labelCls}>Title</label>
+                          <input
+                            className={inputCls}
+                            placeholder="e.g. PATIENCE"
+                            value={newSparkImg.title}
+                            onChange={(e) => setNewSparkImg((p) => ({ ...p, title: e.target.value }))}
+                          />
+                        </div>
+                        <div>
+                          <label className={labelCls}>Short Label</label>
+                          <input
+                            className={inputCls}
+                            placeholder="e.g. Brushed Bronze"
+                            value={newSparkImg.label}
+                            onChange={(e) => setNewSparkImg((p) => ({ ...p, label: e.target.value }))}
+                          />
+                        </div>
+                      </div>
+                      <div>
+                        <label className={labelCls}>Aphorism</label>
+                        <input
+                          className={inputCls}
+                          placeholder="e.g. Time shaped quietly by hand."
+                          value={newSparkImg.aphorism}
+                          onChange={(e) => setNewSparkImg((p) => ({ ...p, aphorism: e.target.value }))}
+                        />
+                      </div>
+                      <div className="grid grid-cols-2 gap-2">
+                        <div>
+                          <label className={labelCls}>Type</label>
+                          <div className="inline-flex w-full bg-espresso border border-outline-variant rounded-sm p-0.5">
+                            {['representative', 'associative'].map((t) => (
+                              <button
+                                key={t}
+                                type="button"
+                                onClick={() => setNewSparkImg((p) => ({ ...p, type: t }))}
+                                className={`flex-1 py-1 rounded-xs font-mono text-[10px] capitalize transition-colors ${
+                                  newSparkImg.type === t
+                                    ? 'bg-burnished-brass text-on-burnished-brass'
+                                    : 'text-sand hover:text-parchment'
+                                }`}
+                              >
+                                {t}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                        <div>
+                          <label className={labelCls}>Tags (comma-sep)</label>
+                          <input
+                            className={monoInputCls}
+                            placeholder="brass, patina, quiet"
+                            value={newSparkImg.tags}
+                            onChange={(e) => setNewSparkImg((p) => ({ ...p, tags: e.target.value }))}
+                          />
+                        </div>
+                      </div>
+                      <div>
+                        <label className={labelCls}>Image URL (or upload below)</label>
+                        <input
+                          className={monoInputCls}
+                          placeholder="https://... or asset:..."
+                          value={newSparkImg.imageUrl.startsWith('data:') ? '(uploaded local image)' : newSparkImg.imageUrl}
+                          onChange={(e) => setNewSparkImg((p) => ({ ...p, imageUrl: e.target.value }))}
+                        />
+                      </div>
+                      <ImageUploader
+                        label="Or Upload / Paste Image File"
+                        value={newSparkImg.imageUrl}
+                        isPasteTarget={pasteTarget?.key === 'imagine-new-img'}
+                        onPasteRequest={() =>
+                          setPasteTarget({
+                            key: 'imagine-new-img',
+                            apply: (url) => setNewSparkImg((p) => ({ ...p, imageUrl: url })),
+                          })
+                        }
+                        onChange={(url) => setNewSparkImg((p) => ({ ...p, imageUrl: url }))}
+                      />
+                      <button
+                        type="submit"
+                        className="w-full py-2 rounded-sm bg-burnished-brass text-on-burnished-brass hover:bg-brass-soft font-label text-label-sm transition-colors"
+                      >
+                        + Add Spark Image to Gallery
+                      </button>
+                    </form>
+
+                    <div className="lg:col-span-7 flex flex-col gap-2.5 max-h-[60vh] overflow-y-auto atelier-scroll pr-1">
+                      {gallery.map((item, idx) => (
+                        <div
+                          key={item.id || idx}
+                          className="p-2.5 rounded-sm bg-espresso/60 border border-outline-variant flex gap-3 items-start"
+                        >
+                          <img
+                            src={resolveAtelierImage(item.imageUrl)}
+                            alt={item.label || item.title}
+                            className="w-24 h-16 object-cover rounded-xs border border-outline-variant/60 shrink-0 bg-espresso"
+                          />
+                          <div className="flex-1 min-w-0 flex flex-col gap-1.5">
+                            <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+                              <input
+                                className={inputCls}
+                                value={item.title || ''}
+                                placeholder="TITLE"
+                                onChange={(e) =>
+                                  patch((d) => {
+                                    ensureIm(d);
+                                    d.imagine.galleryItems[idx].title = e.target.value;
+                                  })
+                                }
+                              />
+                              <input
+                                className={inputCls}
+                                value={item.label || ''}
+                                placeholder="Short label"
+                                onChange={(e) =>
+                                  patch((d) => {
+                                    ensureIm(d);
+                                    d.imagine.galleryItems[idx].label = e.target.value;
+                                  })
+                                }
+                              />
+                              <select
+                                className={inputCls}
+                                value={item.type || 'representative'}
+                                onChange={(e) =>
+                                  patch((d) => {
+                                    ensureIm(d);
+                                    d.imagine.galleryItems[idx].type = e.target.value;
+                                  })
+                                }
+                              >
+                                <option value="representative">Representative</option>
+                                <option value="associative">Associative</option>
+                              </select>
+                            </div>
+                            <input
+                              className={inputCls}
+                              value={item.aphorism || ''}
+                              placeholder="Aphorism"
+                              onChange={(e) =>
+                                patch((d) => {
+                                  ensureIm(d);
+                                  d.imagine.galleryItems[idx].aphorism = e.target.value;
+                                })
+                              }
+                            />
+                            <div className="flex items-center gap-2">
+                              <input
+                                className={`${monoInputCls} text-[11px]`}
+                                value={Array.isArray(item.tags) ? item.tags.join(', ') : ''}
+                                placeholder="tags, comma, separated"
+                                onChange={(e) =>
+                                  patch((d) => {
+                                    ensureIm(d);
+                                    d.imagine.galleryItems[idx].tags = e.target.value
+                                      .split(',')
+                                      .map((t) => t.trim())
+                                      .filter(Boolean);
+                                  })
+                                }
+                              />
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  patch((d) => {
+                                    ensureIm(d);
+                                    d.imagine.galleryItems.splice(idx, 1);
+                                  })
+                                }
+                                title="Delete card"
+                                className="px-2 py-1.5 rounded-sm border border-red-900/70 bg-red-950/40 text-red-200 hover:bg-red-900/50 shrink-0"
+                              >
+                                <Trash2 size={13} />
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Sub-tab 2: Spark Words Constellations */}
+                {imagineSubTab === 'words' && (
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+                    <div className="lg:col-span-4 flex flex-col gap-1.5">
+                      {sparkCats.map((cat, idx) => (
+                        <button
+                          key={cat.id || idx}
+                          type="button"
+                          onClick={() => setSelectedSparkCatIdx(idx)}
+                          className={`text-left px-3 py-2 rounded-sm border flex items-center justify-between ${
+                            idx === safeCatIdx
+                              ? 'bg-espresso border-burnished-brass text-parchment'
+                              : 'bg-espresso/50 border-outline-variant text-sand hover:text-parchment'
+                          }`}
+                        >
+                          <span className="font-mono text-[11px] tracking-wider">{cat.label}</span>
+                          <span className="font-mono text-[10px] text-burnished-brass">
+                            {(cat.words || []).length} words
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+
+                    {currentCat && (
+                      <div className="lg:col-span-8 p-gutter-md rounded-sm bg-espresso/60 border border-outline-variant flex flex-col gap-3">
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                          <div>
+                            <label className={labelCls}>Category Label</label>
+                            <input
+                              className={monoInputCls}
+                              value={currentCat.label || ''}
+                              onChange={(e) =>
+                                patch((d) => {
+                                  ensureIm(d);
+                                  d.imagine.sparkCategories[safeCatIdx].label = e.target.value;
+                                })
+                              }
+                            />
+                          </div>
+                          <div>
+                            <label className={labelCls}>Guiding Question</label>
+                            <input
+                              className={inputCls}
+                              value={currentCat.question || ''}
+                              onChange={(e) =>
+                                patch((d) => {
+                                  ensureIm(d);
+                                  d.imagine.sparkCategories[safeCatIdx].question = e.target.value;
+                                })
+                              }
+                            />
+                          </div>
+                          <div>
+                            <label className={labelCls}>Heading</label>
+                            <input
+                              className={inputCls}
+                              value={currentCat.heading || ''}
+                              onChange={(e) =>
+                                patch((d) => {
+                                  ensureIm(d);
+                                  d.imagine.sparkCategories[safeCatIdx].heading = e.target.value;
+                                })
+                              }
+                            />
+                          </div>
+                        </div>
+
+                        <div className="flex flex-wrap gap-1.5 pt-2 border-t border-outline-variant/50">
+                          {(currentCat.words || []).map((w, wIdx) => (
+                            <span
+                              key={`${w}-${wIdx}`}
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-walnut border border-outline-variant text-parchment font-label text-label-sm"
+                            >
+                              {w}
+                              <button
+                                type="button"
+                                aria-label={`Remove ${w}`}
+                                onClick={() =>
+                                  patch((d) => {
+                                    ensureIm(d);
+                                    d.imagine.sparkCategories[safeCatIdx].words.splice(wIdx, 1);
+                                  })
+                                }
+                                className="text-sand hover:text-red-300"
+                              >
+                                ×
+                              </button>
+                            </span>
+                          ))}
+                        </div>
+
+                        <form
+                          onSubmit={(e) => {
+                            e.preventDefault();
+                            const trimmed = newSparkWord.trim();
+                            if (!trimmed) return;
+                            patch((d) => {
+                              ensureIm(d);
+                              if (!Array.isArray(d.imagine.sparkCategories[safeCatIdx].words)) {
+                                d.imagine.sparkCategories[safeCatIdx].words = [];
+                              }
+                              d.imagine.sparkCategories[safeCatIdx].words.push(trimmed);
+                            });
+                            setNewSparkWord('');
+                          }}
+                          className="flex gap-2"
+                        >
+                          <input
+                            className={inputCls}
+                            placeholder="Add a new seed word or phrase…"
+                            value={newSparkWord}
+                            onChange={(e) => setNewSparkWord(e.target.value)}
+                          />
+                          <button type="submit" className={btnSmallCls}>
+                            + Add Word
+                          </button>
+                        </form>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Sub-tab 3: Prompts & Audio */}
+                {imagineSubTab === 'prompts' && (
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+                    <div className="lg:col-span-5 flex flex-col gap-3">
+                      <div>
+                        <label className={labelCls}>Stage I Prompt (Spark)</label>
+                        <textarea
+                          rows={2}
+                          className={textareaCls}
+                          value={im.stage1Prompt || ''}
+                          onChange={(e) =>
+                            patch((d) => {
+                              ensureIm(d);
+                              d.imagine.stage1Prompt = e.target.value;
+                            })
+                          }
+                        />
+                      </div>
+                      <div>
+                        <label className={labelCls}>Stage II Prompt (Image)</label>
+                        <textarea
+                          rows={2}
+                          className={textareaCls}
+                          value={im.stage2Prompt || ''}
+                          onChange={(e) =>
+                            patch((d) => {
+                              ensureIm(d);
+                              d.imagine.stage2Prompt = e.target.value;
+                            })
+                          }
+                        />
+                      </div>
+                      <div>
+                        <label className={labelCls}>Ambient Audio Label</label>
+                        <input
+                          className={inputCls}
+                          value={im.audioTitle || ''}
+                          onChange={(e) =>
+                            patch((d) => {
+                              ensureIm(d);
+                              d.imagine.audioTitle = e.target.value;
+                            })
+                          }
+                        />
+                      </div>
+                      <div>
+                        <label className={labelCls}>Ambient Audio URL (.ogg / .mp3)</label>
+                        <input
+                          className={monoInputCls}
+                          value={im.audioUrl || ''}
+                          onChange={(e) =>
+                            patch((d) => {
+                              ensureIm(d);
+                              d.imagine.audioUrl = e.target.value;
+                            })
+                          }
+                        />
+                      </div>
+                    </div>
+
+                    <div className="lg:col-span-7 flex flex-col gap-2">
+                      <div className="flex items-center justify-between">
+                        <label className={labelCls}>AI Export Prompt Template</label>
+                        <span className="font-mono text-[10px] text-sand/75">
+                          Placeholders: {'{{words}}'} · {'{{images}}'} · {'{{note}}'}
+                        </span>
+                      </div>
+                      <textarea
+                        rows={14}
+                        className={`${monoInputCls} text-[11.5px] leading-relaxed`}
+                        value={im.aiPromptTemplate || ''}
+                        onChange={(e) =>
+                          patch((d) => {
+                            ensureIm(d);
+                            d.imagine.aiPromptTemplate = e.target.value;
+                          })
+                        }
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })()}
+
           {/* TAB 7: AI & API KEY (localStorage only, never included in atelierContent.json) */}
           {activeTab === 'ai-api' && (
             <div className="max-w-2xl flex flex-col gap-gutter-md">
@@ -2511,7 +2950,7 @@ export const SiteManagerModal = ({
         {/* Footer tip */}
         <footer className="shrink-0 px-gutter-lg py-2 bg-espresso/70 border-t border-outline-variant/60 flex flex-wrap items-center justify-between gap-2">
           <span className="font-mono text-[10px] text-sand">
-            Shortcut: Ctrl + Shift + M or double-click the BeSimcha logo to open anytime.
+            Shortcut: Ctrl + Shift + M / E or double-click the BeSimcha logo to open anytime.
           </span>
           <span className="font-mono text-[10px] text-sand/80">
             To publish permanently: Export atelierContent.json → replace src/data/atelierContent.json → run npm run build.

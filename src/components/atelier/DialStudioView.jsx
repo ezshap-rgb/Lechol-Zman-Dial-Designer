@@ -8,6 +8,7 @@ import { DomePanel } from '../Sidebar/DomePanel.jsx';
 import { OutputPanel } from '../Sidebar/OutputPanel.jsx';
 import { PrintQueuePanel } from '../Sidebar/PrintQueuePanel.jsx';
 import { saveProjectFile, loadProjectFile } from '../../utils/history.js';
+import { resolveAtelierImage } from '../../data/atelierAssets.js';
 
 const INSPECTOR_TABS = [
   { id: 'base', label: 'Base' },
@@ -53,6 +54,9 @@ export const DialStudioView = ({
   onOpenColorExtractor,
   onNavigate,
   workbenchBackdropSrc = '',
+  imagineSeed = null,
+  imagineGallery = [],
+  ambientAudio = null,
 }) => {
   const [inspectorTab, setInspectorTab] = useState('base');
   const [previewModelName, setPreviewModelName] = useState('Rolex Silver');
@@ -85,6 +89,46 @@ export const DialStudioView = ({
           <span className="hidden md:inline-block font-mono text-mono-sm text-sand tracking-wider">
             STUDIO · {dialSettings.diameterMm || 42}MM
           </span>
+          {((imagineSeed?.words?.length > 0) || (imagineSeed?.imageIds?.length > 0)) && (
+            <button
+              type="button"
+              onClick={() => onNavigate('imagine')}
+              title="Open Imagine creative seed"
+              className="hidden lg:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-sm bg-espresso/80 border border-outline-variant/70 hover:border-burnished-brass/70 transition-colors max-w-[300px]"
+            >
+              <span className="font-mono text-[10px] text-burnished-brass tracking-wider uppercase shrink-0">
+                Seed
+              </span>
+              {imagineSeed?.words?.length > 0 && (
+                <span className="font-body text-[11.5px] text-parchment/90 truncate">
+                  {imagineSeed.words.slice(0, 2).join(' · ')}
+                  {imagineSeed.words.length > 2 ? ` +${imagineSeed.words.length - 2}` : ''}
+                </span>
+              )}
+              {(imagineSeed?.imageIds || []).slice(0, 2).map((id) => {
+                const match = imagineGallery.find((g) => g.id === id);
+                const src = match ? resolveAtelierImage(match.imageUrl) : '';
+                return src ? (
+                  <img
+                    key={id}
+                    src={src}
+                    alt={match.label || match.title}
+                    className="w-4 h-4 rounded-xs object-cover border border-burnished-brass/50 shrink-0"
+                  />
+                ) : null;
+              })}
+            </button>
+          )}
+          {ambientAudio?.isPlaying && (
+            <button
+              type="button"
+              onClick={() => ambientAudio.togglePlay()}
+              title="Pause ambient Bach Prelude"
+              className="hidden xl:inline-flex items-center gap-1 px-2 py-0.5 rounded-sm bg-espresso/70 border border-burnished-brass/40 text-burnished-brass hover:text-brass-soft font-mono text-[10px] shrink-0"
+            >
+              ♪ Playing
+            </button>
+          )}
         </div>
 
         <div className="flex items-center gap-gutter-xs sm:gap-gutter-sm shrink-0">

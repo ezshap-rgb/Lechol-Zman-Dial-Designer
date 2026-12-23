@@ -7,6 +7,7 @@ import { AnatomyView } from './components/atelier/AnatomyView.jsx';
 import { ToolsView } from './components/atelier/ToolsView.jsx';
 import { AtelierStoryView } from './components/atelier/AtelierStoryView.jsx';
 import { OnWatchesView } from './components/atelier/OnWatchesView.jsx';
+import { ImagineView } from './components/atelier/ImagineView.jsx';
 import { DialStudioView } from './components/atelier/DialStudioView.jsx';
 import { SiteManagerModal } from './components/atelier/SiteManagerModal.jsx';
 import { WatchBuilder } from './components/WatchBuilder.jsx';
@@ -24,6 +25,8 @@ import {
   resetSiteContent,
 } from './utils/siteContentStore.js';
 import { resolveAtelierImage } from './data/atelierAssets.js';
+import { loadImagineSeed, saveImagineSeed, DEFAULT_IMAGINE_CONTENT } from './utils/imagineUtils.js';
+import { useAmbientAudio } from './hooks/useAmbientAudio.js';
 
 export function App() {
   // Editorial Site Structure Navigation
@@ -40,6 +43,15 @@ export function App() {
   const [siteContent, setSiteContent] = useState(() => getDefaultSiteContent());
   const [cmsSaveStatus, setCmsSaveStatus] = useState('Saved locally');
   const [dialDraftName, setDialDraftName] = useState('Untitled Dial — Draft 01');
+  const [imagineSeed, setImagineSeed] = useState(() => loadImagineSeed());
+
+  useEffect(() => {
+    saveImagineSeed(imagineSeed);
+  }, [imagineSeed]);
+
+  const ambientAudio = useAmbientAudio(
+    siteContent.imagine?.audioUrl || DEFAULT_IMAGINE_CONTENT.audioUrl
+  );
 
   // Existing Core Dial Designer State (UNALTERED)
   const [layers, setLayers] = useState([]);
@@ -241,10 +253,14 @@ export function App() {
     setDialSettings(snapshot.dialSettings);
   };
 
-  // Global Keyboard Shortcuts: Ctrl+Shift+M (Site Manager), Ctrl+Z / Ctrl+Y (Undo/Redo)
+  // Global Keyboard Shortcuts: Ctrl+Shift+M or Ctrl+Shift+E (Site Manager), Ctrl+Z / Ctrl+Y (Undo/Redo)
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'm') {
+      if (
+        (e.ctrlKey || e.metaKey) &&
+        e.shiftKey &&
+        (e.key.toLowerCase() === 'm' || e.key.toLowerCase() === 'e')
+      ) {
         e.preventDefault();
         setSiteManagerOpen((open) => {
           if (!open) setSiteManagerInitialTab('workbench');
@@ -356,6 +372,14 @@ export function App() {
 
   return (
     <div className="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col bg-surface text-on-surface no-select">
+      {/* Persistent opt-in ambient audio element across Imagine & Dial Studio */}
+      <audio
+        ref={ambientAudio.audioRef}
+        src={siteContent.imagine?.audioUrl || DEFAULT_IMAGINE_CONTENT.audioUrl}
+        loop
+        preload="none"
+        crossOrigin="anonymous"
+      />
       <AtelierNav
         activeView={activeView}
         onNavigate={setActiveView}
@@ -410,6 +434,16 @@ export function App() {
         />
       )}
 
+      {activeView === 'imagine' && (
+        <ImagineView
+          imagine={siteContent.imagine}
+          seed={imagineSeed}
+          onChangeSeed={setImagineSeed}
+          audio={ambientAudio}
+          onBringToDialStudio={() => setActiveView('dial-studio')}
+        />
+      )}
+
       {/* Keep Dial Studio mounted so canvas ref, layers & quickPreviewCaptureRef stay warm */}
       <DialStudioView
         isVisible={activeView === 'dial-studio'}
@@ -449,6 +483,9 @@ export function App() {
         onOpenColorExtractor={() => setExtractorModalOpen(true)}
         onNavigate={setActiveView}
         workbenchBackdropSrc={workbenchBackdropSrc}
+        imagineSeed={imagineSeed}
+        imagineGallery={siteContent.imagine?.galleryItems || DEFAULT_IMAGINE_CONTENT.galleryItems}
+        ambientAudio={ambientAudio}
       />
 
       {/* Keep Watch Builder / Strap Lab mounted so slots & stage renders stay warm */}

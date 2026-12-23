@@ -4,6 +4,7 @@ import {
   getDefaultChartState,
   sanitizeChartState,
 } from './watchClassChartStore.js';
+import { DEFAULT_IMAGINE_CONTENT } from './imagineUtils.js';
 
 const DB_NAME = 'rb_atelier_cms_db';
 const DB_VERSION = 1;
@@ -84,17 +85,28 @@ function mergeWithDefaults(defaults, saved) {
           ? saved.managerLock.passcodeHash
           : defaults.managerLock?.passcodeHash || '',
     },
-    workbench: {
-      ...deepClone(defaults.workbench),
-      ...(saved.workbench || {}),
-      scenes:
-        Array.isArray(saved.workbench?.scenes) && saved.workbench.scenes.length > 0
-          ? saved.workbench.scenes
-          : deepClone(defaults.workbench.scenes),
-      featuredWatches: Array.isArray(saved.workbench?.featuredWatches)
-        ? saved.workbench.featuredWatches
-        : deepClone(defaults.workbench.featuredWatches),
-    },
+    workbench: (() => {
+      const merged = {
+        ...deepClone(defaults.workbench),
+        ...(saved.workbench || {}),
+        scenes:
+          Array.isArray(saved.workbench?.scenes) && saved.workbench.scenes.length > 0
+            ? saved.workbench.scenes
+            : deepClone(defaults.workbench.scenes),
+        featuredWatches: Array.isArray(saved.workbench?.featuredWatches)
+          ? saved.workbench.featuredWatches
+          : deepClone(defaults.workbench.featuredWatches),
+      };
+      // Migrate legacy default title/subtitle to the new Atelier hero copy
+      if (merged.title === 'The Workbench' && merged.subtitle === 'Craft, form, and story.') {
+        merged.title = defaults.workbench.title;
+        merged.subtitle = defaults.workbench.subtitle;
+      }
+      if (!merged.pronunciation) {
+        merged.pronunciation = defaults.workbench.pronunciation || 'a·te·lier · /ˌatəlˈyā/';
+      }
+      return merged;
+    })(),
     collectionBox: {
       ...deepClone(defaults.collectionBox),
       ...(saved.collectionBox || {}),
@@ -169,6 +181,18 @@ function mergeWithDefaults(defaults, saved) {
         Array.isArray(saved.onWatches?.pillars) && saved.onWatches.pillars.length > 0
           ? saved.onWatches.pillars
           : deepClone(defaults.onWatches.pillars),
+    },
+    imagine: {
+      ...deepClone(defaults.imagine || DEFAULT_IMAGINE_CONTENT),
+      ...(saved.imagine || {}),
+      sparkCategories:
+        Array.isArray(saved.imagine?.sparkCategories) && saved.imagine.sparkCategories.length > 0
+          ? saved.imagine.sparkCategories
+          : deepClone((defaults.imagine || DEFAULT_IMAGINE_CONTENT).sparkCategories),
+      galleryItems:
+        Array.isArray(saved.imagine?.galleryItems) && saved.imagine.galleryItems.length > 0
+          ? saved.imagine.galleryItems
+          : deepClone((defaults.imagine || DEFAULT_IMAGINE_CONTENT).galleryItems),
     },
   };
 }

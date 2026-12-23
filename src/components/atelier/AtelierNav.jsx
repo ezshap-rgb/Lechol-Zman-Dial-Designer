@@ -7,6 +7,7 @@ const STORY_ITEMS = [
 ];
 
 const WORKBENCH_ITEMS = [
+  { id: 'imagine', label: 'Imagine' },
   { id: 'dial-studio', label: 'Dial Studio' },
   { id: 'watch-builder', label: 'Watch Builder' },
   { id: 'strap-lab', label: 'Strap Lab' },
@@ -115,6 +116,7 @@ export const AtelierNav = ({
   onOpenSiteManager,
 }) => {
   const isStudioFullWidth =
+    activeView === 'imagine' ||
     activeView === 'dial-studio' ||
     activeView === 'watch-builder' ||
     activeView === 'strap-lab';
