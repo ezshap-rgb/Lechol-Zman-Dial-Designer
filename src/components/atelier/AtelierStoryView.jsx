@@ -3,7 +3,6 @@ import { resolveAtelierImage } from '../../data/atelierAssets.js';
 
 export const AtelierStoryView = ({ atelierStory, onNavigate, onOpenStories }) => {
   const paragraphs = atelierStory?.paragraphs || [];
-  const notes = atelierStory?.notes || [];
 
   return (
     <main className="flex-1 min-h-0 flex flex-col justify-between max-w-7xl w-full mx-auto px-gutter-lg md:px-page-margin py-gutter-lg gap-gutter-md overflow-hidden">
@@ -72,22 +71,6 @@ export const AtelierStoryView = ({ atelierStory, onNavigate, onOpenStories }) =>
           </div>
 
           <div className="flex flex-col gap-gutter-md">
-            {notes.length > 0 && (
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-gutter-sm border-t border-outline-variant/60 pt-gutter-md">
-                {notes.map((n, idx) => (
-                  <div
-                    key={idx}
-                    className="bg-espresso/60 border border-outline-variant/60 rounded-sm px-gutter-sm py-gutter-xs flex flex-col gap-0.5"
-                  >
-                    <span className="font-mono text-[10px] text-burnished-brass tracking-wider">
-                      {n.label}
-                    </span>
-                    <span className="font-body text-body-sm text-parchment">{n.value}</span>
-                  </div>
-                ))}
-              </div>
-            )}
-
             <div className="border-t border-outline-variant/60 pt-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
               <button
                 type="button"

@@ -3,7 +3,6 @@ import { resolveAtelierImage } from '../../data/atelierAssets.js';
 
 export const OnWatchesView = ({ onWatches, onNavigate }) => {
   const paragraphs = onWatches?.paragraphs || [];
-  const pillars = onWatches?.pillars || [];
 
   return (
     <main className="flex-1 min-h-0 flex flex-col justify-between max-w-7xl w-full mx-auto px-gutter-lg md:px-page-margin py-gutter-lg gap-gutter-md overflow-hidden">
@@ -73,24 +72,6 @@ export const OnWatchesView = ({ onWatches, onNavigate }) => {
           </div>
 
           <div className="flex flex-col gap-gutter-md">
-            {pillars.length > 0 && (
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-gutter-sm border-t border-outline-variant/60 pt-gutter-md">
-                {pillars.map((item, idx) => (
-                  <div
-                    key={idx}
-                    className="bg-espresso/60 border border-outline-variant/60 rounded-sm px-gutter-sm py-gutter-xs flex flex-col gap-0.5"
-                  >
-                    <span className="font-mono text-[10px] text-burnished-brass tracking-wider">
-                      {item.label}
-                    </span>
-                    <span className="font-body text-body-sm text-parchment/90 leading-snug">
-                      {item.value}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            )}
-
             <div className="border-t border-outline-variant/60 pt-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
               <button
                 type="button"

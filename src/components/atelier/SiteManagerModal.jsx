@@ -2090,32 +2090,6 @@ export const SiteManagerModal = ({
                     )}
                   </div>
                 ))}
-
-                <div className="border-t border-outline-variant/60 pt-3 flex flex-col gap-2">
-                  <span className={labelCls}>Studio Notes Row</span>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    {(content.atelierStory.notes || []).map((n, idx) => (
-                      <div key={idx} className="p-2 rounded-sm bg-espresso/60 border border-outline-variant flex flex-col gap-1.5">
-                        <input
-                          className={monoInputCls}
-                          value={n.label}
-                          placeholder="LABEL"
-                          onChange={(e) =>
-                            patch((d) => { d.atelierStory.notes[idx].label = e.target.value; })
-                          }
-                        />
-                        <input
-                          className={inputCls}
-                          value={n.value}
-                          placeholder="Value"
-                          onChange={(e) =>
-                            patch((d) => { d.atelierStory.notes[idx].value = e.target.value; })
-                          }
-                        />
-                      </div>
-                    ))}
-                  </div>
-                </div>
               </div>
             </div>
           )}
@@ -2253,33 +2227,6 @@ export const SiteManagerModal = ({
                       )}
                     </div>
                   ))}
-
-                  <div className="border-t border-outline-variant/60 pt-3 flex flex-col gap-2">
-                    <span className={labelCls}>Pillars Row</span>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                      {(ow.pillars || []).map((item, idx) => (
-                        <div key={idx} className="p-2 rounded-sm bg-espresso/60 border border-outline-variant flex flex-col gap-1.5">
-                          <input
-                            className={monoInputCls}
-                            value={item.label || ''}
-                            placeholder="LABEL"
-                            onChange={(e) =>
-                              patch((d) => { ensureOw(d); d.onWatches.pillars[idx].label = e.target.value; })
-                            }
-                          />
-                          <textarea
-                            rows={2}
-                            className={textareaCls}
-                            value={item.value || ''}
-                            placeholder="Description"
-                            onChange={(e) =>
-                              patch((d) => { ensureOw(d); d.onWatches.pillars[idx].value = e.target.value; })
-                            }
-                          />
-                        </div>
-                      ))}
-                    </div>
-                  </div>
                 </div>
               </div>
             );
